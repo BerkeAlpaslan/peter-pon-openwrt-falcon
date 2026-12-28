@@ -4,6 +4,7 @@
  */
 #include "release.h"
 #include "sign.h"
+#include "fw.h"
 #include "omng_status.h"
 #include "si.h"
 #include <stdlib.h>
@@ -18,7 +19,7 @@
 #define REL_MAX ((size_t)256 << 20)        /* a release is ~10 MB; a file this large is not one */
 
 /* the module-side scripts a release carries (the install step chooses among them by the probe) */
-static const char *const SCRIPTS[] = { "install.sh", "g010sa.sh", "pmg3000.sh", "g010sa_pc.sh", "pmg3000_pc.sh" };
+static const char *const SCRIPTS[] = { "install.sh", "g010sa.sh", "pmg3000.sh", "g010sa_pc.sh" };
 
 static char *join(const char *a, const char *b)
 {
@@ -281,6 +282,28 @@ static int list_signature(struct release *r, const char *sig, const struct buf *
 	return v;
 }
 
+bool release_own(char *path, size_t cap)
+{
+	char self[1024];
+	self_path(self, sizeof self);
+	for (int up = 0; up < 2; up++) {
+		size_t n = strlen(self);
+		while (n && self[n - 1] != '/' && self[n - 1] != PATH_SEP)
+			n--;
+		if (n < 2)
+			break;
+		self[n - 1] = 0;                    /* the folder */
+		char *m = join(self, MANIFEST);
+		bool here = file_is(m, false);
+		free(m);
+		if (here) {
+			snprintf(path, cap, "%s", self);
+			return strlen(self) < cap;
+		}
+	}
+	return false;
+}
+
 /* find the release and read its lists and their signatures */
 static int open_lists(const char *path, struct release *r, struct buf *man, char *err, size_t errlen)
 {
@@ -303,7 +326,14 @@ static int open_lists(const char *path, struct release *r, struct buf *man, char
 			r->kind = REL_7Z;
 			rc = sz_open(r, err, errlen);
 		} else {
-			snprintf(err, errlen, "%s is not a Peter-Pon release (a .7z or .zip as you received it).", path);
+			struct fwimage fw;
+			char no[200];
+			if (!fw_parse(r->data.p, r->data.n, &fw, no, sizeof no))
+				snprintf(err, errlen, "%s is a firmware file, not a release. On a module that runs Peter-Pon it is written from System "
+					 "> Backup / Flash Firmware. Here, choose the release as you received it (.7z or .zip): its languages "
+					 "can be chosen on the Install page.", path);
+			else
+				snprintf(err, errlen, "%s is not a Peter-Pon release (a .7z or .zip as you received it).", path);
 			return RC_REFUSED;
 		}
 		if (rc == RC_OK)

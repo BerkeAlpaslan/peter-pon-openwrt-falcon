@@ -6,10 +6,9 @@ is written until you confirm that plan once.
 
 ## What it needs
 
-- **The release** (`peter-pon-rNNN.7z`) as a file on your computer. The program itself comes in that archive's
-  `ponfigurator/` folder: take it out, and give it the .7z as the file you received (a .zip or an unpacked release folder
-  is read too). Windows 11 opens a .7z itself, Linux with 7-Zip, macOS with an app such as Keka or The Unarchiver. The
-  program does not download anything, and it checks every file in the release against the release's checksums before use.
+- **The release** (`peter-pon-rNNN.7z`), unpacked into a folder. Windows 11 opens a .7z itself, Linux with 7-Zip, macOS
+  with an app such as Keka or The Unarchiver. The program is at the top of that folder and uses the release it lies in;
+  another one can be chosen, as the .7z or .zip you received. The program does not download anything, and it checks every file in the release against the release's checksums before use.
   It also says whose the release is: signed by the Peter-Pon project (r709 and later), or not signed (an older release, or a
   build of your own), which it installs just the same. A release that was changed after it was signed is asked about once
   before it is used (`--anyway` on the console).
@@ -20,18 +19,22 @@ is written until you confirm that plan once.
   - a Huawei MA5671A, or a module on the same board, running its vendor's firmware or a community build: Peter-Pon goes
     into the image that does not run;
   - a Nokia G-010S-A: converted to Peter-Pon by the release's own conversion script;
-  - a Zyxel PMG3000-D20B: converted the same way. That script calls itself experimental, and the plan says so;
+  - a Zyxel PMG3000-D20B: converted the same way. That script calls itself experimental, and the plan says so. The vendor's
+    firmware lets nobody into a shell directly: the program goes through its menu, over SSH or, on the versions without SSH,
+    over telnet. Everything passes as text there, so the backup and the firmware take longer;
   - any module already running Peter-Pon: upgrade, the other image, both images, switching images, and set-up.
 
   Any other module is read and described, and nothing is written to it.
 
 ## Starting it
 
-There is one program per system: `ponfigurator` (Linux), `ponfigurator.exe` (Windows), `ponfigurator-macos-arm64`
-(Apple silicon) and `ponfigurator-macos-x86_64` (Intel Mac).
+There is one program per system, at the top of the release's folder: `Peter-Pon-Installer-Windows.exe`,
+`Peter-Pon-Installer-macOS` (Apple silicon and Intel) and `Peter-Pon-Installer-Linux`. The examples below call it
+`ponfigurator`, the name a build of your own has.
 
 **The pages.** Double-click the program, or run `ponfigurator gui`. It serves its pages on this computer only
-(127.0.0.1) and opens them in your browser. Closing the program from the pages ends it.
+(127.0.0.1) and opens them in your browser. It looks for the module at 192.168.1.10, 192.168.1.1 and 10.10.1.1, and says
+what to check when nobody answers there. Closing the program from the pages ends it.
 
 **The console.** Each verb does one thing:
 
@@ -40,9 +43,9 @@ There is one program per system: `ponfigurator` (Linux), `ponfigurator.exe` (Win
 | `detect` reads the module and says what it is | `ponfigurator detect 192.168.1.10` |
 | `backup` copies every flash partition into a new folder where you keep backups | `ponfigurator backup 192.168.1.10 ~/peter-pon-backups` |
 | `install` shows the plan, then installs the release after one confirmation | `ponfigurator install 192.168.1.10 peter-pon-r999.7z --backup ~/peter-pon-backups` |
+| `restore` takes a Zyxel PMG3000-D20B back to its vendor's firmware, from the backup's folder | `ponfigurator restore 192.168.1.10 ~/peter-pon-backups/PMG3000-D20B-2F41/2026-12-24_1305 peter-pon-r999.7z` |
 | `images` lists the firmware images: what each holds, which runs, which starts next | `ponfigurator images 192.168.1.10` |
 | `start` makes the other image start next (Peter-Pon) | `ponfigurator start 192.168.1.10 image1` |
-| `language` adds languages to the pages of a module that runs already (Peter-Pon) | `ponfigurator language 192.168.1.10 peter-pon-r999.7z pt,ru` |
 | `firmware` builds languages into the firmware file; no module needed | `ponfigurator firmware peter-pon-r999.7z pt ru --out firmware-pt-ru.bin` |
 | `setup` sets the address, the module password and the GPON identity (Peter-Pon) | `ponfigurator setup 192.168.1.10` |
 
@@ -169,6 +172,6 @@ been run on the real thing, it says so where it matters.
 | Linux (x86-64) | a PC |
 | Windows (x86-64) | Windows 11 in a virtual machine: detect and an installation on a real module |
 | macOS (x86-64) | not yet |
-| macOS (Apple silicon) | not yet |
+| macOS (Apple silicon) | an Apple M1 Pro, by a user: detect and images on a real MA5671A; no installation yet |
 
 <!-- /tested -->

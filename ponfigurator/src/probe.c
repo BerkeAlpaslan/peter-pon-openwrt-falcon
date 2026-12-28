@@ -105,7 +105,9 @@ int probe_gather(struct transport *t, struct facts *f)
 		{ PF_PROGRAMS, "for p in " PROGRAMS "; do command -v \"$p\" >/dev/null 2>&1 && echo \"$p\"; done; true" },
 		{ PF_UID, "id -u" },
 		{ PF_ENV, "fw_printenv" },
-		{ PF_FLASH_SYSFS, "cat /sys/bus/spi/devices/*/spi-nor/partname" },
+		/* partname is not there for a part the kernel knows by its id alone */
+		{ PF_FLASH_SYSFS, "cd /sys/bus/spi/devices/*/spi-nor && for f in partname manufacturer jedec_id; do "
+				  "[ -r $f ] && echo \"$f $(cat $f)\"; done; true" },
 		/* the kernel's probe line of the SPI flash ("m25p80 spi0.0: w25q128 (16384 Kbytes)"), while the log still holds it;
 		 * dmesg without -c only reads */
 		{ PF_FLASH_LOG, "dmesg | grep -E '[0-9]+ Kbytes\\)' | head -n 3" },

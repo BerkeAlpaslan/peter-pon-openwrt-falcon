@@ -1,0 +1,18 @@
+ssh-dss host keys in libssh2's mbedTLS backend: LIBSSH2_DSA on, the key's context type and its free function declared; the
+functions crypto.h then asks for are ponfigurator's port/libssh2_dsa.c (mbedTLS has no DSA). The Zyxel PMG3000-D20B's firmware
+offers an ssh-dss host key only.
+
+--- a/src/mbedtls.h
++++ b/src/mbedtls.h
+@@ -103,7 +103,10 @@
+ #define LIBSSH2_RSA             1
+ #define LIBSSH2_RSA_SHA1        1
+ #define LIBSSH2_RSA_SHA2        1
+-#define LIBSSH2_DSA             0
++#define LIBSSH2_DSA             1
++/* ssh-dss for this backend: ponfigurator's port/libssh2_dsa.c (mbedTLS has no DSA) */
++typedef struct libssh2_mbedtls_dsa libssh2_dsa_ctx;
++void _libssh2_dsa_free(libssh2_dsa_ctx *ctx);
+ #ifdef MBEDTLS_ECDSA_C
+ # define LIBSSH2_ECDSA          1
+ #else

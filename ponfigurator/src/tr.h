@@ -1,10 +1,13 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 /*
- * ponfigurator: the transport — how the engine reaches a module. Two backends with the same three primitives:
+ * ponfigurator: the transport — how the engine reaches a module. Its backends have the same three primitives:
  *
  *   ssh  (tr_ssh.c)  libssh2 over mbedTLS, password login (keyboard-interactive answered with the same password when the server
  *                    offers only that), the old algorithms the vendors' dropbear needs. The host key is shown and accepted for
  *                    the session, never stored (every unit makes a new one on a fresh overlay).
+ *        (tr_menu.c) where the login leads to the vendor's menu and not to a shell (the Zyxel PMG3000-D20B's firmware), the same
+ *                    primitives over ONE terminal of that connection; the builds that have that menu on the telnet port only are
+ *                    reached there (kind "telnet": no host key, and the login goes over the network as it is)
  *   sim  (tr_sim.c)  a simulated module: a local directory tree driven through a pipe by a helper program (the tests' module
  *                    simulator, named by the environment variable PONF_SIM_ENV). The address is "sim:<the tree>".
  *
@@ -31,6 +34,7 @@
  * programs live in /usr/sbin, /sbin and /opt/lantiq/bin as well */
 #define TR_PATH_SET "PATH=/usr/sbin:/usr/bin:/sbin:/bin:/opt/lantiq/bin:$PATH; export PATH; "
 #define TR_DEFAULT_PORT "22"
+#define TR_TELNET_PORT "23"
 
 struct tr_res {
 	struct buf out, err;
@@ -52,7 +56,7 @@ struct tr_ops {
 struct transport {
 	const struct tr_ops *ops;
 	void *impl;
-	const char *kind;          /* "ssh" | "sim" */
+	const char *kind;          /* "ssh" | "telnet" | "sim" */
 	char address[256];         /* as given */
 	char host_key_type[32];    /* ssh: "ssh-rsa", "ecdsa-sha2-nistp256", ... */
 	char host_key_sha256[64];  /* ssh: "SHA256:<base64>", as OpenSSH prints a fingerprint */
@@ -60,6 +64,7 @@ struct transport {
 	char err[512];             /* the last failure, in words */
 	bool lost;                 /* the connection is gone: no further command can run */
 	bool still;                /* because nothing moved on it (t->err says for how long) */
+	bool refused;              /* the host answered that nothing listens on that port */
 	bool cleaning;             /* tr_clean's command: a stop asked for does not end it */
 };
 
@@ -97,6 +102,8 @@ void tr_still(struct transport *t, unsigned still_ms);
 /* the backends */
 int tr_ssh_open(struct transport *t, const char *host, const char *port, const char *login, const char *password,
 		unsigned timeout_ms);
+int tr_telnet_open(struct transport *t, const char *host, const char *port, const char *login, const char *password,
+		   unsigned timeout_ms);
 int tr_sim_open(struct transport *t, const char *dir, const char *login, const char *password, unsigned timeout_ms);
 /* the SSH library's version and what it was built with, for --version */
 const char *tr_ssh_version(void);

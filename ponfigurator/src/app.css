@@ -36,7 +36,7 @@ h3 { margin: 22px 0 8px; font-size: 13px; font-weight: 650; text-transform: uppe
 
 /* fields */
 .field { display: grid; grid-template-columns: 170px 1fr; align-items: center; gap: 6px 14px; margin: 10px 0; }
-.field label { color: var(--dim); }
+.field label, .field .label { color: var(--dim); }
 .field .hint { grid-column: 2; font-size: 12.5px; color: var(--dim); margin-top: -2px; }
 /* (after the rule above, so that on a narrow screen it wins: label, control and hint stacked in one column) */
 @media (max-width: 560px) { .field { grid-template-columns: 1fr; } .field .hint { grid-column: 1; } }
@@ -44,7 +44,7 @@ input[type=text], input[type=password], select { width: 100%; padding: 8px 10px;
 	background: var(--bg); color: var(--fg); font: inherit; }
 select { height: calc(1.5em + 18px); padding: 0 6px; }   /* (a browser insets its text by 4px: a text field's height and text edge) */
 input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.with { display: flex; gap: 6px; } .with input { flex: 1; }
+.with { display: flex; gap: 6px; } .with input, .with output { flex: 1; } .with output { align-self: center; font-weight: 600; }
 .secret { display: flex; gap: 6px; } .secret input { flex: 1; font-family: var(--mono); }
 .state { font-size: 12.5px; color: var(--dim); overflow-wrap: anywhere; } .state.set { color: var(--ok); }
 
@@ -68,6 +68,8 @@ dl.kv dt { color: var(--dim); } dl.kv dd { margin: 0; overflow-wrap: anywhere; }
 
 /* notices: calm by default */
 .notice { margin: 16px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--note-bg); color: var(--note); overflow-wrap: anywhere; }
+.notice h3 { margin: 0 0 6px; color: inherit; } .notice ul { margin: 0; padding-inline-start: 20px; } .notice li { margin: 4px 0; }
+.more { margin: 14px 0; } .more > summary { cursor: pointer; color: var(--dim); } .more .choices { margin-top: 8px; }
 .notice.bad { background: var(--bad-bg); color: var(--bad); }
 .notice code, .plan code, .mono { font-family: var(--mono); font-size: 13px; }
 .cmd { display: block; margin-top: 6px; padding: 6px 8px; border-radius: 6px; background: rgba(127,127,127,.14); color: var(--fg); font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; user-select: all; }

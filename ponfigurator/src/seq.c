@@ -672,12 +672,6 @@ void seq_plan_text(const struct inst *in, struct buf *t)
 		buf_adds(t, "    nothing\n");
 	if (w.settings[0])
 		buf_printf(t, "  settings: %s\n", w.settings);
-	if (in->lang_lost[0]) {
-		char now[16];
-		gs(&in->probe, "firmware.pages_language", now, sizeof now);
-		buf_printf(t, "    or, once it runs: " PONF_NAME " language %s RELEASE %s%s\n", in->address,
-			   lang_in(in->lang_lost, now) ? "" : PAGES_ENGLISH_ARG ",", in->lang_lost);
-	}
 	if (w.way_back_first[0])
 		buf_printf(t, "  the way back: %s the command above\n", w.way_back_first);
 	if (w.way_back[0])

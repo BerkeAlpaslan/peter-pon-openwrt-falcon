@@ -3,7 +3,8 @@
  * ponfigurator: the SSH transport (tr.h) — libssh2 1.11 over mbedTLS, non-blocking, every wait bounded.
  *
  * ALGORITHMS: the modern ones first, then what the units' dropbear builds speak (the list the maintainers' own tools use,
- * ssh_config.gpon: diffie-hellman-group1-sha1 / group14-sha1, the ssh-rsa host key, aes128-cbc / 3des-cbc / aes128-ctr). A name
+ * ssh_config.gpon: diffie-hellman-group1-sha1 / group14-sha1, the ssh-rsa host key, aes128-cbc / 3des-cbc / aes128-ctr; ssh-dss last:
+ * the Zyxel PMG3000-D20B's firmware offers no other host key, port/libssh2_dsa.c). A name
  * libssh2 was not built with is left out by libssh2 itself (libssh2_session_method_pref strips it).
  * LOGIN: the server's method list decides — "password" with the password; "keyboard-interactive" with the same password as the
  * answer to every prompt; a key file instead of the password when PONF_KEY_ENV names one (a module set up with keys); "none"
@@ -14,8 +15,10 @@
  * block each other), end of file after the last stdin byte, then the exit status. On the time limit the channel is closed
  * (dropbear then ends the command with SIGHUP) and the result says timed_out. Bytes count as sent once the module's side of the
  * channel has room for them, so what is said to have gone is at most that window ahead of what the module has taken.
+ * WHAT ANSWERS is looked at once after the login: a shell runs the command SSH asks for, as said above. The Zyxel PMG3000-D20B's
+ * firmware answers every command with its own menu: then all of them go over one terminal of this connection (tr_menu.c).
  */
-#include "tr.h"
+#include "tr_menu.h"
 #include "bar.h"
 #include <libssh2.h>
 #include <stdlib.h>
@@ -25,7 +28,8 @@
 		  "diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group14-sha256," \
 		  "diffie-hellman-group-exchange-sha256,diffie-hellman-group14-sha1,diffie-hellman-group-exchange-sha1," \
 		  "diffie-hellman-group1-sha1"
-#define HOSTKEY_PREFS "ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256,ssh-rsa"
+#define HOSTKEY_PREFS "ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256,ssh-rsa," \
+		      "ssh-dss"
 #define CIPHER_PREFS "aes128-ctr,aes192-ctr,aes256-ctr,aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes128-cbc,aes192-cbc," \
 		     "aes256-cbc,3des-cbc"
 #define MAC_PREFS "hmac-sha2-256,hmac-sha2-512,hmac-sha1,hmac-sha1-96,hmac-md5,hmac-md5-96"
@@ -35,6 +39,8 @@ struct ssh {
 	LIBSSH2_SESSION *ses;
 	unsigned timeout_ms;
 	const char *password;      /* while the login runs: the keyboard-interactive answer */
+	struct menu *menu;         /* the login leads to the vendor's menu: every command goes over its terminal, term */
+	LIBSSH2_CHANNEL *term;
 };
 
 static bool g_inited;
@@ -81,6 +87,7 @@ static void ssh_close(struct transport *t)
 	struct ssh *h = t->impl;
 	if (!h)
 		return;
+	menu_free(h->menu);
 	if (h->ses) {
 		uint64_t dl = now_ms() + 2000;
 		while (libssh2_session_disconnect(h->ses, "done") == LIBSSH2_ERROR_EAGAIN && ssh_wait(h, dl))
@@ -97,6 +104,8 @@ static int ssh_run(struct transport *t, const char *cmd, const void *in, size_t 
 		   tr_sink sink, void *sctx, struct tr_res *r)
 {
 	struct ssh *h = t->impl;
+	if (h->menu)
+		return menu_run(t, h->menu, cmd, in, inlen, timeout_ms, still_ms, sink, sctx, r);
 	uint64_t dl = timeout_ms ? now_ms() + timeout_ms : UINT64_MAX;
 	LIBSSH2_CHANNEL *ch;
 	int rc;
@@ -217,6 +226,120 @@ static int ssh_run(struct transport *t, const char *cmd, const void *in, size_t 
 
 static const struct tr_ops ssh_ops = { ssh_run, ssh_close };
 
+/* ---- the vendor's menu instead of a shell (tr_menu.c): its terminal on this connection */
+static void term_close(void *ctx)
+{
+	struct ssh *h = ctx;
+	if (!h->term)
+		return;
+	uint64_t dl = now_ms() + 1000;
+	while (libssh2_channel_close(h->term) == LIBSSH2_ERROR_EAGAIN && ssh_wait(h, dl))
+		;
+	while (libssh2_channel_free(h->term) == LIBSSH2_ERROR_EAGAIN && ssh_wait(h, dl))
+		;
+	h->term = NULL;
+}
+
+static int term_open(void *ctx, char *err, size_t errlen)
+{
+	struct ssh *h = ctx;
+	uint64_t dl = now_ms() + h->timeout_ms;
+	int rc = -1;
+	term_close(h);
+	while (!(h->term = libssh2_channel_open_session(h->ses)))
+		if (libssh2_session_last_errno(h->ses) != LIBSSH2_ERROR_EAGAIN || !ssh_wait(h, dl))
+			break;
+	if (h->term) {
+		while ((rc = libssh2_channel_request_pty(h->term, "vt100")) == LIBSSH2_ERROR_EAGAIN && ssh_wait(h, dl))
+			;
+		if (!rc)
+			while ((rc = libssh2_channel_shell(h->term)) == LIBSSH2_ERROR_EAGAIN && ssh_wait(h, dl))
+				;
+	}
+	if (rc)
+		snprintf(err, errlen, "the module did not open a terminal");
+	return rc ? -1 : 0;
+}
+
+static long term_rd(void *ctx, void *p, size_t n)
+{
+	struct ssh *h = ctx;
+	ssize_t r = h->term ? libssh2_channel_read(h->term, p, n) : -1;
+	return r == LIBSSH2_ERROR_EAGAIN ? 0 : r > 0 ? (long)r : r < 0 || libssh2_channel_eof(h->term) ? -1 : 0;
+}
+
+static long term_wr(void *ctx, const void *p, size_t n)
+{
+	struct ssh *h = ctx;
+	ssize_t w = h->term ? libssh2_channel_write(h->term, p, n) : -1;
+	return w == LIBSSH2_ERROR_EAGAIN ? 0 : w < 0 ? -1 : (long)w;
+}
+
+static void term_wait(void *ctx, unsigned ms)
+{
+	ssh_wait(ctx, now_ms() + ms);
+}
+
+static const struct wire TERM_WIRE = { term_open, term_rd, term_wr, term_wait, term_close };
+
+/* what answers a command here: 0 a shell; 1 the vendor's menu, which starts whatever command SSH asks for; -1 neither (that menu's own
+ * program is not up yet while the module starts) */
+#define LOOK_MS 20000u
+static int answers(struct ssh *h)
+{
+	uint64_t dl = now_ms() + LOOK_MS;
+	LIBSSH2_CHANNEL *ch;
+	char b[4096];
+	size_t n = 0;
+	int what = -1, rc;
+	while (!(ch = libssh2_channel_open_session(h->ses)))
+		if (libssh2_session_last_errno(h->ses) != LIBSSH2_ERROR_EAGAIN || !ssh_wait(h, dl))
+			return -1;
+	while ((rc = libssh2_channel_exec(ch, "echo a shell: $((40+2))")) == LIBSSH2_ERROR_EAGAIN && ssh_wait(h, dl))
+		;
+	while (!rc && n < sizeof b - 1) {
+		ssize_t k = libssh2_channel_read(ch, b + n, sizeof b - 1 - n);
+		if (k > 0) {
+			for (ssize_t i = 0; i < k; i++)
+				if (!b[n + (size_t)i])
+					b[n + (size_t)i] = ' ';
+			n += (size_t)k;
+			b[n] = 0;
+			if (strstr(b, "a shell: 42"))
+				what = 0;
+			else if (strstr(b, "Login: "))
+				what = 1;
+			if (what >= 0)
+				break;
+		} else if ((k && k != LIBSSH2_ERROR_EAGAIN) || libssh2_channel_eof(ch) || !ssh_wait(h, dl))
+			break;
+	}
+	dl = now_ms() + 2000;
+	while (libssh2_channel_close(ch) == LIBSSH2_ERROR_EAGAIN && ssh_wait(h, dl))
+		;
+	while (libssh2_channel_free(ch) == LIBSSH2_ERROR_EAGAIN && ssh_wait(h, dl))
+		;
+	return what;
+}
+
+/* logged in: 0, the menu's shell reached where there is a menu; -1 (t->err) */
+static int logged_in(struct transport *t, struct ssh *h, const char *login, const char *password)
+{
+	int what = answers(h);
+	if (!what)
+		return 0;
+	if (what < 0) {
+		snprintf(t->err, sizeof t->err, "the module answers over SSH, but with no shell. If it has just started, wait a minute and try again");
+		tr_close(t);
+		return -1;
+	}
+	h->menu = menu_new(&TERM_WIRE, h, login, password);
+	if (!menu_open(t, h->menu))
+		return 0;
+	tr_close(t);
+	return -1;
+}
+
 static bool has_method(const char *list, const char *m)
 {
 	size_t n = strlen(m);
@@ -245,6 +368,7 @@ int tr_ssh_open(struct transport *t, const char *host, const char *port, const c
 	}
 	h->s = net_connect(host, port, timeout_ms, t->err, sizeof t->err);
 	if (h->s == SOCK_BAD) {
+		t->refused = strstr(t->err, "refused the connection") != NULL;
 		tr_close(t);
 		return -1;
 	}
@@ -298,7 +422,7 @@ int tr_ssh_open(struct transport *t, const char *host, const char *port, const c
 		if (!ssh_wait(h, dl))
 			break;
 	if (!list && libssh2_userauth_authenticated(h->ses))
-		return 0;                                   /* "none" was enough */
+		return logged_in(t, h, login, password);    /* "none" was enough */
 	if (!list) {
 		ssh_errmsg(t, h, "the module did not say how to log in");
 		tr_close(t);
@@ -349,5 +473,5 @@ int tr_ssh_open(struct transport *t, const char *host, const char *port, const c
 		tr_close(t);
 		return -1;
 	}
-	return 0;
+	return logged_in(t, h, login, password);
 }

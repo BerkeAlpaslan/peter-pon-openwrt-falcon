@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-2.0-only
-# g010sa.sh (v9) — the reversible flash-layout conversion of a Nokia G-010S-A (CIG board) to the
+# g010sa.sh (v11) — the reversible flash-layout conversion of a Nokia G-010S-A (CIG board) to the
 # G-010S-P / MA5671A two-slot layout, with our firmware written into its new image1 — and the way back to
 # the stick's original flash, byte for byte, from a backup the owner keeps on a PC. Run ON the stick, as root:
 #
@@ -104,7 +104,7 @@
 #                                                   (the folder verify-backup reads NAME.bin from), crc32 [] (the names
 #                                                   whose CRC32 the PC adds to manifest.txt: none here)
 #   read     read, after the bytes (on stderr)     name, dev, bytes, md5 (of the bytes sent, the md5 its last line says)
-#   plan     once, before the first write, and     mode (convert · repair · restore-1 · restore-2), dry_run, steps
+#   plan     once, before the first write, and     mode (convert · restore-1 · restore-2), dry_run, steps
 #            in a dry run                           [{id, text, done}] in order (the ids of the step records; done: the
 #                                                   run will find the step done and skip it), flash [{region, dev, bytes,
 #                                                   by, from}] in order, boot_settings [{key, now, to}] in order (one
@@ -129,7 +129,7 @@ PATH=/usr/sbin:/usr/bin:/sbin:/bin:/usr/libexec/omci-ng:/opt/lantiq/bin:$PATH   
 export PATH
 
 ME=g010sa
-VERSION=10
+VERSION=11
 # the printed PC commands' login placeholder, worded as g010sa_pc.sh says it
 LOGIN_NOTE="<login>: the login of the firmware the stick runs now (root on Peter-Pon; ONTUSER on Nokia's own firmware)"
 DIR=/tmp/g010sa
@@ -720,7 +720,8 @@ MARK=$(getenv g010sa_backup)
 # select_image run by bootcmd, or bootcmd starting image0 directly whatever select_image holds · switching: image0 runs, and the
 # community firmware's select_image will not start it again · converted: the conversion's select_image and the 7424k map in
 # addmtdparts0 · restoring: the way back's stage 1 has run (the conversion's select_image with Nokia's map) · ma: the converted
-# map with an MA5671A select_image that lost the counter's reset (convert repairs it) · other: a state this tool does not know
+# map with another select_image (the community firmware's, or an MA5671A one without the counter's reset; install.sh puts it right)
+# · other: a state this tool does not know
 case "$SCHEME" in
 	converted) case "$(getenv addmtdparts0)" in "setenv mtdparts $MA_MAP0") PHASE=converted ;; *"(configfs)"*) PHASE=restoring ;; *) PHASE=other ;; esac ;;
 	*) case "$MAP:$BOOT:$SCHEME" in
@@ -739,6 +740,7 @@ boot_desc() {
 	esac
 }
 OURS=0; if [ -f /etc/peterpon_release ]; then OURS=1; fi
+CHOICE_NEXT="Its boot loader does not choose the image Peter-Pon's way yet, and install.sh changes that when it installs Peter-Pon: run install.sh. Nothing was written."
 
 # ---- the machine records' facts and plan (g010sa.sh's)
 # the boot settings this tool reads or writes — never an identity variable (goi_config, the serial, the password, the MAC) and
@@ -1069,6 +1071,7 @@ next_step() {
 		nokia:0:converted) if [ "$(getenv committed_image)" = 1 ]; then echo "the conversion is written, our firmware is in image1: reboot"; else echo "the conversion is written: reboot, then install our firmware with install.sh"; fi ;;
 		nokia:0:restoring) echo "the way back's second stage: upload the files and run restore" ;;
 		ma:0:converted) echo "converted: install our firmware with install.sh" ;;
+		ma:*:ma) echo "converted: install Peter-Pon with install.sh (it changes the boot loader's image choice to Peter-Pon's first)" ;;
 		ma:1:converted) echo "converted, our firmware on image1: nothing to do (restore goes back)" ;;
 		*) echo "a state this tool does not know (layout $MAP, slot ${RUN:-?}, boot $BOOT, select_image $SCHEME): send the maintainer this output and: fw_printenv bootcmd flash_flash boot_image select_image commit next_active committed_image image0_is_valid image1_is_valid" ;;
 	esac
@@ -1195,30 +1198,7 @@ if [ "$CMD" = convert ]; then
 			exit 0 ;;
 		nokia:1:*) die 2 "this start runs image 1; the conversion runs from image 0. Start image 0 first: $IMAGE0_FIRST — nothing was written" ;;
 		ma:*:converted) die 2 "this module is already converted — nothing was written. Next: $(next_step)" ;;
-		ma:*:ma)
-			# converted once, but select_image is an MA5671A form without the boot counter's reset (a firmware rewrote it)
-			[ "$(getenv kernel1_offs)" = 0x800000 ] || die 2 "a state this tool does not repair (kernel1_offs $(getenv kernel1_offs)) — nothing was written. Send the maintainer: sh $0 status"
-			env_check_live
-			say "this stick is converted, but its slot choice lost the boot counter's reset: putting it back (select_image, one U-Boot setting)"
-			acc_plan E "The boot setting select_image: the two-image choice with the boot counter reset."
-			pp_facts ""
-			# the choice put back reads the valid flags, which the community firmware's does not: both are set, as convert does
-			repair_env() {
-				echo "select_image $SELECT_CONVERTED"
-				if [ "$SCHEME" = community ]; then echo "image0_is_valid 1"; echo "image1_is_valid 1"; fi
-			}
-			_nb=$(acc_slot); if [ "$SCHEME" = community ]; then _nb=$(getenv committed_image); fi
-			pp_plan repair "[]" "[$(repair_env | pp_kv)]" "[]" "$_nb" "" "[]" none ""
-			if [ "$DRY" = 1 ]; then ACC_DRY=1; fi
-			if [ "$DRY" = 1 ]; then say "DRY RUN — nothing was written. To repair it: sh $0 convert"; exit 0; fi
-			ACC_STEP="writing select_image"
-			mkdir -p "$DIR"
-			repair_env > "$DIR/repair.env"
-			pp_step E start
-			setenv_script "$DIR/repair.env"
-			acc_done E
-			say "repaired: the boot counter is reset at every start again"
-			exit 0 ;;
+		ma:*:ma) die 2 "this module is already converted. $CHOICE_NEXT" ;;
 		*) die 2 "a state this tool does not convert (layout $MAP, image ${RUN:-?}, boot $BOOT, select_image $SCHEME) — nothing was written. Send the maintainer: sh $0 status ; fw_printenv bootcmd flash_flash boot_image select_image ; cat /proc/mtd" ;;
 	esac
 	# our firmware goes into the new image1 HERE, from the stock firmware while it still has its partitions and its
@@ -1392,6 +1372,7 @@ if [ "$CMD" = restore ]; then
 	if [ -z "$MARK" ]; then say "note: this stick holds no record of a verified backup: the files are checked by their content only"; fi
 	# ---- stage 1: from image1 (our firmware) on the converted layout
 	if [ "$MAP" = ma ] && [ "$RUN" = 1 ]; then
+		[ "$PHASE" != ma ] || die 2 "the way back starts from Peter-Pon's image choice. $CHOICE_NEXT Then run restore again."
 		[ "$SCHEME" = converted ] || die 2 "the boot loader's image choice is not the conversion's (select_image $SCHEME) — nothing was written. Send the maintainer: fw_printenv select_image"
 		f0=$(upload_ok image0); fe=$(upload_ok uboot_env)
 		mark_check_file image0 "$f0"; mark_check_file uboot_env "$fe"

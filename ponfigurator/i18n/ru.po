@@ -169,31 +169,21 @@ msgstr "Другой модуль"
 
 #. Install
 #: page.html app.js
-msgid "Choose the release you downloaded. The program checks every file in it before use."
-msgstr "Выберите скачанный выпуск. Программа проверяет каждый файл в нём перед использованием."
+msgid "The program checks every file of the release before it uses it."
+msgstr "Программа проверяет каждый файл выпуска, прежде чем его использовать."
 
-#. Install: a heading
-#: page.html
-msgid "Install into"
-msgstr "Куда установить"
-
-#. Install: a heading
-#: page.html
-msgid "Start next"
-msgstr "Запускать следующим"
-
-#. Install
-#: page.html
-msgid "Carry this image's settings into the new one"
-msgstr "Перенести настройки этого образа в новый"
-
-#. Install: a field's name · Firmware file: a field's name
+#. Install · Install: a field's name · Firmware file · Firmware file: a field's name
 #: page.html
 msgid "Release"
 msgstr "Выпуск"
 
-#. Install · Firmware file
+#. Install: a button · Firmware file: a button
 #: page.html
+msgid "Choose another…"
+msgstr "Выбрать другой…"
+
+#. Install · Firmware file · Set up
+#: page.html app.js
 msgid "The release as you received it (.7z or .zip)."
 msgstr "Выпуск в том виде, в каком вы его получили (.7z или .zip)."
 
@@ -207,10 +197,10 @@ msgstr "Всё равно использовать этот выпуск"
 msgid "Language of the module's pages"
 msgstr "Язык страниц модуля"
 
-#. Install: a heading · Firmware file: a heading
+#. Install · Firmware file
 #: page.html
-msgid "Also include"
-msgstr "Также включить"
+msgid "Include more languages"
+msgstr "Включить другие языки"
 
 #. Install: a field's name
 #: page.html
@@ -226,6 +216,26 @@ msgstr "Обзор…"
 #: page.html app.js
 msgid "Each backup gets a folder of its own there. It is the only copy of this module's calibration and identity: keep it, and do not share it."
 msgstr "Каждая резервная копия получает там свою папку. Это единственная копия калибровки и идентификации этого модуля: сохраните её и никому не передавайте."
+
+#. Install
+#: page.html
+msgid "Where it is installed"
+msgstr "Место установки"
+
+#. Install: a heading
+#: page.html
+msgid "Install into"
+msgstr "Куда установить"
+
+#. Install: a heading
+#: page.html
+msgid "Start next"
+msgstr "Запускать следующим"
+
+#. Install
+#: page.html
+msgid "Carry this image's settings into the new one"
+msgstr "Перенести настройки этого образа в новый"
 
 #. Install: a button
 #: page.html
@@ -488,8 +498,8 @@ msgstr "%s КБ"
 msgid "image %d"
 msgstr "образ %d"
 
-#. the pages · connecting: a message · the installation: a step or a message · the pages' language: a message · a language built into the firmware file: a step or a message · after another message · the plan: a line, or a message · Set up: a step or a message · install.sh refuses
-#: app.js engine.c install.c lang.c langfw.c ponf.h seq.c setup.c install.sh
+#. the pages · the backup: a message · connecting: a message · the installation: a step or a message · a language built into the firmware file: a step or a message · after another message · the plan: a line, or a message · Set up: a step or a message · install.sh refuses
+#: app.js backup.c engine.c install.c langfw.c ponf.h seq.c setup.c install.sh
 msgid "Nothing was written."
 msgstr "Ничего не записано."
 
@@ -505,13 +515,13 @@ msgstr "Peter-Pon будет записан в тот образ, который
 
 #. The module: what the installation does
 #: app.js
-msgid "The flash layout will be converted to two images and Peter-Pon written into it. The backup made first is the way back."
-msgstr "Разметка флеш-памяти будет преобразована под два образа, и в неё будет записан Peter-Pon. Путь назад — резервная копия, сделанная до этого."
+msgid "The flash layout will be converted to two images and Peter-Pon written into it. The backup made first is the way back. Have a serial adapter ready: if the installation is interrupted, only that brings the module back."
+msgstr "Разметка флеш-памяти будет преобразована под два образа, и в неё будет записан Peter-Pon. Путь назад — резервная копия, сделанная до этого. Держите наготове последовательный адаптер: если установка прервётся, вернуть модуль к работе можно только с его помощью."
 
 #. The module: what the installation does
 #: app.js
-msgid "Peter-Pon will replace both of the vendor's images. The backup made first is the way back."
-msgstr "Peter-Pon заменит оба образа производителя. Путь назад — резервная копия, сделанная до этого."
+msgid "Peter-Pon will replace both of the vendor's images. The backup made first is the way back. Have a serial adapter ready: if the installation is interrupted, only that brings the module back."
+msgstr "Peter-Pon заменит оба образа производителя. Путь назад — резервная копия, сделанная до этого. Держите наготове последовательный адаптер: если установка прервётся, вернуть модуль к работе можно только с его помощью."
 
 #. The module
 #: app.js
@@ -704,22 +714,62 @@ msgstr "Этот выпуск подписан ключом, который эт
 msgid "Not signed: a release up to r708, or a private build."
 msgstr "Не подписан: выпуск до r708 включительно или собственная сборка из исходного кода."
 
-#. the release's line, once it is chosen
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "Looking for the module…"
+msgstr "Поиск модуля…"
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "A device answers at %s."
+msgstr "По адресу %s отвечает устройство."
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "No module found at its usual addresses"
+msgstr "По обычным адресам модуль не найден"
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "Put the module into a media converter or a router, with a cable from there to this computer."
+msgstr "Вставьте модуль в медиаконвертер или маршрутизатор и соедините это устройство кабелем с этим компьютером."
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "This computer has the address %s. Give it 192.168.1.5 with the netmask 255.255.255.0 while you install."
+msgstr "У этого компьютера адрес %s. На время установки задайте ему адрес 192.168.1.5 с маской 255.255.255.0."
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "Give this computer the address 192.168.1.5 with the netmask 255.255.255.0 while you install."
+msgstr "На время установки задайте этому компьютеру адрес 192.168.1.5 с маской 255.255.255.0."
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "If your module has another address, enter it below."
+msgstr "Если у модуля другой адрес, введите его ниже."
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "Look again"
+msgstr "Искать снова"
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
 #: app.js
 msgid "The release could not be read. Choose the release again."
 msgstr "Не удалось прочитать выпуск. Выберите выпуск снова."
 
-#. the release's line, once it is chosen
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
 #: app.js
 msgid "Peter-Pon %s is too old for this program: the first release it installs is %s."
 msgstr "Peter-Pon %s слишком старый для этой программы: первый выпуск, который она устанавливает, — %s."
 
-#. the release's line, once it is chosen
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
 #: app.js
 msgid "Peter-Pon %s — every file the installation uses matches its checksum (%d files)"
 msgstr "Peter-Pon %s — контрольные суммы всех файлов, нужных для установки, совпадают (файлов: %d)"
 
-#. the release's line, once it is chosen
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
 #: app.js
 msgid "Download it again if you did not change it."
 msgstr "Скачайте его снова, если вы его не изменяли."
@@ -995,8 +1045,8 @@ msgstr "Путь назад, указанный в плане:"
 msgid "The module did not come back as the plan says."
 msgstr "Модуль не вернулся так, как указано в плане."
 
-#. the installation's end
-#: app.js
+#. the installation's end · the installation: a step or a message
+#: app.js install.c
 msgid "The way back:"
 msgstr "Путь назад:"
 
@@ -1512,6 +1562,11 @@ msgstr "Соединение потеряно во время проверки %
 msgid "The module does not say that the copy of %s equals its flash."
 msgstr "Модуль не подтверждает, что копия %s равна содержимому его флеш-памяти."
 
+#. the backup: a message · the progress box · the installation: a step or a message · the plan: a line, or a message
+#: backup.c bar.c install.c seq.c
+msgid "Nothing was written to the flash."
+msgstr "Во флеш-память ничего не записано."
+
 #. the progress box
 #: bar.c
 msgid "%s of %s MB"
@@ -1536,11 +1591,6 @@ msgstr "Не вынимайте его."
 #: bar.c
 msgid "If nothing moves in the next %s, this stops."
 msgstr "Если в течение %s ничего не сдвинется, это остановится."
-
-#. the progress box · the installation: a step or a message · the plan: a line, or a message
-#: bar.c install.c seq.c
-msgid "Nothing was written to the flash."
-msgstr "Во флеш-память ничего не записано."
 
 #. the progress box
 #: bar.c
@@ -1970,6 +2020,11 @@ msgstr "Эту задачу сейчас нельзя остановить."
 
 #. the installation: a step or a message
 #: install.c
+msgid "The way back (on the module, over SSH):"
+msgstr "Путь назад (на модуле, по SSH):"
+
+#. the installation: a step or a message
+#: install.c
 msgid "run this installation again: its plan says what is left"
 msgstr "запустите эту установку ещё раз: в её плане указано, что осталось"
 
@@ -2102,6 +2157,11 @@ msgstr "Запись настроек загрузки"
 #: install.c
 msgid "Checking the boot settings"
 msgstr "Проверка настроек загрузки"
+
+#. the installation: a step or a message
+#: install.c
+msgid "Changing how the boot loader chooses the image"
+msgstr "Изменение способа, которым загрузчик выбирает образ"
 
 #. the installation: a step or a message
 #: install.c
@@ -2265,16 +2325,6 @@ msgstr "Не удалось запустить задачу."
 
 #. the pages' language: a message
 #: lang.c
-msgid "The package could not be sent."
-msgstr "Не удалось отправить пакет."
-
-#. the pages' language: a message
-#: lang.c
-msgid "The module's package manager did not install it."
-msgstr "Менеджер пакетов модуля не установил его."
-
-#. the pages' language: a message
-#: lang.c
 msgid "the firmware it runs does not have it"
 msgstr "в работающей прошивке его нет"
 
@@ -2285,7 +2335,7 @@ msgstr "модуль не сохранил настройку"
 
 #. the pages' language: a message
 #: lang.c
-msgid "It could not be read back on the module."
+msgid "it could not be read back on the module"
 msgstr "Обратно с модуля он не читается."
 
 #. the pages' language: a message
@@ -2303,35 +2353,15 @@ msgstr "Вручную: Система > Система > Язык и тема �
 msgid "The module's pages are in %s"
 msgstr "Язык страниц модуля: %s"
 
-#. the pages' language: a message
-#: lang.c
-msgid "The module did not say how much room its settings partition has."
-msgstr "Модуль не сообщил, сколько места в его разделе настроек."
-
-#. the pages' language: a message
-#: lang.c
-msgid "The module's settings partition has %d KB free, and this needs %d KB."
-msgstr "В разделе настроек модуля свободно %d КБ, а нужно %d КБ."
-
-#. the pages' language: a message · a language built into the firmware file: a step or a message
-#: lang.c langfw.c
-msgid "Peter-Pon %s has no language '%s'."
-msgstr "В Peter-Pon %s нет языка «%s»."
-
-#. the pages' language: a message
-#: lang.c
-msgid "This module does not run Peter-Pon: a language is added to Peter-Pon's pages."
-msgstr "На этом модуле не работает Peter-Pon: язык добавляется к страницам Peter-Pon."
-
-#. the pages' language: a message
-#: lang.c
-msgid "The module runs Peter-Pon %s and this release is %s: a language belongs to the pages of its own release."
-msgstr "На модуле работает Peter-Pon %s, а этот выпуск — %s: язык относится к страницам своего выпуска."
-
 #. a language built into the firmware file: a step or a message
 #: langfw.c
 msgid "A temporary file could not be written or read (is there room in the system's temporary folder?)."
 msgstr "Не удалось записать или прочитать временный файл (есть ли место во временной папке системы?)."
+
+#. a language built into the firmware file: a step or a message
+#: langfw.c
+msgid "Peter-Pon %s has no language '%s'."
+msgstr "В Peter-Pon %s нет языка «%s»."
 
 #. a language built into the firmware file: a step or a message
 #: langfw.c
@@ -2702,6 +2732,21 @@ msgstr "%s не существует."
 #: release.c
 msgid "%s could not be read, or is larger than a release."
 msgstr "Не удалось прочитать %s, или он больше, чем может быть выпуск."
+
+#. the release: a message
+#: release.c
+msgid "%s is a firmware file, not a release."
+msgstr "%s — это файл прошивки, а не выпуск."
+
+#. the release: a message
+#: release.c
+msgid "On a module that runs Peter-Pon it is written from System > Backup / Flash Firmware."
+msgstr "На модуле с Peter-Pon он записывается через Система > Восстановление / Обновление."
+
+#. the release: a message
+#: release.c
+msgid "Here, choose the release as you received it (.7z or .zip): its languages can be chosen on the Install page."
+msgstr "Здесь выберите выпуск в том виде, в каком вы его получили (.7z или .zip): его языки можно выбрать на странице «Установка»."
 
 #. the release: a message
 #: release.c
@@ -3433,14 +3478,44 @@ msgid "Reading %s on the module was stopped here."
 msgstr "Чтение %s на модуле остановлено отсюда."
 
 #. the connection: a message
-#: tr_ssh.c
-msgid "The module did not open a channel."
-msgstr "Модуль не открыл канал."
+#: tr_menu.c
+msgid "The module's menu did not answer as this program knows it."
+msgstr "Меню модуля ответило не так, как ожидает эта программа."
+
+#. the connection: a message
+#: tr_menu.c
+msgid "The module's own menu refused the login %s, and the one it is delivered with."
+msgstr "Собственное меню модуля отказало во входе: %s, а также с заводскими данными для входа."
+
+#. the connection: a message
+#: tr_menu.c
+msgid "Reading from the module failed: the session ended."
+msgstr "Не удалось прочитать данные с модуля: сеанс завершился."
+
+#. the connection: a message
+#: tr_menu.c
+msgid "The command did not arrive whole on the module."
+msgstr "Команда дошла до модуля не полностью."
+
+#. the connection: a message
+#: tr_menu.c
+msgid "What the module sent did not arrive whole."
+msgstr "Данные, отправленные модулем, дошли не полностью."
+
+#. the connection: a message
+#: tr_menu.c tr_ssh.c
+msgid "The module did not start the command."
+msgstr "Модуль не запустил команду."
+
+#. the connection: a message
+#: tr_menu.c
+msgid "This computer's network could not be used."
+msgstr "Не удалось использовать сеть этого компьютера."
 
 #. the connection: a message
 #: tr_ssh.c
-msgid "The module did not start the command."
-msgstr "Модуль не запустил команду."
+msgid "The module did not open a channel."
+msgstr "Модуль не открыл канал."
 
 #. the connection: a message
 #: tr_ssh.c
@@ -3456,6 +3531,21 @@ msgstr "Канал модуля закрылся раньше времени."
 #: tr_ssh.c
 msgid "Reading from the module failed."
 msgstr "Не удалось прочитать данные с модуля."
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "The module did not open a terminal."
+msgstr "Модуль не открыл терминал."
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "The module answers over SSH, but with no shell."
+msgstr "Модуль отвечает по SSH, но без командной оболочки."
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "If it has just started, wait a minute and try again."
+msgstr "Если он только что запустился, подождите минуту и попробуйте снова."
 
 #. the connection: a message
 #: tr_ssh.c
@@ -3684,6 +3774,11 @@ msgstr "за запуск прошивки на своих линиях и от�
 
 #. the plan: a step of install.sh
 #: install.sh
+msgid "The boot loader's way of choosing the image changed to Peter-Pon's, read back."
+msgstr "Способ, которым загрузчик выбирает образ, изменён на используемый Peter-Pon, прочитано обратно."
+
+#. the plan: a step of install.sh
+#: install.sh
 msgid "The boot setting max_kernel_size raised to %s, read back."
 msgstr "Настройка загрузки max_kernel_size увеличена до %s, прочитана обратно."
 
@@ -3769,13 +3864,13 @@ msgstr "Нужно запускать от root."
 
 #. install.sh refuses
 #: install.sh
-msgid "This Nokia G-010S-A is converted, but its boot loader would switch images by itself after eight starts (select_image lost its boot counter reset)."
-msgstr "Этот Nokia G-010S-A преобразован, но его загрузчик сам сменил бы образ после восьми запусков (в select_image пропал сброс счётчика загрузок)."
+msgid "This Nokia G-010S-A is converted, but its boot loader chooses the image in a way this script does not know."
+msgstr "Этот Nokia G-010S-A преобразован, но его загрузчик выбирает образ способом, неизвестным этому скрипту."
 
 #. install.sh refuses
 #: install.sh
-msgid "Run: sh g010sa.sh convert (it puts the reset back)."
-msgstr "Выполните: sh g010sa.sh convert (возвращает сброс на место)."
+msgid "Send the maintainer: fw_printenv select_image committed_image."
+msgstr "Отправьте сопровождающему проекта: fw_printenv select_image committed_image."
 
 #. install.sh refuses
 #: install.sh
@@ -3866,11 +3961,6 @@ msgstr "Выполняется задача флеш-памяти работаю
 #: install.sh
 msgid "Run this again when it has finished."
 msgstr "Запустите это снова, когда она завершится."
-
-#. the plan: a step of g010sa.sh
-#: g010sa.sh
-msgid "The boot setting select_image: the two-image choice with the boot counter reset."
-msgstr "Настройка загрузки select_image: выбор из двух образов со сбросом счётчика загрузок."
 
 #. the plan: a step of g010sa.sh
 #: g010sa.sh
@@ -4004,6 +4094,11 @@ msgstr "ImageA: копия из резервной копии, прочитан�
 
 #. the plan: a step of pmg3000.sh
 #: pmg3000.sh
+msgid "From memory: what the last part of convert begins with, the flash read, then the restart."
+msgstr "Из памяти: то, с чего начинается последняя часть convert, чтение флеш-памяти, затем перезапуск."
+
+#. the plan: a step of pmg3000.sh
+#: pmg3000.sh
 msgid "The record of the six verified backup copies, in the boot loader settings."
 msgstr "Отметка о шести проверенных резервных копиях в настройках загрузчика."
 
@@ -4084,8 +4179,18 @@ msgstr "Прошивка и разметка, неизвестные этому 
 
 #. pmg3000.sh refuses
 #: pmg3000.sh
+msgid "Rehearse takes no argument."
+msgstr "Команда rehearse не принимает аргументов."
+
+#. pmg3000.sh refuses
+#: pmg3000.sh
 msgid "Convert takes one argument: Peter-Pon's firmware image (…-erofs-sysupgrade.bin) copied to /tmp."
 msgstr "Для convert нужен один аргумент: образ прошивки Peter-Pon (…-erofs-sysupgrade.bin), скопированный в /tmp."
+
+#. pmg3000.sh refuses
+#: pmg3000.sh
+msgid "Convert needs Peter-Pon's firmware image on the module, in /tmp (the installer sends it there) — nothing was written."
+msgstr "Для convert нужен образ прошивки Peter-Pon на модуле, в /tmp (его отправляет ponfigurator) — ничего не записано."
 
 #. pmg3000.sh refuses
 #: pmg3000.sh

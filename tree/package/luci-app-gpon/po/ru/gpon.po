@@ -1,9 +1,9 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Peter-Pon r709\n"
+"Project-Id-Version: Peter-Pon r710\n"
 "Report-Msgid-Bugs-To: https://github.com/metal-stress/peter-pon-openwrt-falcon/issues\n"
 "POT-Creation-Date: 2026-10-01 00:27+0100\n"
-"PO-Revision-Date: 2026-12-25 22:23+0000\n"
+"PO-Revision-Date: 2026-12-27 22:55+0000\n"
 "Last-Translator: Peter-Pon <https://github.com/metal-stress/peter-pon-openwrt-falcon>\n"
 "Language: ru\n"
 "Language-Team: Peter-Pon <https://github.com/metal-stress/peter-pon-openwrt-falcon>\n"
@@ -12,7 +12,7 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
-"X-Peterpon-Template: 8790d7e6dc86339d\n"
+"X-Peterpon-Template: 34c4929c70701162\n"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/uboot.js
 #, python-format
@@ -60,7 +60,7 @@ msgid ""
 "packet engine, the hardware that forwards the traffic. \"Not in the chip\": "
 "it was provisioned but is not configured."
 msgstr ""
-"«В чипе»: то, что OLT настроил через OMCI, настроено в пакетном движке — "
+"«В чипе»: то, что OLT настроил через OMCI, настроено в обработчике пакетов — "
 "аппаратуре, которая пересылает трафик. «Нет в чипе»: это было настроено "
 "через OMCI, но в чипе не настроено."
 
@@ -1497,7 +1497,7 @@ msgstr "0: выполнено"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 msgid "0: laser allowed"
-msgstr "0: лазер разрешён"
+msgstr "0: работа лазера разрешена"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/profile.js
 msgid "1 Ethernet port"
@@ -1553,34 +1553,13 @@ msgstr "1490 нм — приём · 1310 нм — передача"
 msgid "1490 nm · light down"
 msgstr "1490 нм · приём"
 
-#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
-#, python-format
-msgid ""
-"16 MiB of SPI NOR flash (%s): the boot loader, its settings, and two "
-"firmware images — one runs, the other waits. Inspect reads what an image "
-"holds from the flash itself."
-msgstr ""
-"16 МиБ флеш-памяти SPI NOR (%s): загрузчик, его настройки и два образа "
-"прошивки — один работает, другой ждёт. «Проверить» читает содержимое образа "
-"прямо из флеш-памяти."
-
-#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
-msgid ""
-"16 MiB of SPI NOR flash: the boot loader, its settings, and two firmware "
-"images — one runs, the other waits. Inspect reads what an image holds from "
-"the flash itself."
-msgstr ""
-"16 МиБ флеш-памяти SPI NOR: загрузчик, его настройки и два образа прошивки — "
-"один работает, другой ждёт. «Осмотреть» читает содержимое образа прямо из "
-"флеш-памяти."
-
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/profile.js
 msgid "1: processing error"
 msgstr "1: ошибка обработки"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 msgid "1: the router requests the laser off"
-msgstr "1: маршрутизатор запрашивает выключение лазера"
+msgstr "1: маршрутизатор запрашивает отключение лазера"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/logger.js
 msgid "2 — warnings and errors"
@@ -2313,15 +2292,15 @@ msgstr "Флаги аварий"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Alarm latch resets"
-msgstr "Сбросы защёлок аварий"
+msgstr "Сбросы зафиксированных флагов аварий"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_goi.js
 msgid "Alarm: light too strong"
-msgstr "Авария: слишком сильный свет"
+msgstr "Авария: слишком высокая мощность оптического сигнала"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_goi.js
 msgid "Alarm: light too weak"
-msgstr "Авария: слишком слабый свет"
+msgstr "Авария: слишком низкая мощность оптического сигнала"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/connection.js
 msgid "All"
@@ -2951,7 +2930,7 @@ msgstr "Ограничение полосы"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Bandwidth map alarm"
-msgstr "Авария карты полосы"
+msgstr "Ошибка карты распределения полосы пропускания (BWmap)"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/profile.js
 msgid "Base"
@@ -2959,11 +2938,11 @@ msgstr "Основа"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/logger.js
 msgid "Baseline complete, waiting for fibre"
-msgstr "Контрольная запись готова, ожидание оптоволокна"
+msgstr "Контрольная запись завершена. Ожидание подключения оптоволокна"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/logger.js
 msgid "Baseline lost, waiting for fibre"
-msgstr "Базовая запись потеряна, ожидание волокна"
+msgstr "Контрольная запись утрачена. Ожидание подключения оптоволокна"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/about.js
 msgid "Beta testers"
@@ -2985,12 +2964,12 @@ msgstr ""
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 msgid "Bias current overload"
-msgstr "Перегрузка тока смещения"
+msgstr "Превышен допустимый ток смещения"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_goi.js
 #, python-format
 msgid "Bias, %s"
-msgstr "Смещение, %s"
+msgstr "Ток смещения, %s"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Bit errors (BIP)"
@@ -3035,7 +3014,7 @@ msgid ""
 "Both CPUs and the EEPROM engine share the whole 32 KiB instruction cache; "
 "the stock firmware left Linux one 8 KiB way."
 msgstr ""
-"Оба процессора и движок EEPROM делят весь кэш инструкций 32 КиБ; стоковая "
+"Оба процессора и движок EEPROM делят весь кэш инструкций 32 КиБ; заводская "
 "прошивка оставляла Linux один канал (8 КиБ)."
 
 #: package/luci-app-gpon/msgids/luci_core.js
@@ -4008,7 +3987,9 @@ msgstr "Не удалось получить соглашение для это�
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 msgid ""
 "Counted by the packet engine for each GEM port: ↓ from the OLT, ↑ to the OLT."
-msgstr "Считает пакетный движок по каждому порту GEM: ↓ от OLT, ↑ к OLT."
+msgstr ""
+"Аппаратный обработчик пакетов ведёт счётчики для каждого порта GEM. ↓ — от "
+"OLT, ↑ — к OLT."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Counter overflow"
@@ -4326,7 +4307,7 @@ msgstr "Отключён"
 
 #: package/luci-app-gpon/msgids/gpon_keytext.js
 msgid "Discovery power stepping"
-msgstr "Перебор мощности при обнаружении"
+msgstr "Ступенчатое изменение мощности при обнаружении"
 
 #: package/luci-app-gpon/msgids/luci_core.js
 msgid ""
@@ -4569,7 +4550,7 @@ msgstr "Нисходящие пакеты"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Downstream queue drops"
-msgstr "Потери в нисходящих очередях"
+msgstr "Отброшено пакетов в очередях нисходящего трафика"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Downstream traffic"
@@ -4594,8 +4575,8 @@ msgid ""
 "\"Measure the whole fibre\" in ONU Configuration counts the rest."
 msgstr ""
 "Нисходящий поток: учитываются только собственный трафик этого модуля и общее "
-"ТВ. Остальное учитывает параметр «Измерять всё оптоволокно» в разделе "
-"«Настройка ONU»."
+"ТВ. Остальное учитывает параметр «Измерять загрузку всей линии PON» в "
+"разделе «Настройка ONU»."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_widgets.js
 msgid ""
@@ -4797,7 +4778,7 @@ msgstr "Занято выходным буфером"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Egress drops"
-msgstr "Потери на выходе"
+msgstr "Отброшено на выходе"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_qos.js
 #, python-format
@@ -4821,7 +4802,8 @@ msgid ""
 "Empty = 8000000, the original firmware's value (about 1,000 frames per "
 "second)."
 msgstr ""
-"Пусто = 8000000, значение заводской прошивки (около 1000 кадров в секунду)."
+"Если поле пустое, используется заводское значение 8000000 (около 1000 кадров "
+"в секунду)."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/gpon.js
 msgid "Empty, \"factory\", or a number from 0 to 255 (or 0x00 to 0xff)."
@@ -4864,7 +4846,7 @@ msgstr "Завершает пробу и сохраняет профиль"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Engine discards"
-msgstr "Отброшено движком"
+msgstr "Отброшено обработчиком пакетов"
 
 #: package/luci-app-gpon/msgids/luci_core.js
 msgid "Enter a MAC address or a range"
@@ -5067,7 +5049,7 @@ msgstr "Ошибки"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 msgid "Errors on the fibre"
-msgstr "Ошибки на оптоволокне"
+msgstr "Ошибки на оптической линии"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Errors per second in the signal the module receives from the router."
@@ -5137,15 +5119,19 @@ msgid ""
 "Every SFP module gives the router a small data page: maker, type, speed and "
 "live readings. The router reads it over an I2C bus. Some routers use the "
 "same bus for other parts of their own. If that bus locks up with the module "
-"fitted, \"Off\" keeps the module away from it. The internet service itself "
-"does not use this bus."
+"fitted, \"Identity only\" lets a hardware block of the module answer instead "
+"of its software: the router still recognises the module, but reads no live "
+"values. \"Off\" keeps the module away from the bus. The internet service "
+"itself does not use it."
 msgstr ""
 "Каждый модуль SFP передаёт маршрутизатору небольшую страницу данных: "
 "производитель, тип, скорость и текущие показания. Маршрутизатор читает её по "
 "шине I2C. Некоторые маршрутизаторы используют ту же шину для других "
-"собственных компонентов. Если эта шина зависает с установленным модулем, "
-"«Выключено» не даёт модулю участвовать в ней. Сама услуга интернета эту шину "
-"не использует."
+"собственных компонентов. Если эта шина зависает с установленным модулем, при "
+"выборе «Только идентификационные данные» вместо программы модуля отвечает "
+"его аппаратный блок: маршрутизатор по-прежнему распознаёт модуль, но не "
+"читает текущие показания. «Выключено» не даёт модулю участвовать в работе "
+"шины. Сама услуга интернета эту шину не использует."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_flash.js
 msgid ""
@@ -5460,35 +5446,35 @@ msgstr "Попытка подключения"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Fibre downstream in use"
-msgstr "Занятость нисходящего потока оптоволокна"
+msgstr "Загрузка нисходящего канала PON"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Fibre downstream in use (peak, 1 min)"
-msgstr "Занятость нисходящего потока оптоволокна (пик за 1 мин)"
+msgstr "Загрузка нисходящего канала PON (пик за 1 мин)"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/connection.js
 msgid "Fibre link up"
-msgstr "Оптический канал работает"
+msgstr "Оптическое соединение установлено"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/connection.js
 msgid "Fibre link up, with warnings"
-msgstr "Оптический канал работает, есть предупреждения"
+msgstr "Оптическое соединение установлено, есть предупреждения"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/logger.js
 msgid "Fibre lit"
-msgstr "Свет в волокне"
+msgstr "Оптический сигнал обнаружен"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/logger.js
 msgid "Fibre lit, not yet in O5"
-msgstr "Сигнал есть, O5 ещё не достигнуто"
+msgstr "Оптический сигнал обнаружен, состояние O5 ещё не достигнуто"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Fibre load measurable"
-msgstr "Нагрузку оптоволокна можно измерить"
+msgstr "Доступно измерение загрузки линии PON"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Fibre upstream allocated"
-msgstr "Выделение восходящего потока оптоволокна"
+msgstr "Выделенная полоса восходящего канала PON"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_slots.js
 msgid "Filter packages"
@@ -5552,9 +5538,9 @@ msgid ""
 "finishes in %s. If it reaches O5, recording finishes 20 minutes after first "
 "light."
 msgstr ""
-"Сигнал впервые обнаружен %s назад. Если ONU не достигнет O5, запись "
-"закончится через %s. Если достигнет, запись закончится через 20 минут после "
-"появления сигнала."
+"Оптический сигнал впервые обнаружен %s назад. Если ONU не перейдёт в "
+"состояние O5, запись завершится через %s. Если ONU перейдёт в O5, запись "
+"завершится через 20 минут после первого обнаружения сигнала."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/uboot.js
 msgid "Fit both slots"
@@ -5937,7 +5923,7 @@ msgstr "TP взаимодействия GEM"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "GEM loss of frame"
-msgstr "Потеря кадра GEM"
+msgstr "Потеря кадровой синхронизации GEM"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 msgid "GEM multicast"
@@ -6048,7 +6034,7 @@ msgstr "Аварии GTC"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "GTC alarms latched"
-msgstr "Зафиксировано аварий GTC"
+msgstr "Зафиксированные аварии GTC"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "GTC downstream"
@@ -6056,11 +6042,11 @@ msgstr "GTC, нисходящий поток"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "GTC loss of frame"
-msgstr "Потеря кадра GTC"
+msgstr "Потеря кадровой синхронизации GTC"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "GTC loss of superframe"
-msgstr "Потеря суперкадра GTC"
+msgstr "Потеря суперкадровой синхронизации GTC"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "GTC upstream"
@@ -6379,8 +6365,9 @@ msgid ""
 "How many times the driver cleared every alarm latch at once (each GTC start, "
 "each return to service)."
 msgstr ""
-"Сколько раз драйвер сбрасывал все защёлки аварий сразу (при каждом запуске "
-"GTC и каждом возврате в работу)."
+"Сколько раз драйвер одновременно сбрасывал все зафиксированные флаги аварий. "
+"Сброс происходит при каждом запуске GTC и каждом возврате в рабочее "
+"состояние."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 msgid ""
@@ -6398,9 +6385,10 @@ msgid ""
 "packet engine's own unit. Empty = 240000, the original firmware's value. "
 "From 1 to 1048575."
 msgstr ""
-"Сколько может прийти разом сверх скорости, прежде чем кадры начнут "
-"отбрасываться, в собственных единицах пакетного движка. Пусто = 240000, "
-"значение заводской прошивки. От 1 до 1048575."
+"Допустимый объём всплеска трафика сверх заданной скорости до начала "
+"отбрасывания кадров. Используются внутренние единицы обработчика пакетов. "
+"Диапазон от 1 до 1048575. Если поле пустое, используется заводское значение "
+"240000."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/uboot.js
 msgid "How much of the flash U-Boot reads for the kernel."
@@ -6428,7 +6416,7 @@ msgstr "Как записан пароль PLOAM ниже."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_goi.js
 msgid "How the laser changes with temperature"
-msgstr "Как лазер меняется с температурой"
+msgstr "Зависимость параметров лазера от температуры"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/logger.js
 msgid "How the logger works"
@@ -6559,6 +6547,10 @@ msgstr "Заполнение идентификаторов"
 msgid "Identity block"
 msgstr "Блок идентификации"
 
+#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_onu.js
+msgid "Identity only"
+msgstr "Только идентификационные данные"
+
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 msgid "Identity reported by the EEPROM"
 msgstr "Идентификационные данные, сообщаемые EEPROM"
@@ -6642,6 +6634,19 @@ msgid ""
 msgstr ""
 "Если оператор проверяет LOID, введите LOID выданного ONT. Если оператор "
 "использует пароль, введите и его."
+
+#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_onu.js
+msgid ""
+"If the router's I2C bus locks up with the module fitted, try Identity only: "
+"the router recognises the module but reads no live values. If it still locks "
+"up, choose Off: the router then reads nothing and may refuse the module or "
+"need the port speed set by hand."
+msgstr ""
+"Если шина I2C маршрутизатора зависает с установленным модулем, попробуйте "
+"«Только идентификационные данные»: маршрутизатор распознаёт модуль, но не "
+"читает текущие показания. Если шина всё равно зависает, выберите "
+"«Выключено»: тогда маршрутизатор ничего не читает и может отклонить модуль "
+"или потребовать задать скорость порта вручную."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/connection.js
 msgid ""
@@ -6795,7 +6800,7 @@ msgstr "В чипе"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_qos.js
 msgid "In the packet engine now:"
-msgstr "Сейчас в пакетном движке:"
+msgstr "Сейчас в обработчике пакетов:"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 msgid "In use"
@@ -6832,7 +6837,7 @@ msgstr "Занято входным буфером"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Ingress drops"
-msgstr "Потери на входе"
+msgstr "Отброшено на входе"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 msgid "Initial"
@@ -6996,12 +7001,12 @@ msgstr "Прерывания: таймер"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Interrupts: traffic manager (TMU)"
-msgstr "Прерывания: менеджер трафика (TMU)"
+msgstr "Прерывания блока управления трафиком (TMU)"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 #, python-format
 msgid "Into the engine: queue %d"
-msgstr "В движок: очередь %d"
+msgstr "Вход обработчика пакетов: очередь %d"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_slotjob.js
 msgid "Into the other slot"
@@ -7308,8 +7313,8 @@ msgid ""
 "Kernel time for one packet engine reading (4096 samples of the processors' "
 "run bits)."
 msgstr ""
-"Время ядра на одно считывание пакетного движка (4096 выборок битов работы "
-"процессоров)."
+"Время, которое ядро тратит на одно считывание данных обработчика пакетов "
+"(4096 выборок флагов активности процессоров)."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_profile_doc.js
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/logger.js
@@ -7424,7 +7429,7 @@ msgstr "Лазер %s"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/realtime.js
 msgid "Laser and chip"
-msgstr "Лазер и чип"
+msgstr "Лазер и микросхема"
 
 #: package/luci-app-gpon/msgids/gpon_keytext.js
 msgid "Laser auto re-enable"
@@ -7445,7 +7450,7 @@ msgstr "Низкий ток лазера"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/realtime.js
 msgid "Laser currents and supply"
-msgstr "Токи лазера и питание"
+msgstr "Токи и питание лазера"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Laser modulation current"
@@ -7462,15 +7467,15 @@ msgstr "Время работы лазера"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_goi.js
 msgid "Laser power monitor (MPD)"
-msgstr "Монитор мощности лазера (MPD)"
+msgstr "Контроль мощности лазера (MPD)"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_goi.js
 msgid "Laser power targets"
-msgstr "Целевые мощности лазера"
+msgstr "Целевые значения мощности лазера"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 msgid "Laser servo"
-msgstr "Сервоконтур лазера"
+msgstr "Контур автоматического регулирования лазера"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
@@ -7885,7 +7890,7 @@ msgstr "Потеря сигнала"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_goi.js
 msgid "Loss of signal below"
-msgstr "Потеря сигнала ниже"
+msgstr "Порог потери сигнала (ниже)"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_goi.js
 msgid "Loss of signal clears when receive power rises above this threshold."
@@ -8132,7 +8137,7 @@ msgstr "Мбит/с"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_onu.js
 msgid "Measure the whole fibre"
-msgstr "Измерять всё оптоволокно"
+msgstr "Измерять загрузку всей линии PON"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_onu.js
 msgid "Measure total downstream traffic for all homes on this fibre"
@@ -9554,8 +9559,7 @@ msgstr "На пробе: сохраняется, если линия остаё�
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "On: PAUSE frames sent without agreement (the link is not negotiated)"
 msgstr ""
-"Включено: кадры PAUSE отправляются без согласования (соединение не "
-"согласовано)"
+"Включено: кадры PAUSE передаются без согласования параметров соединения"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 #, python-format
@@ -10014,11 +10018,11 @@ msgstr "Ошибка приёма PLOAM"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "PLOAM receive overflow"
-msgstr "Переполнение приёма PLOAM"
+msgstr "Переполнение буфера приёма PLOAM"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "PLOAM send overflow"
-msgstr "Переполнение отправки PLOAM"
+msgstr "Переполнение буфера передачи PLOAM"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/realtime.js
 msgid "PON"
@@ -10091,19 +10095,19 @@ msgstr "Захват пакетов"
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/realtime.js
 msgid "Packet engine"
-msgstr "Пакетный движок"
+msgstr "Аппаратный обработчик пакетов (GPE)"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Packet engine busy"
-msgstr "Загрузка пакетного движка"
+msgstr "Загрузка обработчика пакетов"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Packet engine health"
-msgstr "Исправность пакетного движка"
+msgstr "Состояние обработчика пакетов"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Packet engine read time"
-msgstr "Время считывания пакетного движка"
+msgstr "Время считывания данных обработчика пакетов"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 #, python-format
@@ -10121,11 +10125,13 @@ msgstr "Пакеты"
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid ""
 "Packets for the processor that the engine could not hand over, per second."
-msgstr "Пакеты для процессора, которые движок не смог передать, в секунду."
+msgstr ""
+"Количество пакетов в секунду, которые обработчик пакетов не смог передать "
+"процессору."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 msgid "Packets into the engine, per queue"
-msgstr "Пакеты в движок, по очередям"
+msgstr "Входящие пакеты по очередям обработчика"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Packets per second the module delivers to the router."
@@ -10137,38 +10143,43 @@ msgstr "Сколько пакетов в секунду маршрутизато
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Packets per second this ingress queue handed to the packet engine."
-msgstr "Пакетов в секунду, переданных этой входной очередью пакетному движку."
+msgstr ""
+"Количество пакетов в секунду, переданных из этой входной очереди обработчику "
+"пакетов."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid ""
 "Packets the ingress queues dropped because the buffer was full, per second."
 msgstr ""
-"Пакеты, отброшенные входными очередями из-за полного буфера, в секунду."
+"Количество пакетов в секунду, отброшенных во входных очередях из-за "
+"переполнения буфера."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Packets the packet engine's rules discarded, per second."
-msgstr "Пакеты, отброшенные правилами пакетного движка, в секунду."
+msgstr ""
+"Количество пакетов в секунду, отброшенных по правилам обработчика пакетов."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid ""
 "Packets the queues toward the router dropped because they were full, per "
 "second."
 msgstr ""
-"Пакеты, отброшенные очередями в сторону маршрутизатора из-за их "
-"переполнения, в секунду."
+"Количество пакетов в секунду, отброшенных из-за переполнения очередей в "
+"направлении маршрутизатора."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid ""
 "Packets the traffic manager dropped because its shared buffer was full (all "
 "colours), per second."
 msgstr ""
-"Пакеты, отброшенные менеджером трафика из-за переполнения его общего буфера "
-"(все цвета), в секунду."
+"Количество пакетов всех цветов в секунду, отброшенных блоком управления "
+"трафиком из-за переполнения общего буфера."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Packets the upstream queues dropped because they were full, per second."
 msgstr ""
-"Пакеты, отброшенные восходящими очередями из-за их переполнения, в секунду."
+"Количество пакетов в секунду, отброшенных из-за переполнения очередей "
+"восходящего трафика."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/logger.js
 msgid "Packing the current log…"
@@ -10514,7 +10525,7 @@ msgstr "Процессор и память"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/realtime.js
 msgid "Processor and packet engine"
-msgstr "Процессор и пакетный движок"
+msgstr "Процессор и обработчик пакетов"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 msgid "Processors"
@@ -11037,7 +11048,7 @@ msgid ""
 "Reboots the module when the packet engine's COP check reports an error, "
 "instead of only logging it."
 msgstr ""
-"Перезагружает модуль, когда проверка COP пакетного движка сообщает об "
+"Перезагружает модуль, когда проверка COP обработчика пакетов сообщает об "
 "ошибке, а не только записывает её в журнал."
 
 #: package/luci-app-gpon/msgids/gpon_keytext.js
@@ -11045,7 +11056,7 @@ msgid ""
 "Reboots the module when the packet engine's self-check reports an error. Off "
 "by default: the error is only logged."
 msgstr ""
-"Перезагружает модуль, когда самопроверка пакетного движка сообщает об "
+"Перезагружает модуль, когда самопроверка обработчика пакетов сообщает об "
 "ошибке. По умолчанию выключено: ошибка только записывается в журнал."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/gpon_svg.js
@@ -11053,7 +11064,7 @@ msgstr ""
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/status/include/15_gpon.js
 msgid "Receive power"
-msgstr "Мощность приёма"
+msgstr "Мощность принимаемого сигнала"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 msgid "Receive power fell below its 24-hour mean"
@@ -11066,11 +11077,11 @@ msgstr "Мощность приёма — %s, это на %s дБ ниже её 
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 msgid "Receive power too high"
-msgstr "Мощность приёма слишком высокая"
+msgstr "Слишком высокая мощность принимаемого сигнала"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 msgid "Receive power too low"
-msgstr "Мощность приёма слишком низкая"
+msgstr "Слишком низкая мощность принимаемого сигнала"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/connection.js
 #, python-format
@@ -11409,7 +11420,7 @@ msgstr "Перезапуск…"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_onu.js
 msgid "Restore Defaults After 5 Signal Losses"
-msgstr "Сброс настроек после 5 потерь сигнала"
+msgstr "Восстановление настроек по умолчанию после 5 потерь сигнала"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_chart.js
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/realtime.js
@@ -11447,7 +11458,7 @@ msgstr "Сейчас:"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 msgid "Rogue ONU"
-msgstr "Неисправный ONU (rogue)"
+msgstr "ONU с нештатным излучением (Rogue ONU)"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_slots.js
 msgid "Root filesystem"
@@ -11504,8 +11515,8 @@ msgid ""
 "Run an IGMP proxy from the internet connection, which also carries the TV, "
 "to the LAN with the TV boxes."
 msgstr ""
-"Запустите IGMP-прокси от интернет-подключения, по которому идёт и ТВ, к "
-"локальной сети с ТВ-приставками."
+"Настройте IGMP-прокси между интернет-подключением, по которому также "
+"передаётся ТВ, и локальной сетью (LAN) с ТВ-приставками."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/gpon.js
 msgid ""
@@ -11563,6 +11574,24 @@ msgstr "Разъём SFP"
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 msgid "SFP host"
 msgstr "Сторона хоста SFP"
+
+#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
+#, python-format
+msgid ""
+"SPI NOR flash, %s: the boot loader, its settings, and one firmware image."
+msgstr ""
+"Флеш-память SPI NOR, %s: загрузчик, его настройки и один образ прошивки."
+
+#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
+#, python-format
+msgid ""
+"SPI NOR flash, %s: the boot loader, its settings, and two firmware images — "
+"one runs, the other waits. Inspect reads what an image holds from the flash "
+"itself."
+msgstr ""
+"Флеш-память SPI NOR, %s: загрузчик, его настройки и два образа прошивки — "
+"один работает, другой ждёт. «Осмотреть» читает содержимое образа прямо из "
+"флеш-памяти."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/uboot.js
 msgid "Safe"
@@ -12138,7 +12167,8 @@ msgid ""
 "Share of samples in which the packet engine's processors were working (all "
 "of them)."
 msgstr ""
-"Доля замеров, в которых работали процессоры PE пакетного движка (все вместе)."
+"Доля выборок, в которых одновременно работали все процессоры обработки "
+"пакетов (PE)."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid ""
@@ -12150,7 +12180,7 @@ msgstr ""
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Share of samples in which this table search engine was not idle."
-msgstr "Доля выборок, в которых этот движок поиска по таблицам не простаивал."
+msgstr "Доля выборок, в которых этот блок поиска по таблицам не простаивал."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid ""
@@ -12158,8 +12188,8 @@ msgid ""
 "Measured only while \"Measure the whole fibre\" is on."
 msgstr ""
 "Доля нисходящего потока, по которой идёт трафик всех модулей на этом "
-"оптоволокне. Измеряется, только пока включён параметр «Измерять всё "
-"оптоволокно»."
+"оптоволокне. Измеряется, только пока включён параметр «Измерять загрузку "
+"всей линии PON»."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Share of the processor this interrupt's thread uses."
@@ -12191,7 +12221,7 @@ msgstr "Доля времени, когда Linux занимал процесс�
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/realtime.js
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/status/include/15_gpon.js
 msgid "Shared fibre in use"
-msgstr "Занятость общего оптоволокна"
+msgstr "Загрузка общей линии PON"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Shared memory and tmpfs"
@@ -12300,7 +12330,7 @@ msgstr "Выйти"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_goi.js
 msgid "Signal back above"
-msgstr "Сигнал возвращается выше"
+msgstr "Порог восстановления сигнала (выше)"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Signal degrade"
@@ -12312,7 +12342,7 @@ msgstr "Сигнал ухудшен"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Signal fail"
-msgstr "Отказ сигнала"
+msgstr "Отказ сигнала (SF)"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 msgid "Signal failed"
@@ -12320,11 +12350,11 @@ msgstr "Сигнал потерян"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Signal lost, recovering"
-msgstr "Сигнал потерян, восстановление"
+msgstr "Сигнал потерян, идёт восстановление"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_onu.js
 msgid "Signal-Loss Window"
-msgstr "Окно потерь сигнала"
+msgstr "Интервал учёта потерь сигнала"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_slotjob.js
 msgid "Signed by the Peter-Pon project."
@@ -12757,16 +12787,6 @@ msgstr "Переключить режим"
 msgid "Switch the mode now?"
 msgstr "Переключить режим сейчас?"
 
-#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_onu.js
-msgid ""
-"Switch this off only if the router's I2C bus locks up with the module "
-"fitted. The router then reads no module data: it may show the port as empty, "
-"refuse the module, or need the port speed set by hand."
-msgstr ""
-"Отключайте, только если шина I2C маршрутизатора зависает с установленным "
-"модулем. Тогда маршрутизатор не читает данных модуля: он может показывать "
-"порт пустым, отклонить модуль или потребовать задать скорость порта вручную."
-
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/connection.js
 msgid "Switch to the home-gateway port type"
 msgstr "Переключить на порт типа «домашний шлюз»"
@@ -12793,8 +12813,8 @@ msgid ""
 "Switches off the fibre-loss check, and with it \"Restore Defaults After 5 "
 "Signal Losses\"."
 msgstr ""
-"Отключает проверку потери сигнала, а вместе с ней и «Сброс настроек после 5 "
-"потерь сигнала»."
+"Отключает проверку потери сигнала, а вместе с ней и «Восстановление настроек "
+"по умолчанию после 5 потерь сигнала»."
 
 #: package/luci-app-gpon/msgids/gpon_keytext.js
 msgid ""
@@ -12965,11 +12985,11 @@ msgstr "Таблица заполнена"
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 #, python-format
 msgid "Table search engine %d busy"
-msgstr "Движок поиска по таблицам %d занят"
+msgstr "Блок поиска по таблицам %d занят"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 msgid "Table search engines busy"
-msgstr "Загрузка движков поиска по таблицам"
+msgstr "Загрузка блоков поиска по таблицам"
 
 #: package/luci-app-gpon/msgids/gpon_keytext.js
 msgid "Table with other values"
@@ -13013,7 +13033,7 @@ msgstr "Температура"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 msgid "Temperature (laser)"
-msgstr "Температура (лазер)"
+msgstr "Температура лазера"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Temperature inside the FALC ON chip."
@@ -13242,7 +13262,7 @@ msgstr ""
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "The GEM layer lost track of where a frame starts."
-msgstr "Уровень GEM потерял начало кадра."
+msgstr "Нарушена синхронизация по границам кадров GEM."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 msgid ""
@@ -13406,7 +13426,7 @@ msgid ""
 "image takes from Wacke Cao's firmware (基于新版固件修改, beta 2026.08.14). "
 "omcid and the GPON tools are this firmware's own."
 msgstr ""
-"Шаблоны MIB, настройки по умолчанию и прошивка пакетного движка, которые "
+"Шаблоны MIB, настройки по умолчанию и прошивка обработчика пакетов, которые "
 "этот образ берёт из прошивки Wacke Cao (基于新版固件修改, beta 2026.08.14). "
 "omcid и инструменты GPON — собственные компоненты этой прошивки."
 
@@ -13784,17 +13804,17 @@ msgstr ""
 
 #: package/luci-app-gpon/msgids/gpon_keytext.js
 msgid ""
-"The OLT reads this software version. Some OLTs accept only versions from "
-"their own ONTs. Find \"Software version\" on the operator's ONT web page "
-"(for example V5R019C10S125). Enter up to 14 characters. Disable this setting "
-"to send the model's value. Use \"\\xHH\" for bytes you cannot type and "
-"\"\\0\" for trailing padding."
+"The OLT reads this software version, as the one that runs. Some OLTs accept "
+"only versions from their own ONTs. Find \"Software version\" on the "
+"operator's ONT web page (for example V5R019C10S125). Enter up to 14 "
+"characters. Disable this setting to send the model's value. Use \"\\xHH\" "
+"for bytes you cannot type and \"\\0\" for trailing padding."
 msgstr ""
-"OLT читает эту версию ПО. Некоторые OLT принимают только версии своих ONT. "
-"Найдите «Software version» на веб-странице ONT оператора (например, "
-"V5R019C10S125). Введите до 14 символов. Отключите эту настройку, чтобы "
-"отправлялось значение модели. Используйте «\\xHH» для байтов, которые нельзя "
-"ввести, и «\\0» для дополнения в конце."
+"OLT читает эту версию как версию работающего ПО. Некоторые OLT принимают "
+"только версии своих ONT. Найдите «Software version» на веб-странице ONT "
+"оператора (например, V5R019C10S125). Введите до 14 символов. Отключите эту "
+"настройку, чтобы отправлялось значение модели. Используйте «\\xHH» для "
+"байтов, которые нельзя ввести, и «\\0» для дополнения в конце."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/connection.js
 msgid "The OLT received a different identity than the configured one"
@@ -14972,7 +14992,9 @@ msgstr ""
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "The extra current that turns the laser's light into bits."
-msgstr "Дополнительный ток, превращающий свет лазера в биты."
+msgstr ""
+"Дополнительный ток, который модулирует оптическую мощность лазера при "
+"передаче битов."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/connection.js
 msgid "The fibre light is too strong"
@@ -15366,7 +15388,7 @@ msgstr ""
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_goi.js
 msgid "The laser at each temperature"
-msgstr "Лазер при каждой температуре"
+msgstr "Параметры лазера при разных температурах"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_goi.js
 msgid ""
@@ -15559,6 +15581,14 @@ msgid ""
 msgstr ""
 "Соединение с маршрутизатором не устанавливается или устанавливается не на "
 "той скорости."
+
+#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/connection.js
+msgid ""
+"The link to the router restarts. Keep this page open: the setting stays as "
+"soon as the module answers again."
+msgstr ""
+"Соединение с маршрутизатором перезапускается. Не закрывайте эту страницу: "
+"настройка сохранится, как только модуль снова ответит."
 
 #: package/luci-app-gpon/msgids/gpon_keytext.js
 msgid ""
@@ -16044,6 +16074,14 @@ msgstr ""
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_flash.js
 msgid "The module did not answer in time."
 msgstr "Модуль не ответил вовремя."
+
+#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/connection.js
+msgid ""
+"The module did not answer over the new link in time. It puts the setting "
+"back by itself."
+msgstr ""
+"Модуль не ответил вовремя по новому соединению. Он сам вернёт прежнюю "
+"настройку."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_slotjob.js
 msgid "The module did not answer."
@@ -16810,9 +16848,10 @@ msgid ""
 "it sends the router Ethernet PAUSE frames, so the router holds the packets "
 "instead of the module dropping them."
 msgstr ""
-"Очередь исходящего трафика модуля короткая. Когда память пакетов модуля "
-"заполняется, он отправляет маршрутизатору кадры Ethernet PAUSE, и "
-"маршрутизатор придерживает пакеты, а модуль их не отбрасывает."
+"У модуля небольшая очередь восходящего трафика. Когда буфер пакетов "
+"заполняется, модуль отправляет маршрутизатору кадры Ethernet PAUSE. Это "
+"позволяет маршрутизатору временно задержать передачу пакетов, чтобы модулю "
+"не пришлось их отбрасывать."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/gpon_svg.js
 msgid "The module, cut open: live light and data through each part"
@@ -17204,8 +17243,8 @@ msgid ""
 "The packet engine counts each address it could not learn because the table "
 "or the port's limit was full."
 msgstr ""
-"Пакетный движок считает каждый адрес, который не смог запомнить, потому что "
-"таблица или лимит порта были заполнены."
+"Обработчик пакетов считает каждый адрес, который не смог запомнить, потому "
+"что таблица или лимит порта были заполнены."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 msgid ""
@@ -17213,7 +17252,7 @@ msgid ""
 "It removes addresses after a period of inactivity. The address table is read "
 "once a minute."
 msgstr ""
-"Пакетный движок изучает адреса из кадров, проходящих через модуль. Он "
+"Обработчик пакетов изучает адреса из кадров, проходящих через модуль. Он "
 "удаляет адреса после периода неактивности. Таблица адресов считывается раз в "
 "минуту."
 
@@ -17401,7 +17440,7 @@ msgstr ""
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "The receiver has no downstream signal."
-msgstr "Приёмник не видит нисходящего сигнала."
+msgstr "Приёмник не обнаруживает сигнал нисходящего потока."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "The receiver lost the downstream frame alignment."
@@ -17591,6 +17630,14 @@ msgstr "Читает маршрутизатор"
 #, python-format
 msgid "The router reads now: %s"
 msgstr "Маршрутизатор сейчас считывает: %s"
+
+#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
+msgid ""
+"The router reads the identity only, no live values (GPON > ONU Configuration "
+"> Module EEPROM)."
+msgstr ""
+"Маршрутизатор читает только идентификационные данные, без текущих показаний "
+"(GPON > Настройка ONU > EEPROM модуля)."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_onu.js
 msgid ""
@@ -18103,7 +18150,7 @@ msgstr "Постоянный ток, поддерживающий свечени
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/uboot.js
 msgid "The stock firmware boots next"
-msgstr "Следующей загрузится стоковая прошивка"
+msgstr "Следующей загрузится заводская прошивка"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/flash.js
 msgid "The stored SFP EEPROM data is in a form this firmware cannot reset."
@@ -18126,10 +18173,10 @@ msgid ""
 "s). Empty = 8000000, the original firmware's value (about 1,000 frames per "
 "second whatever their size); higher lets more through. From 3 to 312500000."
 msgstr ""
-"Длительная скорость ограничения в собственных единицах пакетного движка (не "
-"бит/с). Пусто = 8000000, значение заводской прошивки (около 1000 кадров в "
-"секунду независимо от их размера); чем больше значение, тем больше проходит. "
-"От 3 до 312500000."
+"Установившаяся скорость в собственных единицах обработчика пакетов (не в бит/"
+"с). Допустимый диапазон от 3 до 312500000. Чем выше значение, тем больше "
+"кадров пропускается. Если поле пустое, используется заводское значение "
+"8000000 (около 1000 кадров в секунду независимо от их размера)."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_goi.js
 #, python-format
@@ -18192,8 +18239,9 @@ msgid ""
 "The threshold is the current where the laser starts to emit; the slope is "
 "how much light each extra mA gives."
 msgstr ""
-"Порог — ток, при котором лазер начинает излучать; наклон — сколько света "
-"даёт каждый дополнительный мА."
+"Пороговый ток — ток, при котором лазер начинает излучать. Крутизна "
+"показывает, на сколько увеличивается оптическая мощность при увеличении тока "
+"на 1 мА."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/profile.js
 msgid "The trial is starting. Reload the page in a minute to see it."
@@ -18390,6 +18438,16 @@ msgstr ""
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/realtime.js
 msgid "This board"
 msgstr "Эта панель"
+
+#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_goi.js
+msgid ""
+"This board keeps its calibration in a flash block of its own, written in the "
+"factory. The module reads it there at every start and never changes it: "
+"nothing has to be stored or imported here."
+msgstr ""
+"Калибровка этой платы хранится в отдельном блоке флеш-памяти, записанном на "
+"заводе. Модуль читает её оттуда при каждом запуске и никогда не изменяет: "
+"сохранять или импортировать здесь ничего не нужно."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/connection.js
 msgid ""
@@ -18753,9 +18811,9 @@ msgid ""
 "Signal Losses\". It also cancels any pending restore. Off by default, so the "
 "check runs."
 msgstr ""
-"Этот параметр отключает проверку потери сигнала на оптоволокне и «Сброс "
-"настроек после 5 потерь сигнала». Он также отменяет ожидающий сброс. По "
-"умолчанию выключено, то есть проверка работает."
+"Этот параметр отключает проверку потери сигнала на оптоволокне и "
+"«Восстановление настроек по умолчанию после 5 потерь сигнала». Он также "
+"отменяет ожидающий сброс. По умолчанию выключено, то есть проверка работает."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_profile_doc.js
 #, python-format
@@ -19000,14 +19058,14 @@ msgstr "Трафик по этой услуге идёт в обе сторон�
 msgid ""
 "Traffic stops while the packet engine keeps reporting a self-check error."
 msgstr ""
-"Трафик останавливается, а пакетный движок продолжает сообщать об ошибке "
+"Трафик останавливается, а обработчик пакетов продолжает сообщать об ошибке "
 "самопроверки."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/status/include/15_gpon.js
 msgid "Transmit power"
-msgstr "Мощность передачи"
+msgstr "Мощность передаваемого сигнала"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_goi.js
 msgid "Transmitter"
@@ -19087,8 +19145,8 @@ msgid ""
 "Turn on IGMP snooping on the LAN switch and Wi-Fi, so TV reaches only the "
 "devices that watch it."
 msgstr ""
-"Включите IGMP snooping на коммутаторе локальной сети и в Wi-Fi, чтобы ТВ "
-"доходило только до тех устройств, на которых его смотрят."
+"Включите IGMP snooping на коммутаторе LAN и в сети Wi-Fi, чтобы ТВ-поток "
+"поступал только на устройства, которые его смотрят."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/connection.js
 msgid "Turn protection back on"
@@ -19507,11 +19565,11 @@ msgstr "Восходящие пакеты"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Upstream queue drops"
-msgstr "Потери в восходящих очередях"
+msgstr "Отброшено пакетов в очередях восходящего трафика"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_qos.js
 msgid "Upstream queues"
-msgstr "Исходящие очереди"
+msgstr "Очереди восходящего трафика"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid ""
@@ -19791,7 +19849,7 @@ msgstr "VLAN %s: %s Мбит/с"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 msgid "VLAN IDs currently programmed in the packet engine (GPE)."
-msgstr "VLAN ID, которые сейчас заданы в пакетном движке (GPE)."
+msgstr "VLAN ID, которые сейчас заданы в обработчике пакетов (GPE)."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_onu.js
 msgid "VLAN Translation"
@@ -19910,7 +19968,7 @@ msgstr "Значения в виде байтов"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 msgid "Vendor"
-msgstr "Производитель (Vendor)"
+msgstr "Производитель"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/gpon.js
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/connection.js
@@ -20533,8 +20591,9 @@ msgid ""
 "Whether the module holds the router back with PAUSE frames while its upload "
 "queue fills, and whether the router accepts them."
 msgstr ""
-"Сдерживает ли модуль маршрутизатор кадрами PAUSE, пока заполняется его "
-"очередь исходящего трафика, и принимает ли их маршрутизатор."
+"Отправляет ли модуль кадры PAUSE при заполнении очереди восходящего трафика, "
+"чтобы приостановить передачу со стороны маршрутизатора, и принимает ли "
+"маршрутизатор эти кадры."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Whether the module is measuring the downstream of the whole fibre."
@@ -20589,7 +20648,7 @@ msgstr "Вся микросхема"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "Whole-fibre measurement"
-msgstr "Измерение всего оптоволокна"
+msgstr "Измерение загрузки всей линии PON"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 msgid ""
@@ -21006,7 +21065,7 @@ msgstr "установлены биты аварий"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/logger.js
 msgid "alarm latch polling is ON"
-msgstr "опрос защёлок аварий ВКЛЮЧЁН"
+msgstr "опрос зафиксированных флагов аварий включён"
 
 #: package/luci-app-gpon/msgids/luci_core.js
 msgctxt "interfaces"
@@ -21721,7 +21780,7 @@ msgid ""
 "time; and for testing Peter-Pon on his own fibre: his reports found real "
 "bugs."
 msgstr ""
-"за полное восстановление системы команд пакетного движка чипа, компилятор "
+"за полное восстановление системы команд обработчика пакетов чипа, компилятор "
 "для него и полностью рабочую прошивку ускорения третьего уровня для этого "
 "движка вместе с инструментами — она войдёт в Peter-Pon позже; и за "
 "тестирование Peter-Pon на своём оптоволокне: его отчёты выявили настоящие "
@@ -22097,7 +22156,7 @@ msgstr "лазер"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/status/include/15_gpon.js
 msgid "laser / chip"
-msgstr "лазер / чип"
+msgstr "лазер / микросхема"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_goi.js
 #, python-format
@@ -22432,7 +22491,7 @@ msgstr "нет сигнала"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/gpon.js
 msgid "no light (loss of signal) below this"
-msgstr "нет сигнала (потеря сигнала) ниже этого уровня"
+msgstr "ниже этого уровня фиксируется потеря сигнала"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_qos.js
 msgid "no limit set"
@@ -22905,7 +22964,7 @@ msgstr "p-биты %s → %s"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/gpon_svg.js
 msgid "packet engine"
-msgstr "пакетный движок"
+msgstr "обработчик пакетов"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/gpon.js
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/connection.js
@@ -23425,11 +23484,11 @@ msgstr "медленная запись"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_mib.js
 msgid "snooping"
-msgstr "snooping"
+msgstr "Отслеживание групп (snooping)"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_mib.js
 msgid "snooping with proxy reporting"
-msgstr "snooping с отчётами через прокси"
+msgstr "Отслеживание групп с отправкой отчётов через прокси"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_profile_doc.js
 msgid "spaces"
@@ -23843,7 +23902,7 @@ msgstr "monitor: переполнилась очередь событий дра
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 msgid "the monitor: a packet-engine (COP) error"
-msgstr "monitor: ошибка пакетного движка (COP)"
+msgstr "monitor: ошибка обработчика пакетов (COP)"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 msgid ""
@@ -23999,7 +24058,7 @@ msgstr "настройки, хранящиеся после прошивки"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/gpon.js
 msgid "the stock firmware"
-msgstr "стоковая прошивка"
+msgstr "заводская прошивка"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_profile_doc.js
 #, python-format
@@ -24095,7 +24154,7 @@ msgstr "заняло %s с"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_metrics.js
 msgid "traffic manager (TMU)"
-msgstr "менеджер трафика (TMU)"
+msgstr "блок управления трафиком (TMU)"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/gpon_svg.js
 msgid "turned off in the settings"

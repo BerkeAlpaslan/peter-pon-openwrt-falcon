@@ -21,6 +21,10 @@
  *   POST /api/dialog {"kind": "folder" | "save","start": PATH} opens the system's file dialog (dialog.h), 409 while one is open;
  *   GET  /api/dialog                         how it stands: open, or the path chosen (null: cancelled)
  *   POST /api/detect {"address","login","password"} -> {"rc","error","detect"} (at once)
+ *   GET  /api/find                          the module looked for at its usual addresses (its SSH port, one second each): {"found":
+ *                                           [ADDRESS, …],"own": this computer's address on the way there or null,"same_net"}
+ *   GET  /api/release/own                   the release this program came with (release.h release_own), opened and proven where it
+ *                                           is: the answer of /api/release, or {"release_id":null} when there is none
  *   POST /api/release   the archive as the body (application/octet-stream, at most RELEASE_MAX bytes; its file name in
  *                       X-Ponf-Filename, percent-encoded), kept in a private directory of the program's own (0700; removed
  *                       when another one replaces it and at the end) and opened and proven at once -> {"release_id","file",
@@ -80,7 +84,8 @@ struct req {
 static char g_token[33];
 static unsigned short g_port;
 
-/* the release the page uploaded: its file in the program's private directory */
+/* the release the page uses: the file it uploaded, in the program's private directory; or the folder this program came in (no
+ * directory of ours then) */
 static char g_rel_dir[512], g_rel_file[1200];
 static int g_rel_id;
 
@@ -605,6 +610,51 @@ static void named_err(const char *err, const char *path, const char *name, char 
 		snprintf(out, cap, "%s", err);
 }
 
+/* the release g_rel_file names, opened and proven: what the page needs of it, or why it is none (name: as the user knows it) */
+static void release_answer(sock_t s, const char *name)
+{
+	static struct release rel;
+	char err[900], msg[900];
+	int rc = release_open(g_rel_file, &rel, err, sizeof err);
+	if (rc) {
+		named_err(err, g_rel_file, name, msg, sizeof msg);
+		release_close(&rel);
+		release_drop();
+		json_reply(s, rc == RC_REFUSED ? 422 : 400, "{\"error\":%s}\n", msg);
+		return;
+	}
+	/* proven: the image and each script SHA256SUMS lists and matches; too old: a release whose scripts its SHA256SUMS does not list */
+	struct buf doc = { 0 }, out = { 0 };
+	release_json(&rel, &doc);
+	struct jv d = jv_at(buf_str(&doc), buf_str(&doc) + doc.n), sc, val;
+	struct jit it;
+	unsigned proven = 1;
+	if (jv_get(d, "scripts", &sc) && jit_start(sc, &it))
+		while (jit_next(&it, NULL, &val)) {
+			char st[16] = "";
+			jv_str(val, st, sizeof st);
+			proven += !strcmp(st, "proven");
+		}
+	struct buf one = { 0 };
+	char e2[256];
+	int k = release_get(&rel, "install.sh", &one, e2, sizeof e2);
+	buf_free(&one);
+	buf_printf(&out, "{\"release_id\":%d,\"file\":", g_rel_id);
+	put_json_str(&out, name);
+	buf_adds(&out, ",\"label\":");
+	put_json_str(&out, rel.label);
+	buf_adds(&out, ",\"image\":");
+	put_json_str(&out, rel.image);
+	buf_printf(&out, ",\"signature\":\"%s\",\"languages\":", release_signature_id(rel.signature));
+	langfw_list_json(&rel, &out);
+	buf_printf(&out, ",\"proven\":%u,\"too_old\":%s}\n", proven,
+		   k == REL_UNLISTED ? "{\"first_release\":\"" PONF_FIRST_RELEASE "\"}" : "null");
+	release_close(&rel);
+	respond(s, 200, "application/json", out.p, out.n, NULL);
+	buf_free(&doc);
+	buf_free(&out);
+}
+
 /* POST /api/release: the body streamed to a file of the program's own, then opened and proven */
 static void api_release(sock_t s, struct req *r)
 {
@@ -673,45 +723,52 @@ static void api_release(sock_t s, struct req *r)
 		json_reply(s, 400, "{\"error\":%s}\n", why);
 		return;
 	}
-	static struct release rel;
-	char err[900], msg[900];
-	int rc = release_open(g_rel_file, &rel, err, sizeof err);
-	if (rc) {
-		named_err(err, g_rel_file, name, msg, sizeof msg);
-		release_close(&rel);
-		release_drop();
-		json_reply(s, rc == RC_REFUSED ? 422 : 400, "{\"error\":%s}\n", msg);
+	release_answer(s, name);
+}
+
+/* GET /api/release/own */
+static void api_release_own(sock_t s)
+{
+	char path[1024];
+	if (!release_own(path, sizeof path)) {
+		static const char none[] = "{\"release_id\":null}\n";
+		respond(s, 200, "application/json", none, sizeof none - 1, NULL);
 		return;
 	}
-	/* proven: the image and each script SHA256SUMS lists and matches; too old: a release whose scripts its SHA256SUMS does not list */
-	struct buf doc = { 0 }, out = { 0 };
-	release_json(&rel, &doc);
-	struct jv d = jv_at(buf_str(&doc), buf_str(&doc) + doc.n), sc, val;
-	struct jit it;
-	unsigned proven = 1;
-	if (jv_get(d, "scripts", &sc) && jit_start(sc, &it))
-		while (jit_next(&it, NULL, &val)) {
-			char st[16] = "";
-			jv_str(val, st, sizeof st);
-			proven += !strcmp(st, "proven");
-		}
-	struct buf one = { 0 };
-	char e2[256];
-	int k = release_get(&rel, "install.sh", &one, e2, sizeof e2);
-	buf_free(&one);
-	buf_printf(&out, "{\"release_id\":%d,\"file\":", g_rel_id);
-	put_json_str(&out, name);
-	buf_adds(&out, ",\"label\":");
-	put_json_str(&out, rel.label);
-	buf_adds(&out, ",\"image\":");
-	put_json_str(&out, rel.image);
-	buf_printf(&out, ",\"signature\":\"%s\",\"languages\":", release_signature_id(rel.signature));
-	langfw_list_json(&rel, &out);
-	buf_printf(&out, ",\"proven\":%u,\"too_old\":%s}\n", proven,
-		   k == REL_UNLISTED ? "{\"first_release\":\"" PONF_FIRST_RELEASE "\"}" : "null");
-	release_close(&rel);
+	release_drop();
+	g_rel_id++;
+	snprintf(g_rel_file, sizeof g_rel_file, "%s", path);
+	const char *name = path + strlen(path);
+	while (name > path && name[-1] != '/' && name[-1] != PATH_SEP)
+		name--;
+	release_answer(s, name);
+}
+
+/* GET /api/find: is there a module at one of its usual addresses? Only a connection to its SSH port, closed again at once. Two are in
+ * one network; a home router can have the second one too, so the page says "a device" */
+static void api_find(sock_t s)
+{
+	static const char *const USUAL[] = { "192.168.1.10", "192.168.1.1", "10.10.1.1" };   /* most vendors' · Peter-Pon's · the Zyxel's */
+	struct buf out = { 0 };
+	char own[64], err[300];
+	bool any = false;
+	buf_adds(&out, "{\"found\":[");
+	for (size_t i = 0; i < sizeof USUAL / sizeof USUAL[0]; i++) {
+		sock_t c = net_connect(USUAL[i], "22", 1000, err, sizeof err);
+		if (c == SOCK_BAD)
+			continue;
+		net_close(c);
+		buf_printf(&out, "%s\"%s\"", any ? "," : "", USUAL[i]);
+		any = true;
+	}
+	net_own_address(USUAL[0], own, sizeof own);
+	buf_adds(&out, "],\"own\":");
+	if (own[0])
+		put_json_str(&out, own);
+	else
+		buf_adds(&out, "null");
+	buf_printf(&out, ",\"same_net\":%s}\n", !strncmp(own, "192.168.1.", 10) ? "true" : "false");
 	respond(s, 200, "application/json", out.p, out.n, NULL);
-	buf_free(&doc);
 	buf_free(&out);
 }
 
@@ -821,6 +878,10 @@ int gui_serve(unsigned short port, bool open)
 			api_dialog(c, &r);
 		else if (!strcmp(p, "/api/defaults"))
 			api_defaults(c);
+		else if (!strcmp(p, "/api/find"))
+			api_find(c);
+		else if (!strcmp(p, "/api/release/own"))
+			api_release_own(c);
 		else if (!strncmp(p, "/i18n/", 6)) {
 			size_t n = 0;
 			const void *z = i18n_get(p + 6, &n);

@@ -39,6 +39,10 @@ login of Peter-Pon. Each command names the one it needs.
    holds them, convert stops before writing, names it, and "sh /tmp/g010sa.sh status" says so beforehand.
    After the reboot Peter-Pon runs (login root). Do not run install.sh on the G-010S-A's first install.
 
+LATER UPGRADES
+   As on any module: Peter-Pon's web page, ponfigurator or install.sh, never convert again. If the community
+   firmware changed how the boot loader chooses the image, ponfigurator and install.sh put that right first.
+
 THE WAY BACK (two stages; the folder from step 1)
      sh g010sa_pc.sh restore root@<module> g010sa_backup
      ssh root@<module> reboot

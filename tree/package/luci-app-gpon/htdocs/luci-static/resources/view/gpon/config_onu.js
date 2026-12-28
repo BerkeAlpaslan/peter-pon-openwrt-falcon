@@ -141,7 +141,8 @@ return view.extend({
 	load: function() {
 		const sfpJson = L.resolveDefault(fs.read('/var/run/omci-ng/sfp_i2c.json').then(JSON.parse), null);
 		return Promise.all([
-			gpon.loadSettings(),
+			/* both files before the form is drawn: Simple mode asks each option of either whether it is at its default (onuDefault) */
+			Promise.all([ gpon.loadSettings(), L.resolveDefault(uci.load('sfp_eeprom'), null) ]).then(function(r) { return r[0]; }),
 			L.resolveDefault(gpon.callIpHost(), null),
 			L.resolveDefault(gpon.callApplyCaps(), {}),
 			sfpJson,                                                    /* what the router reads */
@@ -929,18 +930,20 @@ return view.extend({
 			(a0Listen ? '<br />' + _('The router has not yet read A0h. On the first read, the module responds only if no other device does.') : '') +
 			'</div>';
 
-		/* the module off the router's I2C bus. Not offered where the board's own chip answers the router (it goes on answering); the
+		/* what the router gets on its I2C bus: all, the identity from a hardware block (`id`), nothing. Not offered where the board's own chip answers the router (it goes on answering); the
 		 * EEPROM monitor copies the option into the boot settings, and the module reads it at its next start. Absent = full */
-		if (!a0ByChip || uci.get('sfp_eeprom', 'default', 'router_eeprom') === 'off') {
+		const reSet = uci.get('sfp_eeprom', 'default', 'router_eeprom');
+		if (!a0ByChip || reSet === 'off' || reSet === 'id') {
 			o = s.taboption('sfp', form.ListValue, 'router_eeprom', _('Module Data for the Router'),
-				_('Switch this off only if the router\'s I2C bus locks up with the module fitted. The router then reads no module data: it may show the port as empty, refuse the module, or need the port speed set by hand.') + ' ' +
+				_('If the router\'s I2C bus locks up with the module fitted, try Identity only: the router recognises the module but reads no live values. If it still locks up, choose Off: the router then reads nothing and may refuse the module or need the port speed set by hand.') + ' ' +
 				_('Applies after a restart of the module.'));
 			o.uciconfig = 'sfp_eeprom';
 			o.ucisection = 'default';
 			o.value('full', _('On (default)'));
+			o.value('id', _('Identity only'));
 			o.value('off', _('Off'));
 			o.default = 'full';
-			o.load = function(section_id) { return uci.get('sfp_eeprom', 'default', 'router_eeprom') === 'off' ? 'off' : 'full'; };
+			o.load = function(section_id) { const v = uci.get('sfp_eeprom', 'default', 'router_eeprom'); return (v === 'off' || v === 'id') ? v : 'full'; };
 			T(o, K('sfp_eeprom.default.router_eeprom'));
 		}
 

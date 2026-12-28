@@ -782,6 +782,15 @@ return view.extend({
 		const sid = this.sid || {}, chip = sid.eeprom || {}, cu = sid.user_set || {};
 		const noDdm = byChip && typeof chip.chip_diag === 'number' && ((chip.chip_diag & 0x40) === 0 || chip.chip_sff8472 === 0);
 		const cmds = (d.host_commands || []).slice(0, 8);
+		const identity = [ [ _('Vendor'), id.vendor || null ], [ _('Part number'), id.part_number || null ], [ _('Revision', 'hardware revision'), id.revision || null ],
+			[ _('Serial number'), id.vendor_sn || null ], [ _('Date code'), id.date_code || null ] ];
+		/* a hardware block answers at A0h alone: no live readings, no status bits, no writes */
+		if (d.router_eeprom && d.router_eeprom.now === 'id' && !byChip) {
+			ppt.content(this.sfpBox, [ E('p', { 'class': 'ppg-note' }, [
+				_('The router reads the identity only, no live values (GPON > ONU Configuration > Module EEPROM).') ]),
+				E('div', { 'class': 'ppg-grid' }, [ ppg.box(_('Identity reported by the EEPROM'), [ ppg.kv(identity) ]), this.readsBox(d) ]) ]);
+			return;
+		}
 		ppt.content(this.sfpBox, [ E('div', { 'class': 'ppg-grid' }, [
 			ppg.box(_('What the router reads (DDM)'), [ ddm, E('p', { 'class': 'ppg-note' }, [ noDdm
 				? _('The module\'s EEPROM chip tells the router it has no live readings, so the router does not read these.')
@@ -797,10 +806,7 @@ return view.extend({
 				: _('Read from the module\'s own EEPROM chip, which answers the router.') ]) ])
 			: listening ? ppg.box(_('Identity reported by the EEPROM'), [ E('p', { 'class': 'ppg-note' }, [
 				_('Not known yet: the router has not read the module, and the module could not tell whether the board has its own EEPROM chip.') ]) ])
-			: ppg.box(_('Identity reported by the EEPROM'), [ ppg.kv([
-				[ _('Vendor'), id.vendor || null ], [ _('Part number'), id.part_number || null ], [ _('Revision', 'hardware revision'), id.revision || null ],
-				[ _('Serial number'), id.vendor_sn || null ], [ _('Date code'), id.date_code || null ]
-			]) ]),
+			: ppg.box(_('Identity reported by the EEPROM'), [ ppg.kv(identity) ]),
 			ppg.box(_('Writes by the router'), [ ppg.kv([
 				[ _('Writes'), typeof hw.count === 'number' ? String(hw.count) : null ], [ _('Last written'), hw.last || null ]
 			]), cmds.length ? E('ol', { 'class': 'pph-tl' }, cmds.map(function(c) {
@@ -835,6 +841,8 @@ return view.extend({
 			[ lab(_('Live readings'), 'A2 96–127'), hr.a2 ? when(hr.a2.ddm_status) : null ],
 			[ lab(_('User block'), 'A2 128–255'), hr.a2 ? when(hr.a2.upper) : null ]
 		];
+		if (d.router_eeprom && d.router_eeprom.now === 'id')          /* the page at A0h is all there is, and no engine runs */
+			return ppg.box(_('Reads by the router'), [ ppg.kv(rows.slice(0, 2)) ]);
 		const v = d.vpe1, dl = v && v.delta;
 		let busy = null;
 		if (v && v.present === true)
@@ -1021,13 +1029,11 @@ return view.extend({
 	secFlash: function() {
 		this.mapBox = E('div', { 'class': 'pph-map' });
 		this.slotBox = E('div', {}, [ E('p', { 'class': 'ppg-empty' }, [ _('Reading the flash…') ]) ]);
-		const lead = E('span', {}, [ _('16 MiB of SPI NOR flash: the boot loader, its settings, and two firmware images — one runs, the other waits. Inspect reads what an image holds from the flash itself.') ]);
-		gpon.flashPart().then(function(f) {
-			if (f && f.label)
-				ppt.content(lead, _('16 MiB of SPI NOR flash (%s): the boot loader, its settings, and two firmware images — one runs, the other waits. Inspect reads what an image holds from the flash itself.').format(f.label));
-		});
+		this.flashLead = E('span');              /* its size and how many images it holds: paintFlash */
+		const self = this;
+		gpon.flashPart().then(function(f) { self.flashLabel = f && f.label; self.paintFlashLead(); });
 		return ppg.section({ id: 'flash', icon: 'stick', title: _('Flash'),
-			lead: lead,
+			lead: this.flashLead,
 			body: [
 				this.norKv = E('div'),
 				this.mapBox,
@@ -1054,6 +1060,17 @@ return view.extend({
 		]));
 	},
 
+	/* the flash as the module has it: 16 MiB with two images, or 8 MiB with one */
+	paintFlashLead: function() {
+		const g = pps.geometry(this.fmap);
+		if (!g || !this.flashLead)
+			return;
+		const size = _('%s MiB').format((g.total / 1048576).toFixed(g.total % 1048576 ? 1 : 0)), chip = this.flashLabel ? '%s (%s)'.format(size, this.flashLabel) : size;
+		ppt.content(this.flashLead, (g.slots.length > 1
+			? _('SPI NOR flash, %s: the boot loader, its settings, and two firmware images — one runs, the other waits. Inspect reads what an image holds from the flash itself.')
+			: _('SPI NOR flash, %s: the boot loader, its settings, and one firmware image.')).format(chip));
+	},
+
 	paintFlash: function() {
 		const st = this.uboot, g = pps.geometry(this.fmap);
 		if (!st || st.error || !Array.isArray(st.slots) || !g) {
@@ -1061,6 +1078,7 @@ return view.extend({
 			ppt.content(this.slotBox, E('p', { 'class': 'ppg-empty' }, [ failed ? _('The flash could not be read.') : _('Reading the flash…') ]));
 			return;
 		}
+		this.paintFlashLead();
 		const env = st.env || {}, h = st.health || {}, hs = h.slots || [];
 		const mks = ub.parseHex(env.max_kernel_size);
 		const facts = function(s) {

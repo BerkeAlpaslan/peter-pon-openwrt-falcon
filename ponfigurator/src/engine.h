@@ -56,13 +56,19 @@ int engine_backup(const char *address, const char *login, const char *password, 
 /* the same on an open connection (the facts and view of its probe), into folder (backup_folder's) */
 int backup_on(struct transport *t, const struct facts *f, const struct probe_view *v, const char *address, const char *folder,
 	      const struct progress *p, struct buf *result, char *err, size_t errlen);
-/* the board's PC helper's own protocol (g010sa_pc.sh / pmg3000_pc.sh backup), driven by the script's machine records: the script
+/* a conversion script's own backup, driven by the script's machine records: the script
  * (its proven text) sent to /tmp, its `backup` (its lines are manifest.txt; its backup record names the partitions, their md5,
  * how each is kept and where the copies go back), its `read NAME` of each (the read record's md5 of the bytes sent, compared),
  * each copy uploaded back and its `verify-backup NAME` (its end record: verified) — the proof its convert needs in the same
  * start. script = "g010sa.sh" | "pmg3000.sh" */
 int backup_helper(struct transport *t, const char *script, const struct buf *text, const char *folder, const struct progress *p,
 		  struct buf *result, char *err, size_t errlen);
+
+/* the way back of a converted Zyxel PMG3000-D20B to its vendor's firmware: the backup folder's files (each against its MD5SUMS) sent
+ * to the module, the release's pmg3000.sh `restore` planned there, confirmed once, and run; the module then works from its memory and
+ * restarts by itself. Asked again on the vendor's firmware it finishes what is left, or says that nothing is. RC_OK, RC_REFUSED, RC_FAIL */
+int engine_restore(const char *address, const char *login, const char *password, const char *folder, const char *release,
+		   bool (*confirm)(void *ctx, const char *plan), void *cctx, const struct progress *p, char *err, size_t errlen);
 
 /* the pages (gui.c): serve on 127.0.0.1 until asked to stop. port 0 = a free one; open = start the browser */
 int gui_serve(unsigned short port, bool open);

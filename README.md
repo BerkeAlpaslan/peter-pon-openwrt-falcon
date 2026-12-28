@@ -24,10 +24,10 @@ A GPON SFP module is a complete fibre terminal and a small Linux computer. The v
 - **Hardware:** Linux uses both of the chip's virtual processors (the vendor's firmware gives one of them to its EEPROM
   program), all six packet processors are used (the vendor's uses four), and the EEPROM your router reads is served by our own
   engine.
-- **OMCI:** our own daemon. To the OLT the module is the operator's own ONT: a library of 33 ONT models (the ONT Profile page says how
+- **OMCI:** our own daemon. To the OLT the module is the operator's own ONT: a library of 35 ONT models (the ONT Profile page says how
   far each is known), 81 more known by their identity, and custom profiles you can share. Each service is delivered the way you choose: as the OLT set it up, untagged,
   on another VLAN, or QinQ. Firmware an OLT pushes is never installed.
-- **It finds and repairs:** the connection assistant knows 163 conditions, says what stops a line and applies the fix it knows,
+- **It finds and repairs:** the connection assistant knows 166 conditions, says what stops a line and applies the fix it knows,
   with undo.
 - **Web interface:** GPON pages for the status with a live drawing of the fibre, Connection, ONT Profile, ONU Configuration,
   PON Logger, Flash, Under the hood and About. English, and seven more languages that ponfigurator builds into the firmware.
@@ -35,8 +35,8 @@ A GPON SFP module is a complete fibre terminal and a small Linux computer. The v
   form that opens an issue here, and an API for scripts and AI agents (`omng agent`).
 - **From a PC:** [ponfigurator](ponfigurator/README.md) (Linux, Windows, macOS; pages in the browser, or a console) reads the
   module, makes the backup, shows what will be written, installs Peter-Pon after one confirmation and sets the module up. It has run
-  on a real MA5671A, from Linux and from Windows, and a user has installed with it on a real Nokia G-010S-A; not yet on a real
-  Zyxel PMG3000-D20B, nor on a Mac.
+  on a real MA5671A, from Linux, from Windows and from an Apple silicon Mac (there without an installation yet), and a user has
+  installed with it on a real Nokia G-010S-A; not yet on a real Zyxel PMG3000-D20B.
   It also builds languages of the web interface into the firmware, while it installs or as a file of its own.
 - **Fast to start, restart and upgrade:** the module answers on the LAN 14 s after the boot loader starts it, against 53 s for
   a community build of the vendor's firmware on the same module, while running far more. After a restart it answers again
@@ -102,6 +102,8 @@ cd openwrt
 ./scripts/fetch-vendor-files.py --image ../FIRMWARE.bin
 make -j"$(nproc)"
 ```
+
+On a Mac, build in a Linux container: [docs/build-on-a-mac.md](docs/build-on-a-mac.md).
 
 `setup.sh` clones OpenWrt at the pinned commit (`openwrt.pin`) into `openwrt/`, applies `patches/` (our changes to OpenWrt's
 own files), copies `tree/` (our packages) over it, takes the feeds at their pinned commits (`feeds.pin`) and seeds `.config`

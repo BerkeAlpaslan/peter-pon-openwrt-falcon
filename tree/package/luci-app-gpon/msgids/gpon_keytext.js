@@ -56,7 +56,7 @@ _('Enter the model name from the sticker on the operator\'s ONT, for example HG8
 // gpon.onu.ont_version
 _('The OLT reads this hardware version. Find it under Device Information on the operator\'s ONT web page. Enter up to 14 characters. Disable this setting to send the model\'s value.\nUse "\\xHH" for bytes you cannot type and "\\0" for trailing padding.');
 // gpon.onu.omcid_version
-_('The OLT reads this software version. Some OLTs accept only versions from their own ONTs. Find "Software version" on the operator\'s ONT web page (for example V5R019C10S125). Enter up to 14 characters. Disable this setting to send the model\'s value.\nUse "\\xHH" for bytes you cannot type and "\\0" for trailing padding.');
+_('The OLT reads this software version, as the one that runs. Some OLTs accept only versions from their own ONTs. Find "Software version" on the operator\'s ONT web page (for example V5R019C10S125). Enter up to 14 characters. Disable this setting to send the model\'s value.\nUse "\\xHH" for bytes you cannot type and "\\0" for trailing padding.');
 // gpon.onu.omcid_version2
 _('Some operators check the second software image too. Enter the second version reported by the operator\'s ONT. Disable this setting to send the model\'s value.\nUse "\\xHH" for bytes you cannot type and "\\0" for trailing padding.');
 // gpon.onu.persona
@@ -104,7 +104,7 @@ _('Identity source');
 _('The router does not recognise the module, or reads the wrong identity from it.');
 _('Chooses what answers the router at EEPROM page A0h, the board\'s own EEPROM chip or the emulated one, instead of the choice made at boot.');
 // sfp_eeprom.default.router_eeprom
-_('Every SFP module gives the router a small data page: maker, type, speed and live readings. The router reads it over an I2C bus.\nSome routers use the same bus for other parts of their own. If that bus locks up with the module fitted, "Off" keeps the module away from it. The internet service itself does not use this bus.');
+_('Every SFP module gives the router a small data page: maker, type, speed and live readings. The router reads it over an I2C bus.\nSome routers use the same bus for other parts of their own. If that bus locks up with the module fitted, "Identity only" lets a hardware block of the module answer instead of its software: the router still recognises the module, but reads no live values. "Off" keeps the module away from the bus. The internet service itself does not use it.');
 // sfp_eeprom.default.chip_write
 _('If the board\'s own EEPROM chip responds to the router at A0h, the router only receives vendor fields written to that chip. When enabled, Save & Apply writes the six vendor fields and both checksums. It also writes the bit rate if "Speed shown to the router" contains a number. No other fields change. The module keeps the original chip contents. After a power loss, it completes any interrupted write at the next boot. On the Zyxel PMG3000-D20B the boot loader reloads the chip from the U-Boot environment at every power-on. The module updates that copy first so the values persist.');
 // gpon.onu.nSerial

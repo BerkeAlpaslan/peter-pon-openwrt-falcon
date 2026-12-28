@@ -18,31 +18,10 @@
 #include <spawn.h>
 #include <sys/wait.h>
 #include <unistd.h>
-#ifdef __APPLE__
-#include <mach-o/dyld.h>
-#endif
 extern char **environ;
 #endif
 
 #define POLL_MS 100u
-
-/* this program's own file, "" when the system does not say */
-static void self_path(char *path, size_t cap)
-{
-	path[0] = 0;
-#ifdef _WIN32
-	DWORD k = GetModuleFileNameA(NULL, path, (DWORD)cap);
-	if (!k || k >= cap)
-		path[0] = 0;
-#elif defined(__APPLE__)
-	uint32_t n = (uint32_t)cap;
-	if (_NSGetExecutablePath(path, &n))
-		path[0] = 0;
-#else
-	ssize_t k = readlink("/proc/self/exe", path, cap - 1);
-	path[k > 0 ? k : 0] = 0;
-#endif
-}
 
 /* while it runs: a sign of life for the bar, and the user's stop */
 static bool go_on(void)

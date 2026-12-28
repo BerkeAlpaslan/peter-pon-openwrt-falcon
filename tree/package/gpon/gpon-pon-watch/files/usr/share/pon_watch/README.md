@@ -396,7 +396,13 @@ masks and the CODE addresses on its stack (file+offset; never a data word). Its 
 - **Temperature**: `mmltg` (laser) and `mmdtg` (chip) are in kelvin (325 K = 52 °C); `ddm.temp_c` in °C.
 - **The SFP EEPROM engine** (`/proc/driver/sfp_i2c/stats`): `router_eeprom: off` = the owner switched the router's access off
   (`sfp_eeprom.default.router_eeprom`): the module does not use the router's I2C bus, there are no counters, `state: not present`
-  and `host_census: off` are no fault. `router_eeprom: full` (the default) = it answers what the host router reads from the module
+  and `host_census: off` are no fault. `router_eeprom: id` = by the same setting the SoC's own I2C block answers, at 0x50 (A0h) alone: the
+  router reads the identity and no live values, and `state: not present` is no fault here either. `id_state: on` = it is on the bus
+  (`waiting for a quiet bus` for long = a line stays low: whose, this does not say); `id_reads` = reads begun, `id_offsets` = offsets
+  the router set, `id_rd_bytes` = bytes known to have gone out (the last ones of a read are not), `id_writes` = writes refused (more than an offset), `id_fresh` = fresh starts, one after
+  every read (`id_rests` = not at once back on the bus). The router lost a transfer: `id_cut` (it asked again too soon), `id_quiet` (it
+  stopped in the middle), `id_underrun` (the rest of a read was 0xFF), `id_overrun` (a byte it wrote was refused). A transfer that began
+  within a fresh start gets no answer and is not counted. `router_eeprom: full` (the default) = it answers what the host router reads from the module
   (`engine:` = where it runs); `txn` = I2C transactions, `rd_bytes`/`wr_bytes`, `timeouts`, `busy_ticks` at
   `count_hz` per second. A rising `timeouts` or `refused` while the host reports a missing or flapping module is the lead.
   `rd_cut` = bytes of a read the engine gave up inside after it had acknowledged the address (each also one of `timeouts`): the

@@ -169,31 +169,21 @@ msgstr "وحدة أخرى"
 
 #. Install
 #: page.html app.js
-msgid "Choose the release you downloaded. The program checks every file in it before use."
-msgstr "اختر الإصدار الذي نزّلته. يفحص البرنامج كل ملف فيه قبل استخدامه."
+msgid "The program checks every file of the release before it uses it."
+msgstr "يفحص البرنامج كل ملف في الإصدار قبل استخدامه."
 
-#. Install: a heading
-#: page.html
-msgid "Install into"
-msgstr "التثبيت في"
-
-#. Install: a heading
-#: page.html
-msgid "Start next"
-msgstr "ما يبدأ لاحقًا"
-
-#. Install
-#: page.html
-msgid "Carry this image's settings into the new one"
-msgstr "نقل إعدادات هذه الصورة إلى الصورة الجديدة"
-
-#. Install: a field's name · Firmware file: a field's name
+#. Install · Install: a field's name · Firmware file · Firmware file: a field's name
 #: page.html
 msgid "Release"
 msgstr "الإصدار"
 
-#. Install · Firmware file
+#. Install: a button · Firmware file: a button
 #: page.html
+msgid "Choose another…"
+msgstr "اختيار إصدار آخر…"
+
+#. Install · Firmware file · Set up
+#: page.html app.js
 msgid "The release as you received it (.7z or .zip)."
 msgstr "الإصدار كما استلمته (.7z أو .zip)."
 
@@ -207,10 +197,10 @@ msgstr "استخدام هذا الإصدار على أي حال"
 msgid "Language of the module's pages"
 msgstr "لغة صفحات الوحدة"
 
-#. Install: a heading · Firmware file: a heading
+#. Install · Firmware file
 #: page.html
-msgid "Also include"
-msgstr "تضمين أيضًا"
+msgid "Include more languages"
+msgstr "تضمين لغات أخرى"
 
 #. Install: a field's name
 #: page.html
@@ -226,6 +216,26 @@ msgstr "تصفح…"
 #: page.html app.js
 msgid "Each backup gets a folder of its own there. It is the only copy of this module's calibration and identity: keep it, and do not share it."
 msgstr "لكل نسخة احتياطية مجلد خاص بها هناك. وهي النسخة الوحيدة من معايرة هذه الوحدة وهويتها: احتفظ بها ولا تشاركها."
+
+#. Install
+#: page.html
+msgid "Where it is installed"
+msgstr "مكان التثبيت"
+
+#. Install: a heading
+#: page.html
+msgid "Install into"
+msgstr "التثبيت في"
+
+#. Install: a heading
+#: page.html
+msgid "Start next"
+msgstr "ما يبدأ لاحقًا"
+
+#. Install
+#: page.html
+msgid "Carry this image's settings into the new one"
+msgstr "نقل إعدادات هذه الصورة إلى الصورة الجديدة"
 
 #. Install: a button
 #: page.html
@@ -488,8 +498,8 @@ msgstr "%s KB"
 msgid "image %d"
 msgstr "الصورة %d"
 
-#. the pages · connecting: a message · the installation: a step or a message · the pages' language: a message · a language built into the firmware file: a step or a message · after another message · the plan: a line, or a message · Set up: a step or a message · install.sh refuses
-#: app.js engine.c install.c lang.c langfw.c ponf.h seq.c setup.c install.sh
+#. the pages · the backup: a message · connecting: a message · the installation: a step or a message · a language built into the firmware file: a step or a message · after another message · the plan: a line, or a message · Set up: a step or a message · install.sh refuses
+#: app.js backup.c engine.c install.c langfw.c ponf.h seq.c setup.c install.sh
 msgid "Nothing was written."
 msgstr "لم يُكتب شيء."
 
@@ -505,13 +515,13 @@ msgstr "سيُكتب Peter-Pon في الصورة التي لا تعمل الآن
 
 #. The module: what the installation does
 #: app.js
-msgid "The flash layout will be converted to two images and Peter-Pon written into it. The backup made first is the way back."
-msgstr "سيُحوَّل تخطيط الفلاش إلى صورتين ويُكتب Peter-Pon فيه. النسخة الاحتياطية التي تُنشأ أولًا هي طريق العودة."
+msgid "The flash layout will be converted to two images and Peter-Pon written into it. The backup made first is the way back. Have a serial adapter ready: if the installation is interrupted, only that brings the module back."
+msgstr "سيُحوَّل تخطيط الفلاش إلى صورتين ويُكتب Peter-Pon فيه. النسخة الاحتياطية التي تُنشأ أولًا هي طريق العودة. جهّز محوّلًا تسلسليًا: إذا انقطع التثبيت فهو وحده ما يعيد الوحدة إلى العمل."
 
 #. The module: what the installation does
 #: app.js
-msgid "Peter-Pon will replace both of the vendor's images. The backup made first is the way back."
-msgstr "سيحلّ Peter-Pon محل صورتي المورّد كلتيهما. النسخة الاحتياطية التي تُنشأ أولًا هي طريق العودة."
+msgid "Peter-Pon will replace both of the vendor's images. The backup made first is the way back. Have a serial adapter ready: if the installation is interrupted, only that brings the module back."
+msgstr "سيحلّ Peter-Pon محل صورتي المورّد كلتيهما. النسخة الاحتياطية التي تُنشأ أولًا هي طريق العودة. جهّز محوّلًا تسلسليًا: إذا انقطع التثبيت فهو وحده ما يعيد الوحدة إلى العمل."
 
 #. The module
 #: app.js
@@ -704,22 +714,62 @@ msgstr "هذا الإصدار موقَّع بمفتاح لا يعرفه هذا �
 msgid "Not signed: a release up to r708, or a private build."
 msgstr "غير موقَّع: إصدار حتى r708، أو نسخة بناها المستخدم بنفسه من الشيفرة المصدرية."
 
-#. the release's line, once it is chosen
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "Looking for the module…"
+msgstr "جارٍ البحث عن الوحدة…"
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "A device answers at %s."
+msgstr "يستجيب جهاز على العنوان %s."
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "No module found at its usual addresses"
+msgstr "لم يُعثر على وحدة في عناوينها المعتادة"
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "Put the module into a media converter or a router, with a cable from there to this computer."
+msgstr "ضع الوحدة في محوّل وسائط أو في موجّه، مع كابل من هناك إلى هذا الحاسوب."
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "This computer has the address %s. Give it 192.168.1.5 with the netmask 255.255.255.0 while you install."
+msgstr "عنوان هذا الحاسوب هو %s. أعطه 192.168.1.5 مع قناع الشبكة 255.255.255.0 أثناء التثبيت."
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "Give this computer the address 192.168.1.5 with the netmask 255.255.255.0 while you install."
+msgstr "أعطِ هذا الحاسوب العنوان 192.168.1.5 مع قناع الشبكة 255.255.255.0 أثناء التثبيت."
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "If your module has another address, enter it below."
+msgstr "إذا كان لوحدتك عنوان آخر، فأدخله أدناه."
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "Look again"
+msgstr "البحث مجددًا"
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
 #: app.js
 msgid "The release could not be read. Choose the release again."
 msgstr "تعذّرت قراءة الإصدار. اختر الإصدار مجددًا."
 
-#. the release's line, once it is chosen
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
 #: app.js
 msgid "Peter-Pon %s is too old for this program: the first release it installs is %s."
 msgstr "Peter-Pon %s أقدم من أن يستخدمه هذا البرنامج: أول إصدار يثبّته هو %s."
 
-#. the release's line, once it is chosen
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
 #: app.js
 msgid "Peter-Pon %s — every file the installation uses matches its checksum (%d files)"
 msgstr "Peter-Pon %s — كل ملف يستخدمه التثبيت يطابق مجموعه الاختباري (عدد الملفات: %d)"
 
-#. the release's line, once it is chosen
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
 #: app.js
 msgid "Download it again if you did not change it."
 msgstr "نزّله مجددًا إذا لم تكن أنت من غيّره."
@@ -995,8 +1045,8 @@ msgstr "طريق العودة الذي تذكره الخطة:"
 msgid "The module did not come back as the plan says."
 msgstr "لم تعد الوحدة كما تذكر الخطة."
 
-#. the installation's end
-#: app.js
+#. the installation's end · the installation: a step or a message
+#: app.js install.c
 msgid "The way back:"
 msgstr "طريق العودة:"
 
@@ -1512,6 +1562,11 @@ msgstr "انقطع الاتصال أثناء فحص %s."
 msgid "The module does not say that the copy of %s equals its flash."
 msgstr "لا تؤكد الوحدة أن نسخة %s تساوي محتوى الفلاش فيها."
 
+#. the backup: a message · the progress box · the installation: a step or a message · the plan: a line, or a message
+#: backup.c bar.c install.c seq.c
+msgid "Nothing was written to the flash."
+msgstr "لم يُكتب شيء في الفلاش."
+
 #. the progress box
 #: bar.c
 msgid "%s of %s MB"
@@ -1536,11 +1591,6 @@ msgstr "لا تُخرجها من مكانها."
 #: bar.c
 msgid "If nothing moves in the next %s, this stops."
 msgstr "إذا لم يتقدّم شيء خلال %s، تتوقف هذه العملية."
-
-#. the progress box · the installation: a step or a message · the plan: a line, or a message
-#: bar.c install.c seq.c
-msgid "Nothing was written to the flash."
-msgstr "لم يُكتب شيء في الفلاش."
 
 #. the progress box
 #: bar.c
@@ -1970,6 +2020,11 @@ msgstr "لا يمكن إيقاف هذه المهمة الآن."
 
 #. the installation: a step or a message
 #: install.c
+msgid "The way back (on the module, over SSH):"
+msgstr "طريق العودة (على الوحدة، عبر SSH):"
+
+#. the installation: a step or a message
+#: install.c
 msgid "run this installation again: its plan says what is left"
 msgstr "أعد تشغيل هذا التثبيت: تذكر خطته ما تبقّى"
 
@@ -2102,6 +2157,11 @@ msgstr "جارٍ كتابة إعدادات الإقلاع"
 #: install.c
 msgid "Checking the boot settings"
 msgstr "جارٍ فحص إعدادات الإقلاع"
+
+#. the installation: a step or a message
+#: install.c
+msgid "Changing how the boot loader chooses the image"
+msgstr "تغيير طريقة اختيار محمّل الإقلاع للصورة"
 
 #. the installation: a step or a message
 #: install.c
@@ -2265,16 +2325,6 @@ msgstr "تعذّر بدء المهمة."
 
 #. the pages' language: a message
 #: lang.c
-msgid "The package could not be sent."
-msgstr "تعذّر إرسال الحزمة."
-
-#. the pages' language: a message
-#: lang.c
-msgid "The module's package manager did not install it."
-msgstr "لم يثبّتها مدير الحزم في الوحدة."
-
-#. the pages' language: a message
-#: lang.c
 msgid "the firmware it runs does not have it"
 msgstr "لا يحتوي عليها البرنامج الثابت العامل"
 
@@ -2285,7 +2335,7 @@ msgstr "لم تحفظ الوحدة الإعداد"
 
 #. the pages' language: a message
 #: lang.c
-msgid "It could not be read back on the module."
+msgid "it could not be read back on the module"
 msgstr "تتعذّر إعادة قراءتها على الوحدة."
 
 #. the pages' language: a message
@@ -2303,35 +2353,15 @@ msgstr "يدويًا: نظام > نظام > اللغة والأسلوب في ص�
 msgid "The module's pages are in %s"
 msgstr "لغة صفحات الوحدة هي %s"
 
-#. the pages' language: a message
-#: lang.c
-msgid "The module did not say how much room its settings partition has."
-msgstr "لم تذكر الوحدة مقدار المساحة في قسم إعداداتها."
-
-#. the pages' language: a message
-#: lang.c
-msgid "The module's settings partition has %d KB free, and this needs %d KB."
-msgstr "في قسم إعدادات الوحدة %d KB متاحة، والمطلوب %d KB."
-
-#. the pages' language: a message · a language built into the firmware file: a step or a message
-#: lang.c langfw.c
-msgid "Peter-Pon %s has no language '%s'."
-msgstr "لا يتضمّن Peter-Pon %s اللغة '%s'."
-
-#. the pages' language: a message
-#: lang.c
-msgid "This module does not run Peter-Pon: a language is added to Peter-Pon's pages."
-msgstr "لا تعمل هذه الوحدة بـ Peter-Pon: تُضاف اللغة إلى صفحات Peter-Pon."
-
-#. the pages' language: a message
-#: lang.c
-msgid "The module runs Peter-Pon %s and this release is %s: a language belongs to the pages of its own release."
-msgstr "تعمل الوحدة بـ Peter-Pon %s وهذا الإصدار هو %s: تخص اللغة صفحات إصدارها نفسه."
-
 #. a language built into the firmware file: a step or a message
 #: langfw.c
 msgid "A temporary file could not be written or read (is there room in the system's temporary folder?)."
 msgstr "تعذّرت كتابة ملف مؤقت أو قراءته (هل توجد مساحة في المجلد المؤقت للنظام؟)."
+
+#. a language built into the firmware file: a step or a message
+#: langfw.c
+msgid "Peter-Pon %s has no language '%s'."
+msgstr "لا يتضمّن Peter-Pon %s اللغة '%s'."
 
 #. a language built into the firmware file: a step or a message
 #: langfw.c
@@ -2702,6 +2732,21 @@ msgstr "%s غير موجود."
 #: release.c
 msgid "%s could not be read, or is larger than a release."
 msgstr "تعذّرت قراءة %s، أو أنه أكبر من إصدار."
+
+#. the release: a message
+#: release.c
+msgid "%s is a firmware file, not a release."
+msgstr "%s ملف برنامج ثابت، وليس إصدارًا."
+
+#. the release: a message
+#: release.c
+msgid "On a module that runs Peter-Pon it is written from System > Backup / Flash Firmware."
+msgstr "على وحدة تعمل بـ Peter-Pon يُكتب من نظام > نسخ احتياطي / فلاش firmware."
+
+#. the release: a message
+#: release.c
+msgid "Here, choose the release as you received it (.7z or .zip): its languages can be chosen on the Install page."
+msgstr "هنا، اختر الإصدار كما استلمته (.7z أو .zip): يمكن اختيار لغاته في صفحة \"التثبيت\"."
 
 #. the release: a message
 #: release.c
@@ -3433,14 +3478,44 @@ msgid "Reading %s on the module was stopped here."
 msgstr "أُوقفت قراءة %s على الوحدة من هنا."
 
 #. the connection: a message
-#: tr_ssh.c
-msgid "The module did not open a channel."
-msgstr "لم تفتح الوحدة قناة."
+#: tr_menu.c
+msgid "The module's menu did not answer as this program knows it."
+msgstr "لم تستجب قائمة الوحدة كما يعرفها هذا البرنامج."
+
+#. the connection: a message
+#: tr_menu.c
+msgid "The module's own menu refused the login %s, and the one it is delivered with."
+msgstr "رفضت قائمة الوحدة نفسها تسجيل دخول %s، ورفضت أيضًا بيانات الدخول الافتراضية من المصنع."
+
+#. the connection: a message
+#: tr_menu.c
+msgid "Reading from the module failed: the session ended."
+msgstr "فشلت القراءة من الوحدة: انتهت الجلسة."
+
+#. the connection: a message
+#: tr_menu.c
+msgid "The command did not arrive whole on the module."
+msgstr "لم يصل الأمر كاملًا إلى الوحدة."
+
+#. the connection: a message
+#: tr_menu.c
+msgid "What the module sent did not arrive whole."
+msgstr "لم يصل ما أرسلته الوحدة كاملًا."
+
+#. the connection: a message
+#: tr_menu.c tr_ssh.c
+msgid "The module did not start the command."
+msgstr "لم تبدأ الوحدة الأمر."
+
+#. the connection: a message
+#: tr_menu.c
+msgid "This computer's network could not be used."
+msgstr "تعذّر استخدام شبكة هذا الحاسوب."
 
 #. the connection: a message
 #: tr_ssh.c
-msgid "The module did not start the command."
-msgstr "لم تبدأ الوحدة الأمر."
+msgid "The module did not open a channel."
+msgstr "لم تفتح الوحدة قناة."
 
 #. the connection: a message
 #: tr_ssh.c
@@ -3456,6 +3531,21 @@ msgstr "أُغلقت قناة الوحدة مبكرًا."
 #: tr_ssh.c
 msgid "Reading from the module failed."
 msgstr "فشلت القراءة من الوحدة."
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "The module did not open a terminal."
+msgstr "لم تفتح الوحدة طرفية."
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "The module answers over SSH, but with no shell."
+msgstr "تستجيب الوحدة عبر SSH، لكن دون shell."
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "If it has just started, wait a minute and try again."
+msgstr "إذا كانت قد بدأت للتو، فانتظر دقيقة ثم حاول مجددًا."
 
 #. the connection: a message
 #: tr_ssh.c
@@ -3684,6 +3774,11 @@ msgstr "على تشغيل البرنامج الثابت على خطوطهم وإ
 
 #. the plan: a step of install.sh
 #: install.sh
+msgid "The boot loader's way of choosing the image changed to Peter-Pon's, read back."
+msgstr "تغيّرت طريقة اختيار محمّل الإقلاع للصورة إلى طريقة Peter-Pon، وأُعيدت قراءتها."
+
+#. the plan: a step of install.sh
+#: install.sh
 msgid "The boot setting max_kernel_size raised to %s, read back."
 msgstr "رُفع إعداد الإقلاع max_kernel_size إلى %s، وأُعيدت قراءته."
 
@@ -3769,13 +3864,13 @@ msgstr "يجب التشغيل بصلاحية root."
 
 #. install.sh refuses
 #: install.sh
-msgid "This Nokia G-010S-A is converted, but its boot loader would switch images by itself after eight starts (select_image lost its boot counter reset)."
-msgstr "حُوّل Nokia G-010S-A هذا، لكن محمّل الإقلاع فيه سيبدّل الصورة من تلقاء نفسه بعد ثماني مرات بدء (فقد select_image إعادة ضبط عدّاد الإقلاع)."
+msgid "This Nokia G-010S-A is converted, but its boot loader chooses the image in a way this script does not know."
+msgstr "جهاز Nokia G-010S-A هذا محوَّل، لكن محمّل الإقلاع فيه يختار الصورة بطريقة لا يعرفها هذا السكربت."
 
 #. install.sh refuses
 #: install.sh
-msgid "Run: sh g010sa.sh convert (it puts the reset back)."
-msgstr "شغّل: sh g010sa.sh convert (يعيد إعادة الضبط إلى مكانها)."
+msgid "Send the maintainer: fw_printenv select_image committed_image."
+msgstr "أرسل إلى مسؤول المشروع: fw_printenv select_image committed_image."
 
 #. install.sh refuses
 #: install.sh
@@ -3866,11 +3961,6 @@ msgstr "تعمل الآن مهمة فلاش للبرنامج الثابت الع
 #: install.sh
 msgid "Run this again when it has finished."
 msgstr "شغّل هذا مجددًا عند انتهائها."
-
-#. the plan: a step of g010sa.sh
-#: g010sa.sh
-msgid "The boot setting select_image: the two-image choice with the boot counter reset."
-msgstr "إعداد الإقلاع select_image: الاختيار بين صورتين مع إعادة ضبط عدّاد الإقلاع."
 
 #. the plan: a step of g010sa.sh
 #: g010sa.sh
@@ -4004,6 +4094,11 @@ msgstr "ImageA: النسخة من النسخة الاحتياطية، وأُعي
 
 #. the plan: a step of pmg3000.sh
 #: pmg3000.sh
+msgid "From memory: what the last part of convert begins with, the flash read, then the restart."
+msgstr "من الذاكرة: ما يبدأ به الجزء الأخير من convert، ثم قراءة الفلاش، ثم إعادة التشغيل."
+
+#. the plan: a step of pmg3000.sh
+#: pmg3000.sh
 msgid "The record of the six verified backup copies, in the boot loader settings."
 msgstr "سجل النسخ الاحتياطية الست التي جرى التحقق منها، في إعدادات محمّل الإقلاع."
 
@@ -4084,8 +4179,18 @@ msgstr "برنامج ثابت وتخطيط لا تعرفهما هذه الأدا
 
 #. pmg3000.sh refuses
 #: pmg3000.sh
+msgid "Rehearse takes no argument."
+msgstr "لا يأخذ rehearse أي وسيط."
+
+#. pmg3000.sh refuses
+#: pmg3000.sh
 msgid "Convert takes one argument: Peter-Pon's firmware image (…-erofs-sysupgrade.bin) copied to /tmp."
 msgstr "يأخذ convert وسيطًا واحدًا: صورة البرنامج الثابت لـ Peter-Pon (…-erofs-sysupgrade.bin) منسوخة إلى /tmp."
+
+#. pmg3000.sh refuses
+#: pmg3000.sh
+msgid "Convert needs Peter-Pon's firmware image on the module, in /tmp (the installer sends it there) — nothing was written."
+msgstr "يحتاج convert إلى صورة البرنامج الثابت لـ Peter-Pon على الوحدة، في /tmp (يرسلها ponfigurator) — لم يُكتب شيء."
 
 #. pmg3000.sh refuses
 #: pmg3000.sh

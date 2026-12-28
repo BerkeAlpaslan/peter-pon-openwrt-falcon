@@ -55,20 +55,21 @@ static void usage(FILE *o)
 		"                               languages the module has\n"
 		"      --dry-run                the plan only\n"
 		"      --yes                    confirm the plan without asking\n"
+		"  restore ADDRESS FOLDER RELEASE\n"
+		"                               a Zyxel PMG3000-D20B back to its vendor's firmware, from the backup in FOLDER (the folder\n"
+		"                               with MD5SUMS in it). Its plan is shown and confirmed once. The module restarts by itself;\n"
+		"                               the same command once more, with that firmware's address and login, finishes it.\n"
+		"      --yes                    confirm the plan without asking\n"
 		"  images ADDRESS               the module's firmware images: what each holds, which runs, which starts next. Only reads.\n"
 		"  start ADDRESS IMAGE          Peter-Pon on two images: make IMAGE (image0 or image1, the one that does not run) start\n"
 		"                               next, by the image switch; its plan is shown and confirmed once. The module is not\n"
 		"                               restarted.\n"
 		"      --yes                    confirm the plan without asking\n"
-		"  language ADDRESS RELEASE CODE[,CODE...]|none\n"
-		"                               a module that runs this release of Peter-Pon: add languages to its pages, which then\n"
-		"                               open in the first one (none: English; nothing is removed)\n"
-		"      --yes                    do it without asking\n"
 		"  firmware RELEASE CODE... [--out FILE]\n"
 		"                               no module needed: the release's firmware file with these languages built in, to be\n"
 		"                               written from the module's pages (System > Backup / Flash Firmware). The pages open in\n"
 		"                               the first one (none: English). Without --out: into the current folder\n"
-		"  backup --release, install, language and firmware say whose the release is: signed by the Peter-Pon project, or not\n"
+		"  backup --release, install, restore and firmware say whose the release is: signed by the Peter-Pon project, or not\n"
 		"  signed (a release up to r708, a private build). One that was changed after it was signed, or is signed with\n"
 		"  a key this program does not know, is asked about first:\n"
 		"      --anyway                 use it without asking\n"
@@ -139,7 +140,8 @@ static int parse(const char *verb, int argc, char **argv, int want, bool from_ok
 			a->json = true;
 		else if (!strcmp(argv[i], "--empty-password"))
 			a->empty_pw = true;
-		else if ((!strcmp(verb, "install") || !strcmp(verb, "language") || !strcmp(verb, "backup")) && !strcmp(argv[i], "--anyway"))
+		else if ((!strcmp(verb, "install") || !strcmp(verb, "backup") || !strcmp(verb, "restore")) &&
+			 !strcmp(argv[i], "--anyway"))
 			a->anyway = true;
 		else if (from_ok && !strcmp(argv[i], "--from") && i + 1 < argc)
 			a->from = argv[++i];
@@ -153,7 +155,8 @@ static int parse(const char *verb, int argc, char **argv, int want, bool from_ok
 			a->dry = true;
 		else if (!strcmp(verb, "install") && !strcmp(argv[i], "--language") && i + 1 < argc)
 			a->lang = argv[++i];
-		else if ((!strcmp(verb, "install") || !strcmp(verb, "start") || !strcmp(verb, "language")) && !strcmp(argv[i], "--yes"))
+		else if ((!strcmp(verb, "install") || !strcmp(verb, "start") || !strcmp(verb, "restore")) &&
+			 !strcmp(argv[i], "--yes"))
 			a->yes = true;
 		else if (!strcmp(verb, "install") && !strcmp(argv[i], "--where") && i + 1 < argc)
 			a->where = argv[++i];
@@ -173,8 +176,9 @@ static int parse(const char *verb, int argc, char **argv, int want, bool from_ok
 	}
 	if (a->npos != want) {
 		say("%s needs %s", verb, want == 1 ? "the module's address" : !strcmp(verb, "install") ? "the module's address and the "
-		    "release" : !strcmp(verb, "language") ? "the module's address, the release and the language's code (or none)" :
+		    "release" :
 		    !strcmp(verb, "start") ? "the module's address and the image (image0 or image1)" :
+		    !strcmp(verb, "restore") ? "the module's address, the backup's folder and the release" :
 		    "the module's address and the place where backups are kept");
 		usage(stderr);
 		return RC_USAGE;
@@ -279,6 +283,43 @@ static int cmd_backup(int argc, char **argv)
 	if (a.json && j.n)
 		fwrite(j.p, 1, j.n, stdout);
 	buf_free(&j);
+	return rc;
+}
+
+static bool restore_asked(void *yes, const char *plan)
+{
+	fprintf(stderr, "%s", plan);
+	if (*(bool *)yes)
+		return true;
+	char *a = ask_line("Write this to the module now? [y/N] ", false);
+	bool go = a && (a[0] == 'y' || a[0] == 'Y');
+	if (!a)
+		say("no terminal to confirm the plan on: confirm it with --yes");
+	free(a);
+	return go;
+}
+
+static int cmd_restore(int argc, char **argv)
+{
+	struct args a;
+	int rc = parse("restore", argc, argv, 3, false, &a);
+	if (rc)
+		return rc;
+	tested_host_note();
+	if ((rc = release_asked(a.pos[2], a.anyway)))
+		return rc;
+	char *pw = password_for(a.pos[0], a.login, a.empty_pw, &rc);
+	if (rc)
+		return rc;
+	char err[1200] = "";
+	struct progress p = { console_line, NULL, NULL };
+	bar_console(a.json);
+	bar_start(BAR_READING, "Reading the backup and the module");
+	rc = engine_restore(a.pos[0], a.login, pw, a.pos[1], a.pos[2], restore_asked, &a.yes, &p, err, sizeof err);
+	bar_end(rc == RC_OK);
+	wipe_free(pw);
+	if (rc)
+		say("%s", err);
 	return rc;
 }
 
@@ -536,58 +577,6 @@ static int cmd_install(int argc, char **argv)
 	return rc;
 }
 
-/* language ADDRESS RELEASE CODE[,CODE...]|none: on the module that runs this release */
-static int cmd_language(int argc, char **argv)
-{
-	struct args a;
-	int rc = parse("language", argc, argv, 3, false, &a);
-	if (rc)
-		return rc;
-	if (!langs_ok("language", a.pos[2]))
-		return RC_USAGE;
-	tested_host_note();
-	if ((rc = release_asked(a.pos[1], a.anyway)))
-		return rc;
-	char *pw = password_for(a.pos[0], a.login, a.empty_pw, &rc);
-	if (rc)
-		return rc;
-	static struct lang_verb v;
-	char err[2400] = "";
-	rc = lang_verb_open(&v, a.pos[0], a.login, pw, a.pos[1], a.pos[2], err, sizeof err);
-	wipe_free(pw);
-	if (!rc && !a.yes) {
-		char q[500], names[300], first[16];
-		const char *rest = v.list;
-		lang_next(&rest, first, sizeof first);
-		bool english = !strcmp(first, PAGES_ENGLISH);
-		lang_names(english && *rest ? rest : v.list, names, sizeof names);
-		if (*rest)
-			snprintf(q, sizeof q, "Add %s to the module's pages, and open them in %s, now? [y/N] ", names, lang_name(first));
-		else
-			snprintf(q, sizeof q, english ? "Set the module's pages to %s now? [y/N] "
-				 : "Add %s to the module's pages and use it now? [y/N] ", names);
-		char *yes = ask_line(q, false);
-		if (!yes || (yes[0] != 'y' && yes[0] != 'Y')) {
-			snprintf(err, sizeof err, yes ? "nothing was changed" : "no terminal to confirm on: --yes (nothing was written)");
-			rc = RC_REFUSED;
-		}
-		free(yes);
-	}
-	if (!rc)
-		rc = lang_add(&v.t, &v.rel, v.list, err, sizeof err) ? RC_FAIL : RC_OK;
-	if (a.json) {
-		char e[5000];
-		strbuf sb;
-		sb_init(&sb, e, sizeof e);
-		omng_json_str(&sb, err);
-		printf("{\"schema\":\"" PONF_SCHEMA "\",\"document\":\"language\",\"language\":\"%s\",\"rc\":%d,\"text\":%.*s}\n", v.list, rc,
-		       (int)sb.len, e);
-	}
-	lang_verb_close(&v);
-	say("%s", err);
-	return rc;
-}
-
 /* firmware RELEASE CODE... [--out FILE]: the firmware file with languages built in, without a module */
 static int cmd_firmware(int argc, char **argv)
 {
@@ -696,6 +685,8 @@ int main(int argc, char **argv)
 		return cmd_detect(argc - 2, argv + 2);
 	if (!strcmp(v, "backup"))
 		return cmd_backup(argc - 2, argv + 2);
+	if (!strcmp(v, "restore"))
+		return cmd_restore(argc - 2, argv + 2);
 	if (!strcmp(v, "install"))
 		return cmd_install(argc - 2, argv + 2);
 	if (!strcmp(v, "images"))
@@ -704,8 +695,6 @@ int main(int argc, char **argv)
 		argv[1] = (char *)"\001start";
 		return cmd_install(argc - 1, argv + 1);
 	}
-	if (!strcmp(v, "language"))
-		return cmd_language(argc - 2, argv + 2);
 	if (!strcmp(v, "firmware"))
 		return cmd_firmware(argc - 2, argv + 2);
 	if (!strcmp(v, "setup"))

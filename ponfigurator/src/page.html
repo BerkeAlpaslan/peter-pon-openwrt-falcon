@@ -55,6 +55,8 @@
 <section class="panel" data-panel="connect">
 	<h2>Connect to the module</h2>
 	<p class="lead">The program only reads at this step. Nothing on the module is changed.</p>
+	<p class="hint" data-find role="status" hidden></p>        <!-- the search at the usual addresses: "Looking for the module…" · "A device answers at 192.168.1.10." -->
+	<div class="notice" data-find-none hidden></div>           <!-- nobody answers there: what to look at -->
 	<div class="field"><label for="c-address">Address</label><input type="text" id="c-address" dir="ltr" value="192.168.1.10" autocomplete="off" spellcheck="false">
 		<span class="hint">The module's own address on your network. Most vendor firmware uses 192.168.1.10, Peter-Pon 192.168.1.1.</span></div>
 	<p class="note" data-host-note hidden></p>   <!-- this build's host not yet run on a real one (tested.h) -->
@@ -97,27 +99,31 @@
 <!-- 3 ─────────────────────────────────────────────────────────── install -->
 <section class="panel" data-panel="install" hidden>
 	<h2 data-install-title>Install</h2>
-	<p class="lead" data-install-lead>Choose the release you downloaded. The program checks every file in it before use.</p>
+	<p class="lead" data-install-lead>The program checks every file of the release before it uses it.</p>
 	<!-- the lead follows the stage: choose (above) · plan: "Review the plan below. Nothing on the module has been changed yet." ·
 	     run: "The installation is running." · its end: "The installation is complete." / "The installation stopped." (a switch: "The image
 	     switch is running." / "… is complete." / "… stopped.") · the connection lost: "The connection to the module was lost." and
 	     the power line -->
 
 	<div data-stage="choose">
-		<div data-where-block hidden><h3>Install into</h3><div class="choices" data-where-choices></div></div>   <!-- radios: only what this module allows -->
-		<div data-start-block hidden><h3>Start next</h3><div class="choices" data-start-choices></div></div>
-		<label class="confirm" data-carry-row hidden><input type="checkbox" data-carry checked> <span>Carry this image's settings into the new one</span></label>
-		<div class="field"><label for="i-release">Release</label><input type="file" id="i-release" accept=".7z,.zip">
+		<div class="field" data-release-own hidden><span class="label">Release</span>    <!-- the one this program came with -->
+			<div class="with"><output data-own-label></output><button type="button" class="quiet" data-do="other-release">Choose another…</button></div>
+			<span class="hint" data-release-state></span></div>
+		<div class="field" data-release-pick><label for="i-release">Release</label><input type="file" id="i-release" accept=".7z,.zip,.bin">
 			<span class="hint" data-release-state>The release as you received it (.7z or .zip).</span></div>   <!-- after the check: "Peter-Pon rNNN — every file matches its checksum" -->
 		<div class="notice" data-release-doubt hidden></div>    <!-- whose the release is, when its signature does not prove it -->
 		<label class="confirm" data-anyway-row hidden><input type="checkbox" data-anyway> <span>Use this release anyway</span></label>
 		<div data-lang-form="install" hidden>                    <!-- what the release carries; first, what the module has -->
 			<div class="field"><label for="i-lang">Language of the module's pages</label><select id="i-lang"></select></div>
-			<h3>Also include</h3>
-			<div class="choices"></div></div>
+			<details class="more"><summary>Include more languages</summary><div class="choices"></div></details></div>
 		<div class="field" data-backup-row><label for="i-backup">Keep backups in</label>
 			<div class="with"><input type="text" id="i-backup" dir="ltr" autocomplete="off" spellcheck="false"><button type="button" data-browse="i-backup" hidden>Browse…</button></div>
 			<span class="hint" data-backup-hint>Each backup gets a folder of its own there. It is the only copy of this module's calibration and identity: keep it, and do not share it.</span></div>
+		<details class="more" data-options hidden><summary>Where it is installed</summary>    <!-- the first of each is what most want -->
+		<div data-where-block hidden><h3>Install into</h3><div class="choices" data-where-choices></div></div>   <!-- radios: only what this module allows -->
+		<div data-start-block hidden><h3>Start next</h3><div class="choices" data-start-choices></div></div>
+		<label class="confirm" data-carry-row hidden><input type="checkbox" data-carry checked> <span>Carry this image's settings into the new one</span></label>
+		</details>
 		<div class="notice" data-install-refused hidden></div>   <!-- a refusal: the script's sentence + <code class="cmd"> its one command -->
 		<div class="actions"><button class="primary" data-do="plan" disabled>Show the plan</button><button class="quiet" data-do="to-module">Back</button></div>
 		<div data-progress-at="choose"></div>                    <!-- while the plan is made: the backup, the image sent, the plan -->
@@ -208,15 +214,17 @@
 <section class="panel" data-panel="firmware" hidden>
 	<h2>Add a language to the firmware file</h2>
 	<p class="lead">Makes a firmware file that you write yourself, from the module's pages. No module is needed here.</p>
-	<div class="field"><label for="f-release">Release</label><input type="file" id="f-release" accept=".7z,.zip">
+	<div class="field" data-release-own hidden><span class="label">Release</span>
+		<div class="with"><output data-own-label></output><button type="button" class="quiet" data-do="other-release">Choose another…</button></div>
+		<span class="hint" data-release-state></span></div>
+	<div class="field" data-release-pick><label for="f-release">Release</label><input type="file" id="f-release" accept=".7z,.zip,.bin">
 		<span class="hint" data-release-state>The release as you received it (.7z or .zip).</span></div>
 	<div class="notice" data-release-doubt hidden></div>    <!-- whose the release is, when its signature does not prove it -->
 	<label class="confirm" data-anyway-row hidden><input type="checkbox" data-anyway> <span>Use this release anyway</span></label>
 	<div data-fw-form hidden>
 		<div data-lang-form="firmware">                          <!-- the same: the languages the release can build in, a box for each other one -->
 			<div class="field"><label for="f-lang">The pages open in</label><select id="f-lang"></select></div>
-			<h3>Also include</h3>
-			<div class="choices"></div></div>
+			<details class="more"><summary>Include more languages</summary><div class="choices"></div></details></div>
 		<div class="field"><label for="f-file">Save as</label>
 			<div class="with"><input type="text" id="f-file" dir="ltr" autocomplete="off" spellcheck="false"><button type="button" data-browse="f-file" hidden>Browse…</button></div>
 			<span class="hint">A new file on this computer.</span></div>

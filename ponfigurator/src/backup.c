@@ -7,7 +7,7 @@
  * its /dev/mtdN. Each partition is hashed first (md5sum on the module: the manifest's md5), then read ONCE (tr_stream: tee into
  * md5sum, so the module names the md5 of exactly the bytes it sent); the copy must equal that md5 — and, for a partition the
  * firmware does not write while it runs, the one taken a moment before (else it is read again, three times at most).
- * THE FOLDER (engine.h: a new one of this backup's own, below the place a person named), in the form the board scripts' PC helpers write (g010sa_pc.sh, pmg3000_pc.sh):
+ * THE FOLDER (engine.h: a new one of this backup's own, below the place a person named), in the form g010sa_pc.sh, the G-010S-A script's PC helper, writes and reads:
  *   NAME.bin       one per partition, NAME U-Boot's partition name (the running slot under its slot name, image0 / image1)
  *   manifest.txt   in the helpers' form ("[ponfigurator]   NAME  /dev/mtdN  0xOFFSET  SIZE B  md5 …", the "backed up as read,
  *                  never compared again:" line), and which hash the module proved
@@ -794,5 +794,187 @@ out:
 	buf_free(&md5s);
 	buf_free(&shas);
 	buf_free(&rec);
+	return rc;
+}
+
+/* ---------------------------------------------------------------------------------------------------- the way back */
+/* (the console's verb only: its texts are the console's) */
+#define BACK_SCRIPT "pmg3000.sh"
+#define BACK_FOLDER "/tmp/pmg3000"  /* where that script reads the backup's files */
+
+/* the folder's files against its MD5SUMS, their names into p: 0, or -1 and why */
+static int back_files(const char *folder, struct bpart *p, unsigned *n, char *err, size_t errlen)
+{
+	char *path = in_folder(folder, "MD5SUMS");
+	struct buf sums = { 0 }, b = { 0 };
+	int k = read_file(path, &sums, 65536);
+	free(path);
+	*n = 0;
+	for (const char *l = buf_str(&sums); !k && *l; l = strchr(l, '\n') ? strchr(l, '\n') + 1 : "") {
+		char md5[33] = "", file[64] = "", got[33];
+		if (sscanf(l, "%32[0-9a-f]  %63[A-Za-z0-9_.-]", md5, file) != 2 || strlen(md5) != 32 || strlen(file) < 5 || *n == MAXP ||
+		    strcmp(file + strlen(file) - 4, ".bin")) {
+			k = -1;
+			break;
+		}
+		path = in_folder(folder, file);
+		int r = read_file(path, &b, (size_t)64 << 20);
+		free(path);
+		if (!r)
+			md5_hex(b.p ? b.p : (const uint8_t *)"", b.n, got);
+		if (r || strcmp(got, md5)) {
+			snprintf(err, errlen, r ? C_("%s of the backup in %s could not be read") : C_("%s of the backup in %s was changed or damaged since "
+				 "it was made: use its second copy"), file, folder);
+			buf_wipe(&b);
+			buf_free(&sums);
+			return -1;
+		}
+		snprintf(p[*n].name, sizeof p[*n].name, "%.*s", (int)(strlen(file) - 4), file);
+		p[(*n)++].size = b.n;
+		buf_wipe(&b);
+	}
+	buf_free(&sums);
+	if (k || !*n) {
+		snprintf(err, errlen, C_("%s is not a backup folder of this program: it has no MD5SUMS that names its files"), folder);
+		return -1;
+	}
+	return 0;
+}
+
+int engine_restore(const char *address, const char *login, const char *password, const char *folder, const char *release,
+		   bool (*confirm)(void *ctx, const char *plan), void *cctx, const struct progress *p, char *err, size_t errlen)
+{
+	static struct release rel;
+	static struct bpart part[MAXP];
+	unsigned n = 0;
+	memset(&rel, 0, sizeof rel);
+	memset(part, 0, sizeof part);
+	if (back_files(folder, part, &n, err, errlen)) {
+		say_more(err, errlen, NOTHING_WRITTEN);
+		return RC_REFUSED;
+	}
+	struct buf text = { 0 }, pj = { 0 }, pt = { 0 }, rec = { 0 }, words = { 0 };
+	struct transport t;
+	static struct facts f;
+	struct probe_view v;
+	struct tr_res r;
+	char remote[64] = "/tmp/" BACK_SCRIPT, cmd[256], why[600];
+	bool open = false, sent = false;
+	int rc = release_open(release, &rel, err, errlen);
+	if (!rc) {
+		int k = release_get(&rel, BACK_SCRIPT, &text, err, errlen);
+		rc = k == REL_OK ? RC_OK : k == REL_BROKEN ? RC_FAIL : RC_REFUSED;
+	}
+	if (!rc && !(rc = engine_open(&t, &f, address, login, password, &pj, &pt, &v, err, errlen))) {
+		open = true;
+		facts_free(&f);
+	}
+	if (!rc && strcmp(v.board, "tw")) {
+		snprintf(err, errlen, C_("this way back is the Zyxel PMG3000-D20B's, and the module is another one"));
+		say_more(err, errlen, NOTHING_WRITTEN);
+		rc = RC_REFUSED;
+	}
+	if (rc)
+		goto out;
+	for (unsigned i = 0; i < n; i++) {
+		char id[48], w[40];
+		snprintf(id, sizeof id, "send:%s", part[i].name);
+		img_words(part[i].name, false, w, sizeof w);
+		bar_add(id, part[i].size, C_("Sending %s"), w);
+	}
+	if (tr_send(&t, text.p, text.n, remote)) {
+		snprintf(err, errlen, C_("the way back's steps could not be sent to the module: %s"), t.err);
+		rc = RC_FAIL;
+		goto lost;
+	}
+	if (!tr_run(&t, TR_PATH_SET "mkdir -p " BACK_FOLDER, NULL, 0, T_SMALL, &r))
+		sent = true;
+	tr_res_free(&r);
+	for (unsigned i = 0; i < n && !rc; i++) {
+		char fn[64], up[200], id[48];
+		snprintf(id, sizeof id, "send:%s", part[i].name);
+		bar_step(id);
+		snprintf(fn, sizeof fn, "%s.bin", part[i].name);
+		snprintf(up, sizeof up, BACK_FOLDER "/%s", fn);
+		char *path = in_folder(folder, fn);
+		if (send_file(&t, path, up, why, sizeof why)) {
+			snprintf(err, errlen, C_("%s could not be sent to the module: %s"), fn, why);
+			rc = RC_FAIL;
+		}
+		free(path);
+	}
+	if (rc)
+		goto lost;
+	/* the script's dry run: its plan, or its word that nothing is left to do */
+	snprintf(cmd, sizeof cmd, TR_PATH_SET "sh %s restore --dry-run --machine", remote);
+	if (tr_run(&t, cmd, NULL, 0, T_FLASH, &r)) {
+		snprintf(err, errlen, "the connection was lost: %s", t.err);
+		rc = RC_FAIL;
+	} else if (r.timed_out || r.rc) {
+		step_reason(&r, why, sizeof why);
+		snprintf(err, errlen, C_("The way back was refused: %s"), why);
+		rc = r.rc == 2 ? RC_REFUSED : RC_FAIL;
+	}
+	bool plan = !rc && rec_find(buf_str(&r.out), "plan", &rec);
+	if (plan) {
+		struct jv list, x;
+		struct jit it;
+		char s[300];
+		buf_adds(&words, "The way back to the vendor's firmware, by the module itself from its memory:\n");
+		if (jv_get(rec_jv(&rec), "flash", &list) && jit_start(list, &it))
+			while (jit_next(&it, NULL, &x)) {
+				jv_get_str(x, "region", s, sizeof s);
+				buf_printf(&words, "  writes %s from the backup in %s\n", s, folder);
+			}
+		buf_adds(&words, "then it restarts into the vendor's firmware. Do not power it off meanwhile: while ImageB is written no firmware starts, and\n"
+			 "only the serial recovery in PMG3000.txt helps then.\n");
+	}
+	tr_res_free(&r);
+	if (rc)
+		goto lost;
+	if (!plan) {
+		progress_say(p, "The way back is complete: the module holds what the backup holds.");
+		goto out;
+	}
+	bar_end(true);
+	if (!confirm(cctx, buf_str(&words))) {
+		snprintf(err, errlen, C_("nothing was written: the way back was not confirmed"));
+		rc = RC_REFUSED;
+		goto out;
+	}
+	bar_start(BAR_WRITING, C_("Starting the way back"));
+	snprintf(cmd, sizeof cmd, TR_PATH_SET "sh %s restore --machine", remote);
+	int k = tr_run(&t, cmd, NULL, 0, T_FLASH, &r);
+	/* (the module ends every session itself once the part that runs from memory begins: that is no failure) */
+	bool began = strstr(buf_str(&r.out), "\"type\":\"step\",\"id\":\"R\",\"state\":\"start\"") != NULL;
+	if (k ? !began : r.timed_out || r.rc) {
+		step_reason(&r, why, sizeof why);
+		snprintf(err, errlen, C_("The way back did not start: %s"), why[0] ? why : t.err);
+		rc = RC_FAIL;
+	} else {
+		sent = false;
+		progress_say(p, "The module writes the vendor's firmware back by itself and restarts into it. That takes a few minutes: do not power it off.\n"
+			     "Then run this command once more, with the address and the login of the vendor's firmware: it says whether the way back "
+			     "is complete, or what is left.");
+	}
+	tr_res_free(&r);
+	goto out;
+lost:
+	if (bar_stopping())
+		stopped_words(NULL, false, err, errlen);
+	else
+		say_more(err, errlen, N_("Nothing was written to the flash"));
+out:
+	if (open) {
+		if (sent)
+			uploads_clear(&t, BACK_FOLDER, part, n);
+		tr_close(&t);
+	}
+	release_close(&rel);
+	buf_free(&text);
+	buf_free(&pj);
+	buf_free(&pt);
+	buf_free(&rec);
+	buf_free(&words);
 	return rc;
 }

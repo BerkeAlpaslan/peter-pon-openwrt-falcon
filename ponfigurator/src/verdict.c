@@ -8,7 +8,7 @@
  *                         the EEPROM driver's census. Its document is rendered and read back here, so this program states what
  *                         the module's own `omng stick_id` would.
  *   the flash map         /proc/mtd (the kernel's partitions and their mtdN) + mtdparts= (each top-level partition's offset)
- *   the flash             its size = the end of the last top-level partition; its part = the kernel's (sysfs partname on a
+ *   the flash             its size = the end of the last top-level partition; its part = the kernel's (sysfs partname, or the id, on a
  *                         recent kernel, else the SPI flash driver's probe line in the kernel log), its maker by the part's
  *                         name (the spi-nor tables' prefixes)
  *   the firmware family   /etc/peterpon_release names Peter-Pon (and its revision); an /etc/openwrt_release of the Lantiq SDK
@@ -43,6 +43,7 @@
 #include "crc32/crc32.h"
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 
 #define DOC_CAP (96u << 10)
 #define UBOOT_CAP (1u << 20)              /* the module reader's cap of the U-Boot partition (sid_read.h SID_UBOOT_CAP) */
@@ -451,7 +452,7 @@ static u32 slot_images(const struct facts *f, const struct map *mp, const struct
 static void ident_read(const struct facts *f, const struct env *e, bool env_ok, const char *board, const char *frec_state,
 		       struct ident *id)
 {
-	bool tw = board && !strcmp(board, "tw");
+	bool tw = board && (!strcmp(board, "tw") || !strcmp(board, "tw_clx"));
 	for (int i = 0; i < ID_N; i++) {
 		id->present[i] = -1;
 		id->source[i] = NULL;
@@ -467,7 +468,7 @@ static void ident_read(const struct facts *f, const struct env *e, bool env_ok, 
 			continue;
 		}
 		if (i == ID_CAL && tw) {
-			/* the T&W board keeps the calibration in its factory record, never in the env */
+			/* the T&W boards keep the calibration in their factory record, never in the env */
 			if (frec_state) {
 				id->present[i] = !strcmp(frec_state, "read");
 				id->source[i] = "factory_record";
@@ -482,8 +483,31 @@ static void ident_read(const struct facts *f, const struct env *e, bool env_ok, 
 }
 
 /* ---------------------------------------------------------------------------------------------------- the flash part */
+/* the maker of a SPI NOR part by its name's prefix, or by the maker's own name, as the kernel's spi-nor tables have them (NULL: not one
+ * listed here) */
+static const char *chip_maker(const char *part)
+{
+	static const char *const T[][2] = { { "w25", "Winbond" }, { "s25", "Spansion" }, { "gd25", "GigaDevice" }, { "mx25", "Macronix" },
+					    { "en25", "EON" }, { "n25q", "Micron" }, { "mt25", "Micron" }, { "is25", "ISSI" },
+					    { "xm25", "XMC" }, { "sst25", "SST" }, { "at25", "Atmel" } };
+	for (size_t i = 0; part && i < sizeof T / sizeof T[0]; i++)
+		if (!strncmp(part, T[i][0], strlen(T[i][0])) || !strcasecmp(part, T[i][1]))
+			return T[i][1];
+	return NULL;
+}
+
+/* the value of a "NAME VALUE" line, "" none */
+static void sysfs_value(const char *s, const char *name, char *out, size_t cap)
+{
+	out[0] = 0;
+	for (const char *l = s; *l; l = strchr(l, '\n') ? strchr(l, '\n') + 1 : "")
+		if (!strncmp(l, name, strlen(name)))
+			snprintf(out, cap, "%.*s", (int)strcspn(l + strlen(name), "\n"), l + strlen(name));
+}
+
 struct chip {
-	char part[48];
+	char part[48];                          /* the kernel's name; "id c2…" where neither it nor this program has one */
+	const char *maker;                      /* NULL not known */
 	const char *source;                     /* sysfs | kernel_log | NULL */
 	u32 kbytes;                             /* from the kernel log's line, 0 unknown */
 };
@@ -492,7 +516,18 @@ static void chip_read(const struct facts *f, struct chip *c)
 {
 	memset(c, 0, sizeof *c);
 	if (f->r[PF_FLASH_SYSFS].ok && f->r[PF_FLASH_SYSFS].out.n) {
-		first_line(buf_str(&f->r[PF_FLASH_SYSFS].out), c->part, sizeof c->part);
+		char id[24], maker[24];
+		const char *s = buf_str(&f->r[PF_FLASH_SYSFS].out);
+		sysfs_value(s, "partname ", c->part, sizeof c->part);
+		sysfs_value(s, "manufacturer ", maker, sizeof maker);
+		sysfs_value(s, "jedec_id ", id, sizeof id);
+		if (!c->part[0] && !strncmp(id, "c22018", 6)) {
+			/* nine parts of Macronix share this id: the kernel gives it no name, the letters after 128 are not known */
+			snprintf(c->part, sizeof c->part, "mx25l128");
+		} else if (!c->part[0] && id[0]) {
+			snprintf(c->part, sizeof c->part, "id %s", id);
+			c->maker = chip_maker(maker);
+		}
 		if (c->part[0])
 			c->source = "sysfs";
 	}
@@ -519,6 +554,8 @@ static void chip_read(const struct facts *f, struct chip *c)
 		}
 		break;
 	}
+	if (!c->maker)
+		c->maker = chip_maker(c->part);
 }
 
 /* ---------------------------------------------------------------------------------------------------- the document */
@@ -531,18 +568,6 @@ static void kv_str(strbuf *sb, const char *k, const char *v, bool comma)
 		omng_json_str(sb, v);
 	else
 		sb_puts(sb, "null");
-}
-
-/* the maker of a SPI NOR part by its name's prefix, as the kernel's spi-nor tables name them (NULL: not one listed here) */
-static const char *chip_maker(const char *part)
-{
-	static const char *const T[][2] = { { "w25", "Winbond" }, { "s25", "Spansion" }, { "gd25", "GigaDevice" }, { "mx25", "Macronix" },
-					    { "en25", "EON" }, { "n25q", "Micron" }, { "mt25", "Micron" }, { "is25", "ISSI" },
-					    { "xm25", "XMC" }, { "sst25", "SST" }, { "at25", "Atmel" } };
-	for (size_t i = 0; part && i < sizeof T / sizeof T[0]; i++)
-		if (!strncmp(part, T[i][0], strlen(T[i][0])))
-			return T[i][1];
-	return NULL;
 }
 
 static void kv_tri(strbuf *sb, const char *k, int v, bool comma)
@@ -759,7 +784,7 @@ int probe_eval(const struct facts *f, const struct probe_opts *o, struct buf *js
 	else
 		sb_puts(&sb, "null");
 	kv_str(&sb, "part", ch.part[0] ? ch.part : NULL, true);
-	kv_str(&sb, "maker", ch.part[0] ? chip_maker(ch.part) : NULL, true);
+	kv_str(&sb, "maker", ch.maker, true);
 	kv_str(&sb, "part_source", ch.source, true);
 	sb_puts(&sb, ",\"chip_kbytes\":");
 	if (ch.kbytes)

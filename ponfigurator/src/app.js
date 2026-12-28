@@ -301,8 +301,8 @@ const named = (k) => (API_LABEL[k] ? _(API_LABEL[k]) : k);
 // where: The module: what the installation does
 const SCRIPT_WORDS = {
 	"install.sh": N_("Peter-Pon will be written into the image that is not running. The firmware running now stays in the other image as the way back."),
-	"g010sa.sh": N_("The flash layout will be converted to two images and Peter-Pon written into it. The backup made first is the way back."),
-	"pmg3000.sh": N_("Peter-Pon will replace both of the vendor's images. The backup made first is the way back.")
+	"g010sa.sh": N_("The flash layout will be converted to two images and Peter-Pon written into it. The backup made first is the way back. Have a serial adapter ready: if the installation is interrupted, only that brings the module back."),
+	"pmg3000.sh": N_("Peter-Pon will replace both of the vendor's images. The backup made first is the way back. Have a serial adapter ready: if the installation is interrupted, only that brings the module back.")
 };
 
 // ---------------------------------------------------------------------------------------------------- the renderers
@@ -408,6 +408,21 @@ R.doubtful = (s) => s === "changed" || s === "unknown_key";
 
 // the answer of POST /api/release (or its error) -> the release's state line, and what is asked about it (null: nothing)
 // where: the release's line, once it is chosen
+// where: Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+R.found = function (j, h) {
+	if (!j)
+		return { find: _("Looking for the module…"), "find-none": null };
+	if (j.found.length)
+		return { find: _("A device answers at %s.", j.found[0]), "find-none": null };
+	return { find: null, "find-none": [h("h3", {}, _("No module found at its usual addresses")), h("ul", {},
+		h("li", {}, _("Put the module into a media converter or a router, with a cable from there to this computer.")),
+		j.same_net ? null : h("li", {}, j.own
+			? _("This computer has the address %s. Give it 192.168.1.5 with the netmask 255.255.255.0 while you install.", j.own)
+			: _("Give this computer the address 192.168.1.5 with the netmask 255.255.255.0 while you install.")),
+		h("li", {}, _("If your module has another address, enter it below."))),
+		h("div", { class: "actions" }, h("button", { type: "button", "data-do": "find" }, _("Look again")))] };
+};
+
 R.release = function (r, h) {
 	if (!r || r.error)
 		return { "release-state": r && r.error ? T(r.error) : _("The release could not be read. Choose the release again."), ok: false };
@@ -427,6 +442,9 @@ R.hasLanguages = function (list, d) {
 	const first = codes.includes(f.pages_language) ? f.pages_language : "none";
 	return { first, all: codes.filter((c) => c === first || (f.languages || []).includes(c)) };
 };
+// the language the Install panel starts with: the module's own; where its settings name none, the reader's (mine), if there is one
+R.startLanguage = (list, d, mine) => (((d || {}).firmware || {}).pages_language ? R.hasLanguages(list, d).first
+	: (list || []).some((l) => l.code === mine) ? mine : "none");
 
 // the first of the languages a reader wants (the browser's list) that is among the codes, "" none: pt-BR takes pt, every zh takes zh-cn
 function pick(codes, wanted) {
@@ -828,7 +846,7 @@ function boot(doc, offline) {
 		"about:licences": '[data-about="licences"]', "install-lead": "[data-install-lead]", "install-title": "[data-install-title]",
 		untested: "[data-untested]", "host-note": "[data-host-note]", "connect-error": "[data-connect-error]",
 		"backup-hint": "[data-backup-hint]", "pass-match": "[data-pass-match]", "write-label": '[data-do="write"]',
-		where: "[data-where]"
+		where: "[data-where]", find: "[data-find]", "find-none": "[data-find-none]"
 	};
 	function put(el, val) {
 		if (!el)
@@ -993,7 +1011,7 @@ function boot(doc, offline) {
 			s.hidden = s.dataset.stage !== name;
 		// where: Install
 		apply(() => ({ "install-title": sw ? _("Switch image") : _("Install"), "write-label": sw ? _("Switch image") : _("Write to the module") }));
-		apply(() => ({ "install-lead": name === "choose" ? _("Choose the release you downloaded. The program checks every file in it before use.")
+		apply(() => ({ "install-lead": name === "choose" ? _("The program checks every file of the release before it uses it.")
 			: name === "plan" ? _("Review the plan below. Nothing on the module has been changed yet.")
 			: sw ? _("The image switch is running.") : _("The installation is running.") }));
 		$("[data-power]").hidden = true;
@@ -1127,6 +1145,40 @@ function boot(doc, offline) {
 			? _("This release has no language that can be added to its firmware file.") : null }));
 		canPlan();
 	}
+	// the release this program came with, used as if it had been chosen; without one, or with a damaged one, the field to choose it
+	function ownShow(label) {
+		for (const x of $$("[data-release-own]"))
+			x.hidden = !label;
+		for (const x of $$("[data-release-pick]"))
+			x.hidden = !!label;
+		for (const x of $$("[data-own-label]"))
+			x.textContent = label ? "Peter-Pon " + label : "";
+	}
+	async function own() {
+		const { j } = await call("GET", "/api/release/own");
+		if (j.release_id === null || S.release || S.offered)
+			return;
+		apply(() => R.release(j, h));
+		if (!R.release(j, h).ok)
+			return;
+		S.offered = { id: j.release_id, label: j.label, languages: j.languages, doubt: R.doubtful(j.signature) };
+		for (const x of $$("[data-anyway-row]"))
+			x.hidden = !S.offered.doubt;
+		ownShow(j.label);
+		releaseUse(false);
+	}
+	// the module looked for at its usual addresses; what the user typed stays
+	async function find() {
+		apply(() => R.found(null, h));
+		try {
+			const { j } = await call("GET", "/api/find");
+			apply(() => R.found(j, h));
+			if (j.found.length && !S.typed)
+				$("#c-address").value = j.found[0];
+		} catch (e) {
+			apply({ find: null, "find-none": null });
+		}
+	}
 	async function upload(file) {
 		S.release = S.offered = null;
 		canPlan();
@@ -1162,6 +1214,7 @@ function boot(doc, offline) {
 		S.carryOffered = v.carry;
 		put($("[data-where-choices]"), v.where || []);
 		$("[data-where-block]").hidden = !v.where;
+		$("[data-options]").hidden = !v.where;
 		put($("[data-start-choices]"), v.start || []);
 		for (const [n, x] of was)
 			if (x && $('input[name="' + n + '"][value="' + x + '"]'))
@@ -1196,7 +1249,7 @@ function boot(doc, offline) {
 	}
 	function langShow() {
 		S.has = R.hasLanguages(langList(), S.detect);
-		langForm("install").hidden = !langDraw("install", S.has.first, S.has.all);
+		langForm("install").hidden = !langDraw("install", R.startLanguage(langList(), S.detect, L.code), S.has.all);
 	}
 	function picked(name) {
 		const r = $('input[name="' + name + '"]:checked');
@@ -1451,9 +1504,15 @@ function boot(doc, offline) {
 	// ---- the buttons
 	const DO = {
 		detect: (b) => detect(b),
+		find: () => find(),
+		"other-release": () => {
+			ownShow("");
+			upload(null);
+			apply(() => ({ "release-state": _("The release as you received it (.7z or .zip).") }));
+		},
 		look: () => { show("connect"); detect($('[data-do="detect"]')); },
 		"to-connect": () => { S.detect = null; S.release = S.offered = null; S.plan = null; S.installed = false; S.setupChanged = []; S.address = "";
-			S.done.clear(); show("connect"); },
+			S.done.clear(); show("connect"); own().catch(() => {}); },
 		"to-module": () => show("module"),
 		about: () => aboutOpen(),
 		"about-back": () => show(S.back || "connect"),
@@ -1506,6 +1565,7 @@ function boot(doc, offline) {
 		follow();
 	}
 	$("[data-carry]").addEventListener("change", backupHint);
+	$("#c-address").addEventListener("input", () => { S.typed = true; });
 	$("#i-release").addEventListener("change", (ev) => upload(ev.target.files[0]));
 	$("#f-release").addEventListener("change", (ev) => upload(ev.target.files[0]));
 	for (const x of $$("[data-anyway]"))
@@ -1547,7 +1607,8 @@ function boot(doc, offline) {
 			for (const b of $$("[data-browse]"))
 				b.hidden = !j.browse;
 			languages(j.languages || []);
-		}).catch(() => {});
+			return own();
+		}).catch(() => {}).then(find);              // (last: it can take three seconds, and the program answers one request at a time)
 	show("connect");
 	return { apply, show, stage, S, choicesShow, aboutOpen, poll, progress, redraw };
 }

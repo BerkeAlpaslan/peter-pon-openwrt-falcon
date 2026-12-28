@@ -176,6 +176,25 @@ sock_t net_connect(const char *host, const char *port, unsigned timeout_ms, char
 	return s;
 }
 
+void net_own_address(const char *host, char *out, size_t cap)
+{
+	struct sockaddr_in to, me;
+	socklen_t n = sizeof me;
+	out[0] = 0;
+	memset(&to, 0, sizeof to);
+	to.sin_family = AF_INET;
+	to.sin_port = htons(22);
+	if (inet_pton(AF_INET, host, &to.sin_addr) != 1)
+		return;
+	sock_t s = socket(AF_INET, SOCK_DGRAM, 0);
+	if (s == SOCK_BAD)
+		return;
+	if (!connect(s, (struct sockaddr *)&to, sizeof to) && !getsockname(s, (struct sockaddr *)&me, &n) &&
+	    !inet_ntop(AF_INET, &me.sin_addr, out, (socklen_t)cap))
+		out[0] = 0;
+	net_close(s);
+}
+
 sock_t net_listen_local(unsigned short *port, char *err, size_t errlen)
 {
 	struct sockaddr_in a;

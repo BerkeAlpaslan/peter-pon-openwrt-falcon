@@ -53,7 +53,7 @@
     "UBNT": { "name": "Ubiquiti",
      "src": "INFERENCE: no capture" },
     "TPLG": { "name": "TP-Link",
-     "src": "INFERENCE: no capture" },
+     "src": "DATA: the maker's own firmware" },
     "VSOL": { "name": "V-SOL",
      "src": "INFERENCE: no capture" },
     "HALN": { "name": "Halny",
@@ -172,6 +172,8 @@
     { "from": 65317, "to": 65323, "vendor": "ZTEG",
      "src": "DATA: the maker's own firmware" },
     { "from": 65326, "to": 65335, "vendor": "ZTEG",
+     "src": "DATA: the maker's own firmware" },
+    { "from": 65512, "to": 65519, "vendor": "TPLG",
      "src": "DATA: the maker's own firmware" }
   ],
   "vendor_specific": [ [240, 255], [350, 399], [65280, 65535] ],

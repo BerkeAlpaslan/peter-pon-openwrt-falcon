@@ -10,9 +10,9 @@ exit 1655 exit codes and the reply envelope
 profile 21097 the module's identity to the OLT (the profile): base, family, changes, whose value, row grammar, fields
 targets 4661 what get reads and try writes (TARGET grammar)
 safety 24564 the trial: what reverts it, verdicts, doors, attempt limit, privacy
-keys 11486 every option of the module's registry: effect of a change, owner, format
-keys.meaning 21818 what each option of the registry means (and its default)
-keys.guide 47473 when to change an option, what to read after, what a wrong value costs; every bit of a bit option
+keys 11489 every option of the module's registry: effect of a change, owner, format
+keys.meaning 22027 what each option of the registry means (and its default)
+keys.guide 47492 when to change an option, what to read after, what a wrong value costs; every bit of a bit option
 keys.rescue 8075 the last-resort settings: the ladder step, the two sentences, the findings that propose each
 docs 10837 every status document: what it holds, source, writer, cadence (fields: doc.NAME)
 events 4095 omng agent events: every kind and its fields
@@ -22,10 +22,10 @@ issue 3434 drafting a GitHub issue for the firmware's maintainers (omng agent is
 http 3662 the same API over HTTP (no ssh): login, call, methods, the error codes you meet
 monitor 5557 the read-only monitoring key (Home Assistant, Prometheus): switch, login, the one call, examples
 model 3909 how well the module knows the ONT model in force (its fidelity), what it gathers by itself, and how the owner improves it
-files 3940 where things are on the module
+files 4007 where things are on the module
 terms 2346 GPON / G.988 terms: O-states, PLOAM messages, OMCI actions and results, optic states
 me 8275 OMCI managed-entity class names (G.988) the recording decoder knows
-doc.NAME (bytes): doc.uboot_env(883) doc.cred_change(672) doc.monitor(1409) doc.sfp_i2c(5641) doc.omci_ngd(904) doc.ngd_events(4135) doc.live(8028) doc.live_slow(5357) doc.live_inv(640) doc.qos_hw(2719) doc.vlan_hw(3134) doc.slot_inspect(752) doc.uboot_inspect(844) doc.mib(2755) doc.qos_prov(2018) doc.us_grant(1487) doc.mgmt_probe(1088) doc.flash_health(3505) doc.flash_test(1278) doc.flash_map(3862) doc.service_map(22952) doc.tv(6543) doc.slot_verify(1074) doc.omcid(8312) doc.persona(12845) doc.owner(918) doc.omci_stats(1845) doc.olt_requests(5967) doc.model_report(1675) doc.olt_asked(2519) doc.library(2655) doc.unit_env(731) doc.unit_env_vars(388) doc.unit_env_reset(731) doc.unit_env_envtest(753) doc.unit_env_calgate(372) doc.stick_id(4940) doc.boot(1142) doc.assist(2675) doc.agent(2749) doc.drops(2793) doc.defs(7601)
+doc.NAME (bytes): doc.uboot_env(883) doc.cred_change(672) doc.monitor(1409) doc.sfp_i2c(5764) doc.omci_ngd(904) doc.ngd_events(4135) doc.live(8028) doc.live_slow(5357) doc.live_inv(640) doc.qos_hw(2719) doc.vlan_hw(3134) doc.slot_inspect(752) doc.uboot_inspect(844) doc.mib(2755) doc.qos_prov(2018) doc.us_grant(1487) doc.mgmt_probe(1088) doc.flash_health(3505) doc.flash_test(1278) doc.flash_map(3862) doc.service_map(22952) doc.tv(6543) doc.slot_verify(1074) doc.omcid(8312) doc.persona(12845) doc.owner(918) doc.omci_stats(1845) doc.olt_requests(5967) doc.model_report(1675) doc.olt_asked(2519) doc.library(2655) doc.unit_env(731) doc.unit_env_vars(388) doc.unit_env_reset(731) doc.unit_env_envtest(753) doc.unit_env_calgate(372) doc.stick_id(4947) doc.boot(1142) doc.assist(2675) doc.agent(2749) doc.drops(2793) doc.defs(7601)
 
 [start] the first calls and the last ones (workflow)
 L: n step cmd why
@@ -711,7 +711,7 @@ uci:sfp_eeprom.default.a0_enh_options live sfp_i2c DL a0byte router
 uci:sfp_eeprom.default.write_protect live sfp_i2c DL e:0|1 router
 uci:sfp_eeprom.default.a0_source live sfp_i2c DL e:auto|chip|emulated router
 uci:network.lct.device reregister omcid D e:lct0|lct1|lct2|lct3|lct8 olt
-uci:sfp_eeprom.default.router_eeprom next_boot sfp_i2c DL e:full|off router
+uci:sfp_eeprom.default.router_eeprom next_boot sfp_i2c DL e:full|id|off router
 uci:sfp_eeprom.default.chip_write live sfp_i2c L e:0|1 router
 uci:gpon.onu.nSerial reregister config_onu DL serial olt
 uci:gpon.onu.ploam_password reregister config_onu DSL ploam olt
@@ -828,7 +828,7 @@ uci:gpon.onu.olt_image_sink Where each firmware the OLT pushes is sent while it 
 uci:gpon.onu.vendor_id The vendor id the OLT reads (ONU-G, 4 bytes); \0 = a zero byte, \xHH = any byte; empty = the module's own
 uci:gpon.onu.equipment_id The equipment id the OLT reads (ONU2-G, 20 bytes), in the identity grammar (\0, \xHH)
 uci:gpon.onu.ont_version The hardware version the OLT reads (ONU-G version, 14 bytes), in the identity grammar (\0, \xHH)
-uci:gpon.onu.omcid_version The software version the OLT reads for image 0 (ME 7, 14 bytes), and for image 1 when omcid_version2 is empty; empty = the presented ONT model's, else omcid's own
+uci:gpon.onu.omcid_version The software version the OLT reads for image 0 (ME 7, 14 bytes), and for image 1 when omcid_version2 is empty; with a value image 0 is also presented as the running and committed one, whichever slot this module runs; empty = the presented ONT model's, else omcid's own
 uci:gpon.onu.omcid_version2 The software version the OLT reads for image 1 (ME 7, 14 bytes); empty = omcid_version, else the presented ONT model's
 uci:gpon.onu.persona The stock ONT the module answers the OLT as: empty or auto = the device the vendor id and equipment id name (none named: the answers of the serial's maker), generic = no device (the serial maker's answers only), a device of the persona library (a shipped one, or an imported profile named x_…), or a custom profile of this unit (a section u_NAME: the model it is made on, with its values over that model's)
 uci:gpon.onu.unit_cell The card identity of the operator's ONT, one value per item: CLASS.INSTANCE.ATTR=VALUE — a cardholder's (5) expected or actual equipment id (4, 5: 20 bytes) or a circuit pack's (6) serial number (3: 8 bytes), version (4: 14), vendor id (5: 4) or equipment id (9: 20), each coordinate at most once, VALUE in the identity grammar (\0, \xHH; a blank written \x20). Shown to the OLT on that card wherever the model in force presents it, over the model's value; a card it does not present: set aside
@@ -860,7 +860,7 @@ uci:sfp_eeprom.default.a0_enh_options The enhanced options byte the module tells
 uci:sfp_eeprom.default.write_protect 1 = the router cannot change what the module tells it (EEPROM write protection) default=0
 uci:sfp_eeprom.default.a0_source Who answers the router at EEPROM page A0h (the module's identity): auto (or empty) = what answers on the router's I2C bus at start decides, chip = the module's own EEPROM chip (the emulated A0h off; ignored when nothing else answers there), emulated = the emulated A0h (ignored beside a chip holding valid module data); applied at once default=auto
 uci:network.lct.device The LAN port of the local management interface (LCT); omcid puts the LCT ME on it
-uci:sfp_eeprom.default.router_eeprom The router's access to the module's EEPROM: full (or empty) = normal; off = the module never drives the router's I2C lines, and the router reads no identity and no live values from it default=full
+uci:sfp_eeprom.default.router_eeprom The router's access to the module's EEPROM: full (or empty) = normal; id = a hardware block of the module answers with the identity alone, no live values, and leaves the bus's other devices alone; off = the module never drives the router's I2C lines and the router reads nothing from it default=full
 uci:sfp_eeprom.default.chip_write 1 = the a0_* vendor fields are written into the board's own EEPROM chip where it answers the router at A0h; 0 or empty = never default=0
 uci:gpon.onu.nSerial The GPON serial number the module registers with: 4 letters and 8 hex digits (HWTC1234ABCD) or 16 hex digits
 uci:gpon.onu.ploam_password The PLOAM password the module registers with (10 bytes): as text (up to 10 printable characters) or as hex (20 hex digits), per ploam_password_fmt
@@ -1001,7 +1001,7 @@ uci:sfp_eeprom.default.a0_enh_options | a router without the TX fault / loss of 
 uci:sfp_eeprom.default.write_protect | a router writes into the EEPROM and changes the identity or settings it reads back | doc:sfp_i2c | the router reads the new value only at its next read of the module (re-plug, or restart its SFP port)
 uci:sfp_eeprom.default.a0_source | the board has an EEPROM chip of its own and the router should (or should not) read the identity from it | doc:sfp_i2c | the router reads the identity only at its next read of the module (re-plug, or restart its SFP port)
 uci:network.lct.device | the LCT should be on another LAN port, or no LCT device is set (doc:omcid lct.device null) | doc:omcid lct.device, lct.port; status reach.interfaces[] | re-registration (an attempt: omcid moves the LCT ME); a device netifd does not have cuts LuCI, SSH and this API on the LAN: use --heartbeat
-uci:sfp_eeprom.default.router_eeprom | the router's I2C bus locks up with the module fitted (its log: lost arbitration, timeout waiting for bus ready; seen on UniFi) | doc:sfp_i2c router_eeprom: stored at once, now after the module's next start | with off the router may refuse the module or need the port's speed set by hand; a board's own EEPROM chip still answers it
+uci:sfp_eeprom.default.router_eeprom | the router's I2C bus locks up with the module fitted (its log: lost arbitration, timeout waiting for bus ready; seen on UniFi) | doc:sfp_i2c router_eeprom: stored at once, now after the module's next start | try id before off. With off the router may refuse the module or need the port's speed set by hand; a board's own EEPROM chip still answers it
 uci:sfp_eeprom.default.chip_write | the router should read other vendor fields from the board's own chip (doc:sfp_i2c chip_write.supported) | doc:sfp_i2c chip_write.state, .reason | a lasting change of the chip; its first content stays in /etc/omci-ng/chip_a0.original. Where the boot loader copies the chip from the U-Boot environment at every power-on (the Zyxel: eeproma0_1 / eeproma0_2), that copy is written first and its first content kept in /etc/omci-ng/chip_a0.env_original. The environment there has a single copy: a power cut inside that write (under a second) loses it, the boot loader falls back to its built-in settings, which do not know this firmware's layout, and the module stops at the boot loader's prompt (the serial console and the recovery lines are the way back) — do not cut the power while it saves. A trial's revert writes the chip again only with each restored a0_* value set and this switch still 1: an emptied field, or the switch back to 0, leaves the chip as written; run -- sfp_i2c --chip-test checks the write path (one unused byte, put back)
 uci:gpon.onu.nSerial | stuck in O3 with no ONU-ID (events --kinds ploam,ploam_msg: O3, no Assign_ONU-ID; assistant reg.no_id / id.serial): the OLT does not know this serial | events --kinds ploam reaches O5 | counts as an attempt; two ONUs with the same serial on one OLT collide, and an OLT may disable the serial (O7)
 uci:gpon.onu.ploam_password | Request_Password followed by Deactivate_ONU-ID or Disable_Serial_Number (events --kinds ploam_msg; assistant id.password) | events --kinds ploam_msg: no Deactivate after Request_Password; the line reaches O5 | counts as an attempt; a wrong password keeps the line out of O5. With no password from the operator an empty value sends ten 0x00 bytes; some OLTs expect ten '0' characters or ten spaces instead
@@ -1485,7 +1485,7 @@ L: path what
 /etc/config/rpcd section omci_agent: the HTTP login (user omci-agent, the token's crypt hash, ACL group omci-agent-token); section omci_monitor: the monitoring login (user omci-monitor, ACL group omci-monitor-token: read omci.monitor telemetry, nothing else)
 /etc/config/gpon the GPON settings (help keys); not usable at a start = the PON line held down (doc:boot settings_held)
 /etc/config/sfp_eeprom the EEPROM identity the router reads
-/proc/driver/sfp_i2c/stats router_eeprom (off = the owner's setting: no counters, state: not present, no fault), the EEPROM engine's counters, what answered the router's bus at start (host_a0, host_a2; host_hold = how often and how long its clock stayed low then; host_rise = how long that clock takes to rise with nothing asked, a few us on a powered bus; host_own_pullups yes = nobody pulls that bus up, asked again with the module's own; host_a0_read = the module holds a copy of the board chip's A0h) and the chip write's lines chip_wp (the write protect as its pad reads) and chip_write (the driver's last write: state reason pages polls retries lost away at_us): get file:
+/proc/driver/sfp_i2c/stats router_eeprom (off, id = the owner's setting: no engine, state: not present, no fault; id_* = the I2C block's counters, id_state on = it is on the bus), the EEPROM engine's counters, what answered the router's bus at start (host_a0, host_a2; host_hold = how often and how long its clock stayed low then; host_rise = how long that clock takes to rise with nothing asked, a few us on a powered bus; host_own_pullups yes = nobody pulls that bus up, asked again with the module's own; host_a0_read = the module holds a copy of the board chip's A0h) and the chip write's lines chip_wp (the write protect as its pad reads) and chip_write (the driver's last write: state reason pages polls retries lost away at_us): get file:
 /proc/driver/sfp_i2c/chip_a0 the driver's copy of the board chip's A0h (256 bytes, binary, its vendor serial included); /etc/omci-ng/chip_a0.original = that chip's first content, kept before its first write and never overwritten (what restores it); /etc/omci-ng/chip_a0.journal = only while a chip write is unfinished (completed at the next start while chip_write is 1). A report never holds any of the three
 /sys/kernel/debug/pinctrl/pinctrl/ the SoC pads: pinconf-pins (pin N (ioN): mux M = its function; GPIO is mux 1, on io1-io3 also 0), pinmux-pins (who holds each), gpio-ranges; /sys/kernel/debug/gpio = every GPIO line in use (name, direction, level); a report's BUILD.txt holds all four
 /var/run/omci-ng/ status documents (help docs) + omci.log (the OMCI recording: omng omci_trace)
@@ -1838,9 +1838,9 @@ env.last_key s
 env.pending_save b
 policy.allow_host_boot_env b
 policy.save_min_gap_s i
-router_eeprom.setting s? v=full|off m=sfp_eeprom.default.router_eeprom
-router_eeprom.now s? v=full|off m=what the module started with: off = by choice, no fault (processing is false then)
-router_eeprom.stored s? v=full|off m=what it finds at its next start (U-Boot's sfp_i2c_mode); null = not readable
+router_eeprom.setting s? v=full|id|off m=sfp_eeprom.default.router_eeprom
+router_eeprom.now s? v=full|id|off m=what the module started with, by choice, no fault: id = A0h alone, from the SoC's I2C block; off = nothing (processing is false then)
+router_eeprom.stored s? v=full|id|off m=what it finds at its next start (U-Boot's sfp_i2c_mode); null = not readable
 write_protect.<enabled|more> b
 write_protect.sdk_set b?
 write_protect.ranges.<a0|a2> l?
@@ -1848,7 +1848,7 @@ write_protect.ranges.<a0|a2>[].<from|to|mask> i
 write_protect.host_writes_refused i?
 chip_write o?
 chip_write.supported b m=the module can write the board's own chip; armed = sfp_eeprom.default.chip_write is 1
-chip_write.why_not s? v=no_chip|second_device|engine|off|kernel m=engine = the module answers A0h itself; off = router_eeprom.now is off; kernel = the driver has no write
+chip_write.why_not s? v=no_chip|second_device|engine|off|kernel m=engine = the module answers A0h itself; off = router_eeprom.now is off or id; kernel = the driver has no write
 chip_write.armed b
 chip_write.state s? v=never|ok|refused|failed m=the driver's last write (refused: nothing was put on the bus)
 chip_write.reason s? v=target|no_chip|second_device|engine|off|router_unlocked|in_progress|bus_busy|wp_control|not_ready|nak|unchanged|verify|unread|journal|pending|unreadable|env_read|env_absent|env_shape|env_differs|env_write|env_verify m=why the last write was refused or failed (null: none, or ok): target = the new content changes more than the six vendor fields, byte 12 and the checksums; no_chip / second_device / engine / off as why_not; router_unlocked = the router unlocked the EEPROM with its password; in_progress = another write ran; bus_busy = the router kept the bus busy (tried again at the next start); wp_control = the write protect did not follow its pin (the pad io34: /sys/kernel/debug/pinctrl/pinctrl/pinconf-pins); not_ready = the chip stopped answering mid-write; nak / unchanged = the chip is protected in a way the module cannot lift (it cannot be written); verify = it holds other values than written; unread = not read back (checked at the next start); the module's own stops before the driver (state refused): journal = the record before a write not saved, pending = an unfinished write could not be completed first, unreadable = the chip could not be read; on a board whose boot loader copies the chip from the U-Boot environment at every start (the Zyxel), nothing written because that copy (eeproma0_1/2): env_read = the env could not be read, env_absent = is missing, env_shape = is not two values of 128 hex digits, env_differs = differs from the chip in a byte the module may not change, env_write = could not be written, env_verify = did not read back as written; a newer driver's word passes through
@@ -1857,8 +1857,8 @@ chip_write.<pages|retries|lost> i?
 chip_write.away i? m=own thread held off mid-bit, counted as a loss
 chip_write.journal s v=none|pending|bad m=pending: completed at the next start while armed; bad: damaged, moved aside, never used
 status_period_s i
-eeprom_addr[2] i m=I2C addresses A0h, A2h as the module answers now: the address = served; 128 + the address = not decided yet (the router has not read); 255 = off (another device answers, or router_eeprom.now is off: nothing does)
-eeprom_state[2] s m=A0h, A2h in words: served / not decided yet (the router has not read) / off (another device answers the router there) / off by the owner's setting
+eeprom_addr[2] i m=I2C addresses A0h, A2h as the module answers now: the address = served; 128 + the address = not decided yet (the router has not read); 255 = off (another device answers, or router_eeprom.now: off = nothing does, id = no A2h)
+eeprom_state[2] s m=A0h, A2h in words: served / not decided yet (the router has not read) / off (another device answers the router there) / off by the owner's setting / none, by the owner's setting (A2h with id)
 processing b
 ploam_state i v=0-7
 ddm o?
@@ -3459,7 +3459,7 @@ board.model_basis s? v=maker|factory_oui|eeprom
 board.factory_record s? v=read|crc_bad|wrong_size|not_read m=the board's factory record (a partition its boot loader keeps: the T&W board's SECTION_EGIS), read-only: read = whole and its own checksum right; null = the board has none
 board.factory_oui s? m=the MAC prefix (XX:XX:XX, a registry prefix) of the MAC in that record; null = not read
 eeprom.verdict s v=chip|emulated|undecided|not_measured m=from the EEPROM driver's check of the router's own I2C bus at start, before the emulation answered: chip = another device answers at 0x50, emulated = nothing does, undecided = no clear answer, not_measured = no check, or one that could not drive the bus (in both the emulation listens and decides on the router's first read)
-eeprom.basis s v=census|off|none m=off = by sfp_eeprom.default.router_eeprom nothing was asked
+eeprom.basis s v=census|off|id|none m=off, id = by sfp_eeprom.default.router_eeprom nothing was asked
 eeprom.census o? m=what answered the router's I2C bus at start: a0 = address 0x50, a2 = 0x51, each free|occupied|unknown; null = the driver measured nothing
 eeprom.census.<a0|a2> s
 eeprom.chip_valid b? m=the A0h bytes read from the device at 0x50 hold module data (the SFF-8472 identifier 03h 04h): true / false; null = nothing read

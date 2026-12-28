@@ -1,9 +1,9 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Peter-Pon r709\n"
+"Project-Id-Version: Peter-Pon r710\n"
 "Report-Msgid-Bugs-To: https://github.com/metal-stress/peter-pon-openwrt-falcon/issues\n"
 "POT-Creation-Date: 2026-11-15 10:32+0000\n"
-"PO-Revision-Date: 2026-12-25 22:23+0000\n"
+"PO-Revision-Date: 2026-12-27 22:55+0000\n"
 "Last-Translator: Peter-Pon <https://github.com/metal-stress/peter-pon-openwrt-falcon>\n"
 "Language: ar\n"
 "Language-Team: Peter-Pon <https://github.com/metal-stress/peter-pon-openwrt-falcon>\n"
@@ -12,7 +12,7 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
-"X-Peterpon-Template: 8790d7e6dc86339d\n"
+"X-Peterpon-Template: 34c4929c70701162\n"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/uboot.js
 #, python-format
@@ -1679,25 +1679,6 @@ msgstr "1490 nm هابط · 1310 nm صاعد"
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/gpon_svg.js
 msgid "1490 nm · light down"
 msgstr "1490 nm · الضوء الهابط"
-
-#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
-#, python-format
-msgid ""
-"16 MiB of SPI NOR flash (%s): the boot loader, its settings, and two "
-"firmware images — one runs, the other waits. Inspect reads what an image "
-"holds from the flash itself."
-msgstr ""
-"فلاش SPI NOR بسعة 16 MiB ‏(%s): محمّل الإقلاع وإعداداته وصورتا برنامج ثابت — "
-"إحداهما تعمل والأخرى تنتظر. يقرأ \"فحص\" ما تحتويه الصورة من الفلاش نفسه."
-
-#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
-msgid ""
-"16 MiB of SPI NOR flash: the boot loader, its settings, and two firmware "
-"images — one runs, the other waits. Inspect reads what an image holds from "
-"the flash itself."
-msgstr ""
-"فلاش SPI NOR بسعة 16 MiB: محمّل الإقلاع وإعداداته وصورتا برنامج ثابت — "
-"إحداهما تعمل والأخرى تنتظر. يقرأ \"فحص\" ما تحتويه الصورة من الفلاش نفسه."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/profile.js
 msgid "1: processing error"
@@ -5138,13 +5119,17 @@ msgid ""
 "Every SFP module gives the router a small data page: maker, type, speed and "
 "live readings. The router reads it over an I2C bus. Some routers use the "
 "same bus for other parts of their own. If that bus locks up with the module "
-"fitted, \"Off\" keeps the module away from it. The internet service itself "
-"does not use this bus."
+"fitted, \"Identity only\" lets a hardware block of the module answer instead "
+"of its software: the router still recognises the module, but reads no live "
+"values. \"Off\" keeps the module away from the bus. The internet service "
+"itself does not use it."
 msgstr ""
 "تقدّم كل وحدة SFP للموجّه صفحة بيانات صغيرة: الصانع، والنوع، والسرعة، "
 "والقراءات الحية. يقرؤها الموجّه عبر ناقل I2C. تستخدم بعض الموجّهات الناقل نفسه "
-"لأجزاء أخرى خاصة بها. إذا تجمّد ذلك الناقل عند تركيب الوحدة، فإن \"مغلق\" "
-"يُبقي الوحدة بعيدة عنه. خدمة الإنترنت نفسها لا تستخدم هذا الناقل."
+"لأجزاء أخرى خاصة بها. إذا تجمّد ذلك الناقل عند تركيب الوحدة، فإن \"الهوية "
+"فقط\" تجعل كتلة عتادية في الوحدة تجيب بدلًا من برمجياتها: يظل الموجّه يتعرّف "
+"على الوحدة، لكنه لا يقرأ القيم الحية. أما \"مغلق\" فيُبقي الوحدة بعيدة عن "
+"الناقل. خدمة الإنترنت نفسها لا تستخدمه."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_flash.js
 msgid ""
@@ -6521,6 +6506,10 @@ msgstr "حشو الهوية"
 msgid "Identity block"
 msgstr "كتلة الهوية"
 
+#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_onu.js
+msgid "Identity only"
+msgstr "الهوية فقط"
+
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 msgid "Identity reported by the EEPROM"
 msgstr "الهوية التي تبلغ عنها EEPROM"
@@ -6599,6 +6588,18 @@ msgid ""
 msgstr ""
 "إذا كان المشغّل يتحقق من LOID، فأدخل LOID الخاص بالـ ONT المزوَّد. وأدخل كلمة "
 "مروره إذا كان المشغّل يستخدم واحدة."
+
+#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_onu.js
+msgid ""
+"If the router's I2C bus locks up with the module fitted, try Identity only: "
+"the router recognises the module but reads no live values. If it still locks "
+"up, choose Off: the router then reads nothing and may refuse the module or "
+"need the port speed set by hand."
+msgstr ""
+"إذا تجمّد ناقل I2C في الموجّه عند تركيب الوحدة، فجرّب \"الهوية فقط\": يتعرّف "
+"الموجّه على الوحدة لكنه لا يقرأ القيم الحية. وإذا استمر التجمّد، فاختر "
+"\"مغلق\": عندئذٍ لا يقرأ الموجّه شيئًا، وقد يرفض الوحدة أو يحتاج إلى ضبط سرعة "
+"المنفذ يدويًا."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/connection.js
 msgid ""
@@ -11426,6 +11427,22 @@ msgstr "حافة SFP"
 msgid "SFP host"
 msgstr "مضيف SFP"
 
+#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
+#, python-format
+msgid ""
+"SPI NOR flash, %s: the boot loader, its settings, and one firmware image."
+msgstr "فلاش SPI NOR، %s: محمّل الإقلاع وإعداداته وصورة برنامج ثابت واحدة."
+
+#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
+#, python-format
+msgid ""
+"SPI NOR flash, %s: the boot loader, its settings, and two firmware images — "
+"one runs, the other waits. Inspect reads what an image holds from the flash "
+"itself."
+msgstr ""
+"فلاش SPI NOR، %s: محمّل الإقلاع وإعداداته وصورتا برنامج ثابت — إحداهما تعمل "
+"والأخرى تنتظر. يقرأ \"فحص\" ما تحتويه الصورة من الفلاش نفسه."
+
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/uboot.js
 msgid "Safe"
 msgstr "آمن"
@@ -12591,16 +12608,6 @@ msgstr "تبديل الوضع"
 msgid "Switch the mode now?"
 msgstr "تبديل الوضع الآن؟"
 
-#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_onu.js
-msgid ""
-"Switch this off only if the router's I2C bus locks up with the module "
-"fitted. The router then reads no module data: it may show the port as empty, "
-"refuse the module, or need the port speed set by hand."
-msgstr ""
-"أغلق هذا فقط إذا تجمّد ناقل I2C في الموجّه عند تركيب الوحدة. عندئذٍ لا يقرأ "
-"الموجّه أي بيانات من الوحدة: فقد يعرض المنفذ فارغًا، أو يرفض الوحدة، أو يحتاج "
-"إلى ضبط سرعة المنفذ يدويًا."
-
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/connection.js
 msgid "Switch to the home-gateway port type"
 msgstr "التبديل إلى نوع منفذ البوابة المنزلية"
@@ -13575,16 +13582,17 @@ msgstr ""
 
 #: package/luci-app-gpon/msgids/gpon_keytext.js
 msgid ""
-"The OLT reads this software version. Some OLTs accept only versions from "
-"their own ONTs. Find \"Software version\" on the operator's ONT web page "
-"(for example V5R019C10S125). Enter up to 14 characters. Disable this setting "
-"to send the model's value. Use \"\\xHH\" for bytes you cannot type and "
-"\"\\0\" for trailing padding."
+"The OLT reads this software version, as the one that runs. Some OLTs accept "
+"only versions from their own ONTs. Find \"Software version\" on the "
+"operator's ONT web page (for example V5R019C10S125). Enter up to 14 "
+"characters. Disable this setting to send the model's value. Use \"\\xHH\" "
+"for bytes you cannot type and \"\\0\" for trailing padding."
 msgstr ""
-"يقرأ OLT إصدار البرنامج هذا. لا تقبل بعض أجهزة OLT إلا إصدارات أجهزة ONT "
-"الخاصة بها. ابحث عن \"Software version\" في صفحة الويب الخاصة بـ ONT المشغّل "
-"(مثلًا V5R019C10S125). أدخل حتى 14 حرفًا. أوقف هذا الإعداد لإرسال قيمة الطراز. "
-"استخدم \"\\xHH\" للبايتات التي لا يمكن كتابتها و\"\\0\" للحشو في النهاية."
+"يقرأ OLT إصدار البرنامج هذا على أنه الإصدار قيد التشغيل. لا تقبل بعض أجهزة "
+"OLT إلا إصدارات أجهزة ONT الخاصة بها. ابحث عن \"Software version\" في صفحة "
+"الويب الخاصة بـ ONT المشغّل (مثلًا V5R019C10S125). أدخل حتى 14 حرفًا. أوقف هذا "
+"الإعداد لإرسال قيمة الطراز. استخدم \"\\xHH\" للبايتات التي لا يمكن كتابتها "
+"و\"\\0\" للحشو في النهاية."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/connection.js
 msgid "The OLT received a different identity than the configured one"
@@ -15277,6 +15285,14 @@ msgid ""
 "The link to the router does not come up, or comes up at the wrong speed."
 msgstr "لا يُنشأ الارتباط بالموجّه، أو يُنشأ بسرعة خاطئة."
 
+#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/connection.js
+msgid ""
+"The link to the router restarts. Keep this page open: the setting stays as "
+"soon as the module answers again."
+msgstr ""
+"يُعاد تشغيل الارتباط بالموجّه. أبقِ هذه الصفحة مفتوحة: يبقى الإعداد بمجرد أن "
+"تستجيب الوحدة من جديد."
+
 #: package/luci-app-gpon/msgids/gpon_keytext.js
 msgid ""
 "The link to the router stops passing traffic, and only a link restart brings "
@@ -15743,6 +15759,14 @@ msgstr "بيانات الوحدة للموجّه مغلقة: لا يقرأ ال�
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_flash.js
 msgid "The module did not answer in time."
 msgstr "لم تُجب الوحدة في الوقت المحدد."
+
+#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/connection.js
+msgid ""
+"The module did not answer over the new link in time. It puts the setting "
+"back by itself."
+msgstr ""
+"لم تستجب الوحدة عبر الارتباط الجديد في الوقت المحدد. ستعيد الوحدة الإعداد "
+"السابق من تلقاء نفسها."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_slotjob.js
 msgid "The module did not answer."
@@ -17243,6 +17267,13 @@ msgstr "يقرأ الموجّه"
 msgid "The router reads now: %s"
 msgstr "يقرأ الموجّه الآن: %s"
 
+#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
+msgid ""
+"The router reads the identity only, no live values (GPON > ONU Configuration "
+"> Module EEPROM)."
+msgstr ""
+"يقرأ الموجّه الهوية فقط، دون قيم حية (GPON > إعداد ONU > EEPROM الوحدة)."
+
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_onu.js
 msgid ""
 "The router reads these six values from the board's own memory chip. Enabling "
@@ -17979,6 +18010,16 @@ msgstr ""
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/realtime.js
 msgid "This board"
 msgstr "هذه اللوحة"
+
+#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_goi.js
+msgid ""
+"This board keeps its calibration in a flash block of its own, written in the "
+"factory. The module reads it there at every start and never changes it: "
+"nothing has to be stored or imported here."
+msgstr ""
+"تحتفظ هذه اللوحة بمعايرتها في كتلة فلاش خاصة بها، كُتبت في المصنع. تقرؤها "
+"الوحدة من هناك عند كل بدء تشغيل ولا تغيّرها أبدًا: لا حاجة إلى حفظ شيء أو "
+"استيراده هنا."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/connection.js
 msgid ""

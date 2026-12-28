@@ -45,7 +45,7 @@ C_SKIP = ("main.c", "tr_sim.c")
 SINKS = {"bar_add": 2, "bar_after": 2, "bar_prepare": 0, "bar_start": 1, "W": 0, "ssh_errmsg": 2, "say_more": 2, "later_add": 3}
 MSG = re.compile(r"^(err|t->err|g\.err|j->err|why|text|standing_w|&why|more|s|nb|w->(settings|way_back|way_back_first))$")
 # a colon after these is a label's: what follows is its value, not a cause
-LABELS = ("Now", "Next", "The way back (on the module, over SSH)")
+LABELS = ("Now", "Next", "The way back (on the module, over SSH)", "The way back")
 PLACE = {
     "about.c": "About, and the notice of a board not tested yet", "backup.c": "the backup: a message", "bar.c": "the progress box",
     "dialog.c": "the system's file dialog: a message", "engine.c": "connecting: a message", "gui.c": "a message at the button pressed",
@@ -54,7 +54,7 @@ PLACE = {
     "net.c": "connecting: a message", "probe.c": "the module: a message", "ponf.h": "after another message",
     "rel_7z.c": "the release cannot be read: the cause", "rel_zip.c": "the release cannot be read: the cause",
     "release.c": "the release: a message", "seq.c": "the plan: a line, or a message", "setup.c": "Set up: a step or a message",
-    "tr.c": "the connection: a message", "tr_ssh.c": "the connection: a message", "util.c": "a message",
+    "tr.c": "the connection: a message", "tr_menu.c": "the connection: a message", "tr_ssh.c": "the connection: a message", "util.c": "a message",
     "verdict.c": "The module: why it can or cannot be installed", "priv.c": "a message",
 }
 NOTES = {

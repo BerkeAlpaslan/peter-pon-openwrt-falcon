@@ -295,7 +295,7 @@ MBEDTLS_OBJS_$(1) := $$(patsubst $(SRC)/%.c,$$(O_$(1))/%.o,$(MBEDTLS_SRCS))
 ZLIB_OBJS_$(1) := $$(patsubst $(SRC)/%.c,$$(O_$(1))/%.o,$(ZLIB_SRCS))
 XZ_OBJS_$(1) := $$(patsubst $(SRC)/%.c,$$(O_$(1))/%.o,$(XZ_SRCS))
 EROFS_OBJS_$(1) := $$(patsubst $(SRC)/%.c,$$(O_$(1))/%.o,$(EROFS_SRCS)) $$(if $$(filter windows,$(1)),$$(O_$(1))/erofs_win.o)
-ED_OBJS_$(1) := $$(O_$(1))/ed25519/curve25519.o $$(O_$(1))/ed25519/libssh2_ed25519.o
+ED_OBJS_$(1) := $$(O_$(1))/ed25519/curve25519.o $$(O_$(1))/ed25519/libssh2_ed25519.o $$(O_$(1))/ed25519/libssh2_dsa.o
 OMNG_OBJS_$(1) := $$(patsubst $(OMNG)/%.c,$$(O_$(1))/omng/%.o,$(OMNG_SRCS))
 OUR_OBJS_$(1) := $$(patsubst src/%.c,$$(O_$(1))/ours/%.o,$(OUR_SRCS))
 ALL_OBJS_$(1) := $$(OUR_OBJS_$(1)) $$(OMNG_OBJS_$(1)) $$(LIBSSH2_OBJS_$(1)) $$(MBEDTLS_OBJS_$(1)) $$(ZLIB_OBJS_$(1)) $$(XZ_OBJS_$(1)) \
@@ -311,7 +311,7 @@ $$(MBEDTLS_OBJS_$(1)): $$(O_$(1))/%.o: $(SRC)/%.c | sources $(ZIG)
 $$(O_$(1))/ed25519/curve25519.o: $(DB)/src/curve25519.c port/dropbear/includes.h port/dropbear/dbrandom.h | sources $(ZIG)
 	@mkdir -p $$(@D)
 	$(ZIG) cc -target $(T_$(1)) $(CFLAGS_COMMON) -w -Iport/dropbear -I$(MB)/include -c $$< -o $$@
-$$(O_$(1))/ed25519/libssh2_ed25519.o: port/libssh2_ed25519.c port/libssh2_config.h $(SRC)/.ok-$(LIBSSH2_V) | sources $(ZIG)
+$$(O_$(1))/ed25519/libssh2_ed25519.o $$(O_$(1))/ed25519/libssh2_dsa.o: $$(O_$(1))/ed25519/%.o: port/%.c port/libssh2_config.h $(SRC)/.ok-$(LIBSSH2_V) | sources $(ZIG)
 	@mkdir -p $$(@D)
 	$(ZIG) cc -target $(T_$(1)) $(CFLAGS_COMMON) $(LIBSSH2_CFLAGS) -I$(DB)/src -c $$< -o $$@
 $$(XZ_OBJS_$(1)): $$(O_$(1))/%.o: $(SRC)/%.c port/xz_config.h | sources $(ZIG)

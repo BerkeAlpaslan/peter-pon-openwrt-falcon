@@ -169,31 +169,21 @@ msgstr "Modul lain"
 
 #. Install
 #: page.html app.js
-msgid "Choose the release you downloaded. The program checks every file in it before use."
-msgstr "Pilih keluaran yang anda muat turun. Program menyemak setiap fail di dalamnya sebelum digunakan."
+msgid "The program checks every file of the release before it uses it."
+msgstr "Program menyemak setiap fail keluaran sebelum menggunakannya."
 
-#. Install: a heading
-#: page.html
-msgid "Install into"
-msgstr "Pasang ke"
-
-#. Install: a heading
-#: page.html
-msgid "Start next"
-msgstr "Dimulakan seterusnya"
-
-#. Install
-#: page.html
-msgid "Carry this image's settings into the new one"
-msgstr "Bawa tetapan imej ini ke imej yang baharu"
-
-#. Install: a field's name · Firmware file: a field's name
+#. Install · Install: a field's name · Firmware file · Firmware file: a field's name
 #: page.html
 msgid "Release"
 msgstr "Keluaran"
 
-#. Install · Firmware file
+#. Install: a button · Firmware file: a button
 #: page.html
+msgid "Choose another…"
+msgstr "Pilih yang lain…"
+
+#. Install · Firmware file · Set up
+#: page.html app.js
 msgid "The release as you received it (.7z or .zip)."
 msgstr "Keluaran seperti yang anda terima (.7z atau .zip)."
 
@@ -207,10 +197,10 @@ msgstr "Gunakan juga keluaran ini"
 msgid "Language of the module's pages"
 msgstr "Bahasa halaman modul"
 
-#. Install: a heading · Firmware file: a heading
+#. Install · Firmware file
 #: page.html
-msgid "Also include"
-msgstr "Sertakan juga"
+msgid "Include more languages"
+msgstr "Sertakan lebih banyak bahasa"
 
 #. Install: a field's name
 #: page.html
@@ -226,6 +216,26 @@ msgstr "Semak imbas…"
 #: page.html app.js
 msgid "Each backup gets a folder of its own there. It is the only copy of this module's calibration and identity: keep it, and do not share it."
 msgstr "Setiap sandaran mendapat foldernya sendiri di situ. Ia satu-satunya salinan kalibrasi dan identiti modul ini: simpan, dan jangan kongsikannya."
+
+#. Install
+#: page.html
+msgid "Where it is installed"
+msgstr "Tempat pemasangan"
+
+#. Install: a heading
+#: page.html
+msgid "Install into"
+msgstr "Pasang ke"
+
+#. Install: a heading
+#: page.html
+msgid "Start next"
+msgstr "Dimulakan seterusnya"
+
+#. Install
+#: page.html
+msgid "Carry this image's settings into the new one"
+msgstr "Bawa tetapan imej ini ke imej yang baharu"
 
 #. Install: a button
 #: page.html
@@ -488,8 +498,8 @@ msgstr "%s KB"
 msgid "image %d"
 msgstr "imej %d"
 
-#. the pages · connecting: a message · the installation: a step or a message · the pages' language: a message · a language built into the firmware file: a step or a message · after another message · the plan: a line, or a message · Set up: a step or a message · install.sh refuses
-#: app.js engine.c install.c lang.c langfw.c ponf.h seq.c setup.c install.sh
+#. the pages · the backup: a message · connecting: a message · the installation: a step or a message · a language built into the firmware file: a step or a message · after another message · the plan: a line, or a message · Set up: a step or a message · install.sh refuses
+#: app.js backup.c engine.c install.c langfw.c ponf.h seq.c setup.c install.sh
 msgid "Nothing was written."
 msgstr "Tiada apa-apa yang ditulis."
 
@@ -505,13 +515,13 @@ msgstr "Peter-Pon akan ditulis ke imej yang tidak berjalan. Perisian tegar yang 
 
 #. The module: what the installation does
 #: app.js
-msgid "The flash layout will be converted to two images and Peter-Pon written into it. The backup made first is the way back."
-msgstr "Susun atur flash akan ditukar kepada dua imej dan Peter-Pon ditulis ke dalamnya. Sandaran yang dibuat dahulu ialah jalan untuk kembali."
+msgid "The flash layout will be converted to two images and Peter-Pon written into it. The backup made first is the way back. Have a serial adapter ready: if the installation is interrupted, only that brings the module back."
+msgstr "Susun atur flash akan ditukar kepada dua imej dan Peter-Pon ditulis ke dalamnya. Sandaran yang dibuat dahulu ialah jalan untuk kembali. Sediakan penyesuai bersiri: jika pemasangan terganggu, hanya itu yang dapat memulihkan modul."
 
 #. The module: what the installation does
 #: app.js
-msgid "Peter-Pon will replace both of the vendor's images. The backup made first is the way back."
-msgstr "Peter-Pon akan menggantikan kedua-dua imej vendor. Sandaran yang dibuat dahulu ialah jalan untuk kembali."
+msgid "Peter-Pon will replace both of the vendor's images. The backup made first is the way back. Have a serial adapter ready: if the installation is interrupted, only that brings the module back."
+msgstr "Peter-Pon akan menggantikan kedua-dua imej vendor. Sandaran yang dibuat dahulu ialah jalan untuk kembali. Sediakan penyesuai bersiri: jika pemasangan terganggu, hanya itu yang dapat memulihkan modul."
 
 #. The module
 #: app.js
@@ -704,22 +714,62 @@ msgstr "Keluaran ini ditandatangani dengan kunci yang tidak dikenali oleh progra
 msgid "Not signed: a release up to r708, or a private build."
 msgstr "Tidak bertandatangan: keluaran hingga r708, atau binaan sendiri daripada kod sumber."
 
-#. the release's line, once it is chosen
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "Looking for the module…"
+msgstr "Mencari modul…"
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "A device answers at %s."
+msgstr "Satu peranti menjawab di %s."
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "No module found at its usual addresses"
+msgstr "Tiada modul ditemui pada alamat biasanya"
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "Put the module into a media converter or a router, with a cable from there to this computer."
+msgstr "Pasang modul pada penukar media atau penghala, dengan kabel dari situ ke komputer ini."
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "This computer has the address %s. Give it 192.168.1.5 with the netmask 255.255.255.0 while you install."
+msgstr "Alamat komputer ini ialah %s. Berikannya 192.168.1.5 dengan netmask 255.255.255.0 semasa anda memasang."
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "Give this computer the address 192.168.1.5 with the netmask 255.255.255.0 while you install."
+msgstr "Berikan komputer ini alamat 192.168.1.5 dengan netmask 255.255.255.0 semasa anda memasang."
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "If your module has another address, enter it below."
+msgstr "Jika modul anda mempunyai alamat lain, masukkannya di bawah."
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "Look again"
+msgstr "Cari semula"
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
 #: app.js
 msgid "The release could not be read. Choose the release again."
 msgstr "Keluaran tidak dapat dibaca. Pilih keluaran itu semula."
 
-#. the release's line, once it is chosen
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
 #: app.js
 msgid "Peter-Pon %s is too old for this program: the first release it installs is %s."
 msgstr "Peter-Pon %s terlalu lama untuk program ini: keluaran pertama yang dipasangnya ialah %s."
 
-#. the release's line, once it is chosen
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
 #: app.js
 msgid "Peter-Pon %s — every file the installation uses matches its checksum (%d files)"
 msgstr "Peter-Pon %s — setiap fail yang digunakan oleh pemasangan sepadan dengan jumlah semaknya (%d fail)"
 
-#. the release's line, once it is chosen
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
 #: app.js
 msgid "Download it again if you did not change it."
 msgstr "Muat turun semula jika bukan anda yang mengubahnya."
@@ -995,8 +1045,8 @@ msgstr "Jalan untuk kembali yang dinyatakan oleh pelan:"
 msgid "The module did not come back as the plan says."
 msgstr "Modul tidak kembali seperti yang dinyatakan dalam pelan."
 
-#. the installation's end
-#: app.js
+#. the installation's end · the installation: a step or a message
+#: app.js install.c
 msgid "The way back:"
 msgstr "Jalan untuk kembali:"
 
@@ -1512,6 +1562,11 @@ msgstr "Sambungan terputus semasa %s disemak."
 msgid "The module does not say that the copy of %s equals its flash."
 msgstr "Modul tidak menyatakan bahawa salinan %s sama dengan flashnya."
 
+#. the backup: a message · the progress box · the installation: a step or a message · the plan: a line, or a message
+#: backup.c bar.c install.c seq.c
+msgid "Nothing was written to the flash."
+msgstr "Tiada apa-apa yang ditulis ke flash."
+
 #. the progress box
 #: bar.c
 msgid "%s of %s MB"
@@ -1536,11 +1591,6 @@ msgstr "Jangan cabut modul."
 #: bar.c
 msgid "If nothing moves in the next %s, this stops."
 msgstr "Jika tiada apa-apa bergerak dalam %s yang seterusnya, operasi ini berhenti."
-
-#. the progress box · the installation: a step or a message · the plan: a line, or a message
-#: bar.c install.c seq.c
-msgid "Nothing was written to the flash."
-msgstr "Tiada apa-apa yang ditulis ke flash."
 
 #. the progress box
 #: bar.c
@@ -1970,6 +2020,11 @@ msgstr "Tugas ini tidak boleh dihentikan sekarang."
 
 #. the installation: a step or a message
 #: install.c
+msgid "The way back (on the module, over SSH):"
+msgstr "Jalan untuk kembali (pada modul, melalui SSH):"
+
+#. the installation: a step or a message
+#: install.c
 msgid "run this installation again: its plan says what is left"
 msgstr "jalankan pemasangan ini sekali lagi: pelannya menyatakan apa yang masih tinggal"
 
@@ -2102,6 +2157,11 @@ msgstr "Menulis tetapan but"
 #: install.c
 msgid "Checking the boot settings"
 msgstr "Menyemak tetapan but"
+
+#. the installation: a step or a message
+#: install.c
+msgid "Changing how the boot loader chooses the image"
+msgstr "Mengubah cara pemuat but memilih imej"
 
 #. the installation: a step or a message
 #: install.c
@@ -2265,16 +2325,6 @@ msgstr "Kerja itu tidak dapat dimulakan."
 
 #. the pages' language: a message
 #: lang.c
-msgid "The package could not be sent."
-msgstr "Pakej tidak dapat dihantar."
-
-#. the pages' language: a message
-#: lang.c
-msgid "The module's package manager did not install it."
-msgstr "Pengurus pakej modul tidak memasangnya."
-
-#. the pages' language: a message
-#: lang.c
 msgid "the firmware it runs does not have it"
 msgstr "perisian tegar yang dijalankannya tidak mempunyainya"
 
@@ -2285,7 +2335,7 @@ msgstr "modul tidak menyimpan tetapan itu"
 
 #. the pages' language: a message
 #: lang.c
-msgid "It could not be read back on the module."
+msgid "it could not be read back on the module"
 msgstr "Ia tidak dapat dibaca semula pada modul."
 
 #. the pages' language: a message
@@ -2303,35 +2353,15 @@ msgstr "Secara manual: Sistem > Sistem > Bahasa dan Gaya pada halaman modul."
 msgid "The module's pages are in %s"
 msgstr "Halaman modul dalam bahasa %s"
 
-#. the pages' language: a message
-#: lang.c
-msgid "The module did not say how much room its settings partition has."
-msgstr "Modul tidak menyatakan ruang yang ada pada partisyen tetapannya."
-
-#. the pages' language: a message
-#: lang.c
-msgid "The module's settings partition has %d KB free, and this needs %d KB."
-msgstr "Partisyen tetapan modul mempunyai %d KB kosong, dan ini memerlukan %d KB."
-
-#. the pages' language: a message · a language built into the firmware file: a step or a message
-#: lang.c langfw.c
-msgid "Peter-Pon %s has no language '%s'."
-msgstr "Peter-Pon %s tiada bahasa '%s'."
-
-#. the pages' language: a message
-#: lang.c
-msgid "This module does not run Peter-Pon: a language is added to Peter-Pon's pages."
-msgstr "Modul ini tidak menjalankan Peter-Pon: bahasa ditambah pada halaman Peter-Pon."
-
-#. the pages' language: a message
-#: lang.c
-msgid "The module runs Peter-Pon %s and this release is %s: a language belongs to the pages of its own release."
-msgstr "Modul menjalankan Peter-Pon %s dan keluaran ini ialah %s: sesuatu bahasa adalah milik halaman keluarannya sendiri."
-
 #. a language built into the firmware file: a step or a message
 #: langfw.c
 msgid "A temporary file could not be written or read (is there room in the system's temporary folder?)."
 msgstr "Fail sementara tidak dapat ditulis atau dibaca (adakah terdapat ruang dalam folder sementara sistem?)."
+
+#. a language built into the firmware file: a step or a message
+#: langfw.c
+msgid "Peter-Pon %s has no language '%s'."
+msgstr "Peter-Pon %s tiada bahasa '%s'."
 
 #. a language built into the firmware file: a step or a message
 #: langfw.c
@@ -2702,6 +2732,21 @@ msgstr "%s tidak wujud."
 #: release.c
 msgid "%s could not be read, or is larger than a release."
 msgstr "%s tidak dapat dibaca, atau lebih besar daripada sesebuah keluaran."
+
+#. the release: a message
+#: release.c
+msgid "%s is a firmware file, not a release."
+msgstr "%s ialah fail perisian tegar, bukan keluaran."
+
+#. the release: a message
+#: release.c
+msgid "On a module that runs Peter-Pon it is written from System > Backup / Flash Firmware."
+msgstr "Pada modul yang menjalankan Peter-Pon, fail itu ditulis dari Sistem > Sandaran / Tulis Perisian Tegar."
+
+#. the release: a message
+#: release.c
+msgid "Here, choose the release as you received it (.7z or .zip): its languages can be chosen on the Install page."
+msgstr "Di sini, pilih keluaran seperti yang anda terima (.7z atau .zip): bahasanya boleh dipilih pada halaman Pasang."
 
 #. the release: a message
 #: release.c
@@ -3433,14 +3478,44 @@ msgid "Reading %s on the module was stopped here."
 msgstr "Pembacaan %s pada modul dihentikan dari sini."
 
 #. the connection: a message
-#: tr_ssh.c
-msgid "The module did not open a channel."
-msgstr "Modul tidak membuka saluran."
+#: tr_menu.c
+msgid "The module's menu did not answer as this program knows it."
+msgstr "Menu modul tidak menjawab seperti yang diketahui oleh program ini."
+
+#. the connection: a message
+#: tr_menu.c
+msgid "The module's own menu refused the login %s, and the one it is delivered with."
+msgstr "Menu modul itu sendiri menolak log masuk %s, dan juga log masuk asal dari kilang."
+
+#. the connection: a message
+#: tr_menu.c
+msgid "Reading from the module failed: the session ended."
+msgstr "Pembacaan daripada modul gagal: sesi telah tamat."
+
+#. the connection: a message
+#: tr_menu.c
+msgid "The command did not arrive whole on the module."
+msgstr "Perintah tidak sampai sepenuhnya pada modul."
+
+#. the connection: a message
+#: tr_menu.c
+msgid "What the module sent did not arrive whole."
+msgstr "Apa yang dihantar oleh modul tidak sampai sepenuhnya."
+
+#. the connection: a message
+#: tr_menu.c tr_ssh.c
+msgid "The module did not start the command."
+msgstr "Modul tidak memulakan arahan itu."
+
+#. the connection: a message
+#: tr_menu.c
+msgid "This computer's network could not be used."
+msgstr "Rangkaian komputer ini tidak dapat digunakan."
 
 #. the connection: a message
 #: tr_ssh.c
-msgid "The module did not start the command."
-msgstr "Modul tidak memulakan arahan itu."
+msgid "The module did not open a channel."
+msgstr "Modul tidak membuka saluran."
 
 #. the connection: a message
 #: tr_ssh.c
@@ -3456,6 +3531,21 @@ msgstr "Saluran modul ditutup terlalu awal."
 #: tr_ssh.c
 msgid "Reading from the module failed."
 msgstr "Pembacaan daripada modul gagal."
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "The module did not open a terminal."
+msgstr "Modul tidak membuka terminal."
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "The module answers over SSH, but with no shell."
+msgstr "Modul menjawab melalui SSH, tetapi tanpa shell."
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "If it has just started, wait a minute and try again."
+msgstr "Jika modul baru sahaja bermula, tunggu seminit dan cuba lagi."
 
 #. the connection: a message
 #: tr_ssh.c
@@ -3684,6 +3774,11 @@ msgstr "kerana menjalankan perisian tegar ini pada talian mereka sendiri dan men
 
 #. the plan: a step of install.sh
 #: install.sh
+msgid "The boot loader's way of choosing the image changed to Peter-Pon's, read back."
+msgstr "Cara pemuat but memilih imej telah diubah kepada cara Peter-Pon, dibaca semula."
+
+#. the plan: a step of install.sh
+#: install.sh
 msgid "The boot setting max_kernel_size raised to %s, read back."
 msgstr "Tetapan but max_kernel_size dinaikkan kepada %s, dibaca semula."
 
@@ -3769,13 +3864,13 @@ msgstr "Mesti dijalankan sebagai root."
 
 #. install.sh refuses
 #: install.sh
-msgid "This Nokia G-010S-A is converted, but its boot loader would switch images by itself after eight starts (select_image lost its boot counter reset)."
-msgstr "Nokia G-010S-A ini telah ditukar, tetapi pemuat butnya akan menukar imej sendiri selepas lapan permulaan (select_image kehilangan tetapan semula pembilang but)."
+msgid "This Nokia G-010S-A is converted, but its boot loader chooses the image in a way this script does not know."
+msgstr "Nokia G-010S-A ini telah ditukar, tetapi pemuat butnya memilih imej dengan cara yang tidak dikenali oleh skrip ini."
 
 #. install.sh refuses
 #: install.sh
-msgid "Run: sh g010sa.sh convert (it puts the reset back)."
-msgstr "Jalankan: sh g010sa.sh convert (ia mengembalikan tetapan semula itu)."
+msgid "Send the maintainer: fw_printenv select_image committed_image."
+msgstr "Hantar kepada penyelenggara: fw_printenv select_image committed_image."
 
 #. install.sh refuses
 #: install.sh
@@ -3866,11 +3961,6 @@ msgstr "Satu kerja flash perisian tegar yang sedang berjalan (penyalinan, peruba
 #: install.sh
 msgid "Run this again when it has finished."
 msgstr "Jalankan ini sekali lagi apabila ia selesai."
-
-#. the plan: a step of g010sa.sh
-#: g010sa.sh
-msgid "The boot setting select_image: the two-image choice with the boot counter reset."
-msgstr "Tetapan but select_image: pilihan antara dua imej dengan tetapan semula pembilang but."
 
 #. the plan: a step of g010sa.sh
 #: g010sa.sh
@@ -4004,6 +4094,11 @@ msgstr "ImageA: salinan sandaran, dibaca semula."
 
 #. the plan: a step of pmg3000.sh
 #: pmg3000.sh
+msgid "From memory: what the last part of convert begins with, the flash read, then the restart."
+msgstr "Dari ingatan: permulaan bahagian terakhir convert, bacaan flash, kemudian mula semula."
+
+#. the plan: a step of pmg3000.sh
+#: pmg3000.sh
 msgid "The record of the six verified backup copies, in the boot loader settings."
 msgstr "Rekod enam salinan sandaran yang disahkan, dalam tetapan pemuat but."
 
@@ -4084,8 +4179,18 @@ msgstr "Perisian tegar dan susun atur yang tidak dikenali oleh alat ini."
 
 #. pmg3000.sh refuses
 #: pmg3000.sh
+msgid "Rehearse takes no argument."
+msgstr "rehearse tidak memerlukan argumen."
+
+#. pmg3000.sh refuses
+#: pmg3000.sh
 msgid "Convert takes one argument: Peter-Pon's firmware image (…-erofs-sysupgrade.bin) copied to /tmp."
 msgstr "convert memerlukan satu argumen: imej perisian tegar Peter-Pon (…-erofs-sysupgrade.bin) yang disalin ke /tmp."
+
+#. pmg3000.sh refuses
+#: pmg3000.sh
+msgid "Convert needs Peter-Pon's firmware image on the module, in /tmp (the installer sends it there) — nothing was written."
+msgstr "convert memerlukan imej perisian tegar Peter-Pon pada modul, dalam /tmp (ponfigurator menghantarnya) — tiada apa-apa yang ditulis."
 
 #. pmg3000.sh refuses
 #: pmg3000.sh

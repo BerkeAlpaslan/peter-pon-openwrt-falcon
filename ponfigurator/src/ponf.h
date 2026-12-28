@@ -57,6 +57,8 @@ char *xstrdup(const char *s);
 #define C_(s) s
 /* one more sentence after what a message says already */
 void say_more(char *msg, size_t cap, const char *sentence);
+/* this program's own file, "" when the system does not say */
+void self_path(char *path, size_t cap);
 #define NOTHING_WRITTEN N_("Nothing was written")
 char *xstrndup(const char *s, size_t n);
 __attribute__((noreturn, format(printf, 2, 3))) void die(int rc, const char *fmt, ...);
@@ -121,6 +123,8 @@ int net_init(void);
 /* a TCP connection to host:port within timeout_ms: the socket, or SOCK_BAD with the reason in err */
 sock_t net_connect(const char *host, const char *port, unsigned timeout_ms, char *err, size_t errlen);
 /* a listening socket on 127.0.0.1 (port 0 = a free one); *port = the port it took */
+/* this computer's own IPv4 address on the way to host (an IPv4 address), "" none: only the route is asked for, nothing is sent */
+void net_own_address(const char *host, char *out, size_t cap);
 sock_t net_listen_local(unsigned short *port, char *err, size_t errlen);
 sock_t net_accept(sock_t s);
 int net_set_nonblock(sock_t s, bool on);

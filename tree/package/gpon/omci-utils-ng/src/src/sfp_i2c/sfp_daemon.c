@@ -26,7 +26,7 @@
 #include <syslog.h>
 #include <sys/stat.h>
 
-#define SFP_STATUS_VERSION "omci-utils-ng sfp_i2c 1.10"
+#define SFP_STATUS_VERSION "omci-utils-ng sfp_i2c 1.11"
 
 
 #define FIO_OPTIC_EVENT_SET 0x8004dc01u
@@ -602,6 +602,7 @@ static void json_str(strbuf *sb, const u8 *p, u32 n)
 }
 /* what a bank answers the router (sfp_i2c_tc.h: 0xFF off, 0x80 | address listening, else the address served) */
 #define RE_OFF_WORDS "off by the owner's setting"
+#define RE_ID_WORDS "none, by the owner's setting"      /* A2h with router_eeprom id */
 static const char *bank_word(u8 a)
 {
 	return a == 0xFF ? "off" : (a & 0x80) ? "not decided yet (the router has not read)" : "served";
@@ -678,7 +679,8 @@ static void br_put(strbuf *sb)
 static void eo_put(strbuf *sb)
 {
 	if (!D.eo_valid || !D.id_valid) { sb_puts(sb, "  \"enh_options\": null,\n"); return; }
-	sb_printf(sb, "  \"enh_options\": { \"value\": %u, \"stored\": %u, \"source\": \"%s\" },\n", D.a0id[SFP_EO_OFF],
+	/* id: the block's page says 0 there, for no page at A2h */
+	sb_printf(sb, "  \"enh_options\": { \"value\": %u, \"stored\": %u, \"source\": \"%s\" },\n", D.re_now == SFP_RE_ID ? 0u : D.a0id[SFP_EO_OFF],
 		     D.eo.ext[SFP_EO_OFF - SFP_EO_EXT], sfp_eo_src_text(D.eo.src));
 }
 
@@ -697,11 +699,16 @@ static void chip_put(strbuf *sb)
 
 /* `"router_eeprom": { … },` (tail): setting = the owner's, now = what the module started with, stored = what it finds at its next
  * start; setting and now differ until then */
-static const char *re_word(int m) { return m == SFP_RE_OFF ? "\"off\"" : m == SFP_RE_FULL ? "\"full\"" : "null"; }
 static void re_put(strbuf *sb)
 {
-	sb_printf(sb, "  \"router_eeprom\": { \"setting\": %s, \"now\": %s, \"stored\": %s },\n", re_word(D.re_want), re_word(D.re_now),
-		  re_word(sfp_re_stored()));
+	static const char *const k[] = { "setting", "now", "stored" };
+	const int m[] = { D.re_want, D.re_now, sfp_re_stored() };
+	sb_puts(sb, "  \"router_eeprom\": {");
+	for (int i = 0; i < 3; i++) {
+		const char *w = sfp_re_word(m[i]);
+		sb_printf(sb, w ? "%s \"%s\": \"%s\"" : "%s \"%s\": null", i ? "," : "", k[i], w);
+	}
+	sb_puts(sb, " },\n");
 }
 /* the environment made to hold the setting; not readable now = asked again after a wait */
 static void re_sync(void)
@@ -793,7 +800,7 @@ static void status_publish(bool force)
 			   while (n_) *w++ = t_[--n_]; } while (0)
 	PS("  \"status_period_s\": 5,\n  \"eeprom_addr\": ["); PU(re_off ? 0xFFu : D.addr[0]); PS(", "); PU(re_off ? 0xFFu : D.addr[1]);
 	PS("], \"eeprom_state\": [\""); PS(re_off ? RE_OFF_WORDS : bank_word(D.addr[0])); PS("\", \"");
-	PS(re_off ? RE_OFF_WORDS : bank_word(D.addr[1]));
+	PS(re_off ? RE_OFF_WORDS : D.re_now == SFP_RE_ID ? RE_ID_WORDS : bank_word(D.addr[1]));
 	PS("\"], \"processing\": "); PS(D.processing_ok ? "true" : "false");
 	PS(", \"ploam_state\": "); PU(D.ploam);
 	/* A2[110] from the shadow the daemon keeps on every write it makes there (start, DDM, optic events) and
@@ -875,6 +882,9 @@ static bool identity_follow(void)
 	return true;
 }
 
+/* id with the board's own chip at A0h: the module serves nothing, and what the stored snapshot says of that chip is kept (sfp_i2c.c id_chip) */
+static bool snap_may(void) { return D.processing_ok && (D.re_now != SFP_RE_ID || D.addr[0] == 0x50); }
+
 #define STATUS_DDM_PASSES 5u                  /* = 5 s at the idle cadence of 1 pass/s */
 static void status_tick(void)
 {
@@ -907,7 +917,7 @@ static void status_tick(void)
 		D.tail_dirty = true;
 		D.snap_at = D.now + SFP_SNAP_SETTLE_MS;
 	}
-	if (D.snap_at && D.now >= D.snap_at && D.processing_ok) {
+	if (D.snap_at && D.now >= D.snap_at && snap_may()) {
 		int r = sfp_snapshot_sync(D.addr);        /* the banks as the engine answers now (vpe1_sample, above) */
 		D.snap_at = r < 0 ? D.now + SFP_SNAP_SETTLE_MS : 0;   /* the env or the EEPROM not readable now: again after the same
 								       * wait. A write that failed is not (sfp_snapshot_sync) */
@@ -1330,7 +1340,7 @@ int sfp_daemon(int ctl)
 	}
 	env_lock_wait_ms(SFP_STOP_LOCK_MS);
 	flush_saves("stop");
-	if (D.snap_at && D.processing_ok && !D.dirty[0] && !D.dirty[1] && !D.dirty[2])
+	if (D.snap_at && snap_may() && !D.dirty[0] && !D.dirty[1] && !D.dirty[2])
 		sfp_snapshot_sync(D.addr);
 	if (D.dirty[0] || D.dirty[1] || D.dirty[2])
 		slog(LOG_ERR, "stopping with an EEPROM save not stored (the U-Boot environment was busy or unreadable, or the EEPROM could not be read): %s%s%s",

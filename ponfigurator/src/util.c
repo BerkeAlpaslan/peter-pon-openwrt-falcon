@@ -25,6 +25,9 @@
 #include <unistd.h>
 #include <spawn.h>
 #include <sys/wait.h>
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#endif
 extern char **environ;
 #endif
 
@@ -486,5 +489,22 @@ bool open_browser(const char *url)
 		return false;
 	int st;
 	return waitpid(pid, &st, 0) == pid && WIFEXITED(st) && WEXITSTATUS(st) == 0;
+#endif
+}
+
+void self_path(char *path, size_t cap)
+{
+	path[0] = 0;
+#ifdef _WIN32
+	DWORD k = GetModuleFileNameA(NULL, path, (DWORD)cap);
+	if (!k || k >= cap)
+		path[0] = 0;
+#elif defined(__APPLE__)
+	uint32_t n = (uint32_t)cap;
+	if (_NSGetExecutablePath(path, &n))
+		path[0] = 0;
+#else
+	ssize_t k = readlink("/proc/self/exe", path, cap - 1);
+	path[k > 0 ? k : 0] = 0;
 #endif
 }

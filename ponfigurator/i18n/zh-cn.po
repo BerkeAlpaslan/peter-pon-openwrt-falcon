@@ -169,31 +169,21 @@ msgstr "另一个模块"
 
 #. Install
 #: page.html app.js
-msgid "Choose the release you downloaded. The program checks every file in it before use."
-msgstr "选择您下载的版本。程序在使用前会检查其中的每个文件。"
+msgid "The program checks every file of the release before it uses it."
+msgstr "本程序在使用版本中的每个文件之前都会先进行检查。"
 
-#. Install: a heading
-#: page.html
-msgid "Install into"
-msgstr "安装到"
-
-#. Install: a heading
-#: page.html
-msgid "Start next"
-msgstr "接下来启动"
-
-#. Install
-#: page.html
-msgid "Carry this image's settings into the new one"
-msgstr "把此镜像的设置带到新镜像中"
-
-#. Install: a field's name · Firmware file: a field's name
+#. Install · Install: a field's name · Firmware file · Firmware file: a field's name
 #: page.html
 msgid "Release"
 msgstr "版本"
 
-#. Install · Firmware file
+#. Install: a button · Firmware file: a button
 #: page.html
+msgid "Choose another…"
+msgstr "选择其他版本…"
+
+#. Install · Firmware file · Set up
+#: page.html app.js
 msgid "The release as you received it (.7z or .zip)."
 msgstr "您收到的原样版本文件（.7z 或 .zip）。"
 
@@ -207,10 +197,10 @@ msgstr "仍然使用此版本"
 msgid "Language of the module's pages"
 msgstr "模块页面的语言"
 
-#. Install: a heading · Firmware file: a heading
+#. Install · Firmware file
 #: page.html
-msgid "Also include"
-msgstr "同时包含"
+msgid "Include more languages"
+msgstr "加入更多语言"
 
 #. Install: a field's name
 #: page.html
@@ -226,6 +216,26 @@ msgstr "浏览…"
 #: page.html app.js
 msgid "Each backup gets a folder of its own there. It is the only copy of this module's calibration and identity: keep it, and do not share it."
 msgstr "每个备份在那里都有自己的文件夹。它是此模块的校准数据和身份的唯一副本：请妥善保存，不要分享。"
+
+#. Install
+#: page.html
+msgid "Where it is installed"
+msgstr "安装位置"
+
+#. Install: a heading
+#: page.html
+msgid "Install into"
+msgstr "安装到"
+
+#. Install: a heading
+#: page.html
+msgid "Start next"
+msgstr "接下来启动"
+
+#. Install
+#: page.html
+msgid "Carry this image's settings into the new one"
+msgstr "把此镜像的设置带到新镜像中"
 
 #. Install: a button
 #: page.html
@@ -488,8 +498,8 @@ msgstr "%s KB"
 msgid "image %d"
 msgstr "镜像 %d"
 
-#. the pages · connecting: a message · the installation: a step or a message · the pages' language: a message · a language built into the firmware file: a step or a message · after another message · the plan: a line, or a message · Set up: a step or a message · install.sh refuses
-#: app.js engine.c install.c lang.c langfw.c ponf.h seq.c setup.c install.sh
+#. the pages · the backup: a message · connecting: a message · the installation: a step or a message · a language built into the firmware file: a step or a message · after another message · the plan: a line, or a message · Set up: a step or a message · install.sh refuses
+#: app.js backup.c engine.c install.c langfw.c ponf.h seq.c setup.c install.sh
 msgid "Nothing was written."
 msgstr "未写入任何内容。"
 
@@ -505,13 +515,13 @@ msgstr "Peter-Pon 将写入当前未运行的镜像。现在运行的固件保�
 
 #. The module: what the installation does
 #: app.js
-msgid "The flash layout will be converted to two images and Peter-Pon written into it. The backup made first is the way back."
-msgstr "闪存布局将转换为两个镜像，并写入 Peter-Pon。事先创建的备份是恢复方法。"
+msgid "The flash layout will be converted to two images and Peter-Pon written into it. The backup made first is the way back. Have a serial adapter ready: if the installation is interrupted, only that brings the module back."
+msgstr "闪存布局将转换为两个镜像，并写入 Peter-Pon。事先创建的备份是恢复方法。请准备好串口适配器：如果安装中断，只有它能让模块恢复工作。"
 
 #. The module: what the installation does
 #: app.js
-msgid "Peter-Pon will replace both of the vendor's images. The backup made first is the way back."
-msgstr "Peter-Pon 将替换厂商的两个镜像。事先创建的备份是恢复方法。"
+msgid "Peter-Pon will replace both of the vendor's images. The backup made first is the way back. Have a serial adapter ready: if the installation is interrupted, only that brings the module back."
+msgstr "Peter-Pon 将替换厂商的两个镜像。事先创建的备份是恢复方法。请准备好串口适配器：如果安装中断，只有它能让模块恢复工作。"
 
 #. The module
 #: app.js
@@ -704,22 +714,62 @@ msgstr "此版本使用本程序不认识的密钥签名。"
 msgid "Not signed: a release up to r708, or a private build."
 msgstr "未签名：r708 及更早的版本，或自行构建的固件。"
 
-#. the release's line, once it is chosen
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "Looking for the module…"
+msgstr "正在查找模块…"
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "A device answers at %s."
+msgstr "%s 上有设备应答。"
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "No module found at its usual addresses"
+msgstr "在常用地址上未找到模块"
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "Put the module into a media converter or a router, with a cable from there to this computer."
+msgstr "请把模块装入光电转换器或路由器，并用网线把该设备连接到这台电脑。"
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "This computer has the address %s. Give it 192.168.1.5 with the netmask 255.255.255.0 while you install."
+msgstr "这台电脑的地址是 %s。安装期间请把它设为 192.168.1.5，子网掩码 255.255.255.0。"
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "Give this computer the address 192.168.1.5 with the netmask 255.255.255.0 while you install."
+msgstr "安装期间请把这台电脑的地址设为 192.168.1.5，子网掩码 255.255.255.0。"
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "If your module has another address, enter it below."
+msgstr "如果您的模块使用其他地址，请在下面输入。"
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "Look again"
+msgstr "重新查找"
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
 #: app.js
 msgid "The release could not be read. Choose the release again."
 msgstr "无法读取该版本。请重新选择版本。"
 
-#. the release's line, once it is chosen
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
 #: app.js
 msgid "Peter-Pon %s is too old for this program: the first release it installs is %s."
 msgstr "Peter-Pon %s 对本程序来说太旧：它能安装的最早版本是 %s。"
 
-#. the release's line, once it is chosen
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
 #: app.js
 msgid "Peter-Pon %s — every file the installation uses matches its checksum (%d files)"
 msgstr "Peter-Pon %s——安装所用的每个文件都与其校验和一致（%d 个文件）"
 
-#. the release's line, once it is chosen
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
 #: app.js
 msgid "Download it again if you did not change it."
 msgstr "如果不是您更改的，请重新下载。"
@@ -995,8 +1045,8 @@ msgstr "计划给出的恢复方法："
 msgid "The module did not come back as the plan says."
 msgstr "模块没有按计划所述恢复。"
 
-#. the installation's end
-#: app.js
+#. the installation's end · the installation: a step or a message
+#: app.js install.c
 msgid "The way back:"
 msgstr "恢复方法："
 
@@ -1512,6 +1562,11 @@ msgstr "检查 %s 时连接中断。"
 msgid "The module does not say that the copy of %s equals its flash."
 msgstr "模块没有确认 %s 的副本与其闪存一致。"
 
+#. the backup: a message · the progress box · the installation: a step or a message · the plan: a line, or a message
+#: backup.c bar.c install.c seq.c
+msgid "Nothing was written to the flash."
+msgstr "未向闪存写入任何内容。"
+
 #. the progress box
 #: bar.c
 msgid "%s of %s MB"
@@ -1536,11 +1591,6 @@ msgstr "请勿拔出模块。"
 #: bar.c
 msgid "If nothing moves in the next %s, this stops."
 msgstr "如果接下来的 %s 内没有任何进展，此操作将停止。"
-
-#. the progress box · the installation: a step or a message · the plan: a line, or a message
-#: bar.c install.c seq.c
-msgid "Nothing was written to the flash."
-msgstr "未向闪存写入任何内容。"
 
 #. the progress box
 #: bar.c
@@ -1970,6 +2020,11 @@ msgstr "此任务现在无法停止。"
 
 #. the installation: a step or a message
 #: install.c
+msgid "The way back (on the module, over SSH):"
+msgstr "恢复方法（在模块上，通过 SSH）："
+
+#. the installation: a step or a message
+#: install.c
 msgid "run this installation again: its plan says what is left"
 msgstr "请重新运行此安装：其计划会说明还剩什么"
 
@@ -2102,6 +2157,11 @@ msgstr "正在写入引导设置"
 #: install.c
 msgid "Checking the boot settings"
 msgstr "正在检查引导设置"
+
+#. the installation: a step or a message
+#: install.c
+msgid "Changing how the boot loader chooses the image"
+msgstr "正在更改引导程序选择镜像的方式"
 
 #. the installation: a step or a message
 #: install.c
@@ -2265,16 +2325,6 @@ msgstr "无法启动该任务。"
 
 #. the pages' language: a message
 #: lang.c
-msgid "The package could not be sent."
-msgstr "无法发送软件包。"
-
-#. the pages' language: a message
-#: lang.c
-msgid "The module's package manager did not install it."
-msgstr "模块的软件包管理器没有安装它。"
-
-#. the pages' language: a message
-#: lang.c
 msgid "the firmware it runs does not have it"
 msgstr "正在运行的固件没有它"
 
@@ -2285,7 +2335,7 @@ msgstr "模块没有保存该设置"
 
 #. the pages' language: a message
 #: lang.c
-msgid "It could not be read back on the module."
+msgid "it could not be read back on the module"
 msgstr "无法在模块上回读确认。"
 
 #. the pages' language: a message
@@ -2303,35 +2353,15 @@ msgstr "手动操作：在模块的页面上打开 系统 > 系统 > 语言和�
 msgid "The module's pages are in %s"
 msgstr "模块的页面现在使用%s"
 
-#. the pages' language: a message
-#: lang.c
-msgid "The module did not say how much room its settings partition has."
-msgstr "模块没有说明其设置分区有多少空间。"
-
-#. the pages' language: a message
-#: lang.c
-msgid "The module's settings partition has %d KB free, and this needs %d KB."
-msgstr "模块的设置分区还有 %d KB 可用，而这需要 %d KB。"
-
-#. the pages' language: a message · a language built into the firmware file: a step or a message
-#: lang.c langfw.c
-msgid "Peter-Pon %s has no language '%s'."
-msgstr "Peter-Pon %s 没有语言“%s”。"
-
-#. the pages' language: a message
-#: lang.c
-msgid "This module does not run Peter-Pon: a language is added to Peter-Pon's pages."
-msgstr "此模块没有运行 Peter-Pon：语言只能添加到 Peter-Pon 的页面。"
-
-#. the pages' language: a message
-#: lang.c
-msgid "The module runs Peter-Pon %s and this release is %s: a language belongs to the pages of its own release."
-msgstr "模块运行的是 Peter-Pon %s，而此版本是 %s：语言属于其自身版本的页面。"
-
 #. a language built into the firmware file: a step or a message
 #: langfw.c
 msgid "A temporary file could not be written or read (is there room in the system's temporary folder?)."
 msgstr "无法写入或读取临时文件（系统的临时文件夹中还有空间吗？）。"
+
+#. a language built into the firmware file: a step or a message
+#: langfw.c
+msgid "Peter-Pon %s has no language '%s'."
+msgstr "Peter-Pon %s 没有语言“%s”。"
 
 #. a language built into the firmware file: a step or a message
 #: langfw.c
@@ -2702,6 +2732,21 @@ msgstr "%s 不存在。"
 #: release.c
 msgid "%s could not be read, or is larger than a release."
 msgstr "无法读取 %s，或者它比版本文件还大。"
+
+#. the release: a message
+#: release.c
+msgid "%s is a firmware file, not a release."
+msgstr "%s 是固件文件，不是发布的版本。"
+
+#. the release: a message
+#: release.c
+msgid "On a module that runs Peter-Pon it is written from System > Backup / Flash Firmware."
+msgstr "在运行 Peter-Pon 的模块上，请从 系统 > 备份与更新 写入它。"
+
+#. the release: a message
+#: release.c
+msgid "Here, choose the release as you received it (.7z or .zip): its languages can be chosen on the Install page."
+msgstr "请在这里选择您收到的原样版本文件（.7z 或 .zip）：其语言可以在“安装”页面选择。"
 
 #. the release: a message
 #: release.c
@@ -3433,14 +3478,44 @@ msgid "Reading %s on the module was stopped here."
 msgstr "在模块上读取 %s 的操作已从这里停止。"
 
 #. the connection: a message
-#: tr_ssh.c
-msgid "The module did not open a channel."
-msgstr "模块没有打开通道。"
+#: tr_menu.c
+msgid "The module's menu did not answer as this program knows it."
+msgstr "模块菜单的应答与本程序所知的不符。"
+
+#. the connection: a message
+#: tr_menu.c
+msgid "The module's own menu refused the login %s, and the one it is delivered with."
+msgstr "模块自己的菜单拒绝了用户 %s 的登录，也拒绝了出厂默认的登录信息。"
+
+#. the connection: a message
+#: tr_menu.c
+msgid "Reading from the module failed: the session ended."
+msgstr "从模块读取失败：会话已结束。"
+
+#. the connection: a message
+#: tr_menu.c
+msgid "The command did not arrive whole on the module."
+msgstr "命令没有完整到达模块。"
+
+#. the connection: a message
+#: tr_menu.c
+msgid "What the module sent did not arrive whole."
+msgstr "模块发送的内容没有完整到达。"
+
+#. the connection: a message
+#: tr_menu.c tr_ssh.c
+msgid "The module did not start the command."
+msgstr "模块没有启动该命令。"
+
+#. the connection: a message
+#: tr_menu.c
+msgid "This computer's network could not be used."
+msgstr "无法使用这台电脑的网络。"
 
 #. the connection: a message
 #: tr_ssh.c
-msgid "The module did not start the command."
-msgstr "模块没有启动该命令。"
+msgid "The module did not open a channel."
+msgstr "模块没有打开通道。"
 
 #. the connection: a message
 #: tr_ssh.c
@@ -3456,6 +3531,21 @@ msgstr "模块的通道提前关闭。"
 #: tr_ssh.c
 msgid "Reading from the module failed."
 msgstr "从模块读取失败。"
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "The module did not open a terminal."
+msgstr "模块没有打开终端。"
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "The module answers over SSH, but with no shell."
+msgstr "模块通过 SSH 应答，但没有提供 shell。"
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "If it has just started, wait a minute and try again."
+msgstr "如果模块刚刚启动，请等待一分钟后重试。"
 
 #. the connection: a message
 #: tr_ssh.c
@@ -3684,6 +3774,11 @@ msgstr "感谢在自己的线路上运行本固件并发送报告："
 
 #. the plan: a step of install.sh
 #: install.sh
+msgid "The boot loader's way of choosing the image changed to Peter-Pon's, read back."
+msgstr "引导程序选择镜像的方式已更改为 Peter-Pon 的方式，已回读确认。"
+
+#. the plan: a step of install.sh
+#: install.sh
 msgid "The boot setting max_kernel_size raised to %s, read back."
 msgstr "引导设置 max_kernel_size 提高到 %s，已回读确认。"
 
@@ -3769,13 +3864,13 @@ msgstr "必须以 root 身份运行。"
 
 #. install.sh refuses
 #: install.sh
-msgid "This Nokia G-010S-A is converted, but its boot loader would switch images by itself after eight starts (select_image lost its boot counter reset)."
-msgstr "此 Nokia G-010S-A 已转换，但其引导程序会在启动八次之后自行切换镜像（select_image 丢失了启动计数器的重置）。"
+msgid "This Nokia G-010S-A is converted, but its boot loader chooses the image in a way this script does not know."
+msgstr "这个 Nokia G-010S-A 已转换，但其引导程序选择镜像的方式是此脚本不认识的。"
 
 #. install.sh refuses
 #: install.sh
-msgid "Run: sh g010sa.sh convert (it puts the reset back)."
-msgstr "请运行：sh g010sa.sh convert（它会恢复该重置）。"
+msgid "Send the maintainer: fw_printenv select_image committed_image."
+msgstr "请发送给维护者：fw_printenv select_image committed_image。"
 
 #. install.sh refuses
 #: install.sh
@@ -3866,11 +3961,6 @@ msgstr "正在运行的固件有一个闪存任务正在进行（复制、更改
 #: install.sh
 msgid "Run this again when it has finished."
 msgstr "请在它完成后重新运行。"
-
-#. the plan: a step of g010sa.sh
-#: g010sa.sh
-msgid "The boot setting select_image: the two-image choice with the boot counter reset."
-msgstr "引导设置 select_image：两个镜像的选择，带启动计数器重置。"
 
 #. the plan: a step of g010sa.sh
 #: g010sa.sh
@@ -4004,6 +4094,11 @@ msgstr "ImageA：备份中的副本，已回读确认。"
 
 #. the plan: a step of pmg3000.sh
 #: pmg3000.sh
+msgid "From memory: what the last part of convert begins with, the flash read, then the restart."
+msgstr "从内存执行：convert 最后一部分开头的操作，读取闪存，然后重启。"
+
+#. the plan: a step of pmg3000.sh
+#: pmg3000.sh
 msgid "The record of the six verified backup copies, in the boot loader settings."
 msgstr "六份已核对备份副本的记录，写入引导程序设置。"
 
@@ -4084,8 +4179,18 @@ msgstr "此工具不认识的固件和布局。"
 
 #. pmg3000.sh refuses
 #: pmg3000.sh
+msgid "Rehearse takes no argument."
+msgstr "rehearse 不带参数。"
+
+#. pmg3000.sh refuses
+#: pmg3000.sh
 msgid "Convert takes one argument: Peter-Pon's firmware image (…-erofs-sysupgrade.bin) copied to /tmp."
 msgstr "convert 需要一个参数：复制到 /tmp 的 Peter-Pon 固件镜像（…-erofs-sysupgrade.bin）。"
+
+#. pmg3000.sh refuses
+#: pmg3000.sh
+msgid "Convert needs Peter-Pon's firmware image on the module, in /tmp (the installer sends it there) — nothing was written."
+msgstr "convert 需要模块上 /tmp 中的 Peter-Pon 固件镜像（由 ponfigurator 发送）——未写入任何内容。"
 
 #. pmg3000.sh refuses
 #: pmg3000.sh

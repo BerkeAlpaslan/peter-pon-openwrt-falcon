@@ -73,6 +73,9 @@ enum {
 	REL_MISMATCH = -3,          /* its sha256 is not the one SHA256SUMS states */
 	REL_BROKEN = -4,            /* the archive could not give its bytes (a CRC, a block this program does not decode) */
 };
+/* the release this program came with: the folder it was started from holds one, or the folder above does. false: neither (the
+ * program was taken out of the archive alone) */
+bool release_own(char *path, size_t cap);
 /* open and prove the release: RC_OK, or RC_REFUSED with the reason in err (not a release, a member missing or not proven, not
  * Peter-Pon's), or RC_FAIL (the file cannot be read) */
 int release_open(const char *path, struct release *r, char *err, size_t errlen);

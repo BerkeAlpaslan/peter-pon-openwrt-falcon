@@ -7,6 +7,9 @@
 #ifndef PONF_LIBSSH2_CONFIG_H
 #define PONF_LIBSSH2_CONFIG_H
 
+/* ssh-dss host keys: libssh2's src/crypto_config.h leaves them out of every backend without this (port/libssh2_dsa.c) */
+#define LIBSSH2_DSA_ENABLE
+
 #define HAVE_INTTYPES_H
 #define HAVE_SNPRINTF
 #define HAVE_STRTOLL

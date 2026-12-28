@@ -275,8 +275,8 @@ const struct gpon_key GPON_KEYS[] = {
 	  .risk = GK_T("re-registration (an attempt); a value the OLT does not accept stops provisioning until it is corrected") },
 	{ .key = "gpon.onu.omcid_version", .trigger = "change", .effect = "reregister", .owner = "omcid", .reader = GK_OMC,
 	  .flags = GK_DECL | GK_LUCI | GK_OLT, .kind = GKF_IDENT, .lo = 1u, .hi = 14u, .side = GKS_OLT,
-	  .meaning = GK_T("The software version the OLT reads for image 0 (ME 7, 14 bytes), and for image 1 when omcid_version2 is empty; empty = the presented ONT model's, else omcid's own"),
-	  .detail = GK_T("The OLT reads this software version. Some OLTs accept only versions from their own ONTs. Find \"Software"
+	  .meaning = GK_T("The software version the OLT reads for image 0 (ME 7, 14 bytes), and for image 1 when omcid_version2 is empty; with a value image 0 is also presented as the running and committed one, whichever slot this module runs; empty = the presented ONT model's, else omcid's own"),
+	  .detail = GK_T("The OLT reads this software version, as the one that runs. Some OLTs accept only versions from their own ONTs. Find \"Software"
 		  " version\" on the operator's ONT web page (for example V5R019C10S125). Enter up to 14 characters. Disable this"
 		  " setting to send the model's value.\nUse \"\\xHH\" for bytes you cannot type and \"\\0\" for trailing padding."),
 	  .when = GK_T("OMCI stops right after the OLT reads the identity (trace --last 50: ONU-G 256, ONU2-G 257, software image 7), or the "
@@ -580,15 +580,17 @@ const struct gpon_key GPON_KEYS[] = {
 	 * sfp_re_sync) */
 	{ .key = "sfp_eeprom.default.router_eeprom", .trigger = "change", .effect = "next_boot", .owner = "sfp_i2c", .reader = GK_SFPI2C,
 	  .flags = GK_DECL | GK_LUCI,
-	  .kind = GKF_ENUM, .arg = "full|off", .def = "|full", .side = GKS_ROUTER,
-	  .meaning = GK_T("The router's access to the module's EEPROM: full (or empty) = normal; off = the module never drives the router's I2C lines, and "
-		  "the router reads no identity and no live values from it"),
+	  .kind = GKF_ENUM, .arg = "full|id|off", .def = "|full", .side = GKS_ROUTER,
+	  .meaning = GK_T("The router's access to the module's EEPROM: full (or empty) = normal; id = a hardware block of the module answers with the "
+		  "identity alone, no live values, and leaves the bus's other devices alone; off = the module never drives the router's I2C lines and the "
+		  "router reads nothing from it"),
 	  .detail = GK_T("Every SFP module gives the router a small data page: maker, type, speed and live readings. The router reads it over"
 		  " an I2C bus.\nSome routers use the same bus for other parts of their own. If that bus locks up with the module fitted,"
-		  " \"Off\" keeps the module away from it. The internet service itself does not use this bus."),
+		  " \"Identity only\" lets a hardware block of the module answer instead of its software: the router still recognises the module, but"
+		  " reads no live values. \"Off\" keeps the module away from the bus. The internet service itself does not use it."),
 	  .when = GK_T("the router's I2C bus locks up with the module fitted (its log: lost arbitration, timeout waiting for bus ready; seen on UniFi)"),
 	  .verify = GK_T("doc:sfp_i2c router_eeprom: stored at once, now after the module's next start"),
-	  .risk = GK_T("with off the router may refuse the module or need the port's speed set by hand; a board's own EEPROM chip still answers it") },
+	  .risk = GK_T("try id before off. With off the router may refuse the module or need the port's speed set by hand; a board's own EEPROM chip still answers it") },
 	/* the a0_* vendor fields above written into the board's OWN EEPROM chip, where that chip answers the router at A0h — only
 	 * with this switch; read by the EEPROM monitor at the same SIGHUP (sfp_daemon.c a0v_live -> sfp_chipw.c) and at every start
 	 * (an unfinished write is completed only while it is 1). The switch of ONU Configuration › Module EEPROM, shown only on a

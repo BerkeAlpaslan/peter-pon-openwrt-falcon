@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 /*
- * ponfigurator: the transport's front (tr.h) — the address, and the two file primitives built on tr_run: a send is the bytes
+ * ponfigurator: the transport's front (tr.h) — the address (without a port: SSH, and the telnet port of a module that has no SSH
+ * server, which is the vendor's menu on some builds for the Zyxel PMG3000-D20B), and the two file primitives built on tr_run: a send is the bytes
  * streamed into `cat > PATH` with `md5sum PATH` after it in the same command (a copy cut short, by a connection that ended or a
  * full memory, is removed by that same command: the module does it by itself, with no connection left to ask it); a fetch is `md5sum PATH >&2` then `cat PATH`, so
  * one command carries the bytes on stdout and the module's md5 on stderr. Either side's md5 must equal the md5 of the bytes
@@ -27,6 +28,7 @@ int tr_open(struct transport *t, const char *address, const char *login, const c
 		return tr_sim_open(t, address + 4, login, password, timeout_ms);
 	char host[256], port[16];
 	const char *c = strrchr(address, ':');
+	bool given = false;                               /* the port */
 	if (address[0] == '[') {                          /* [v6]:port or [v6] */
 		const char *e = strchr(address, ']');
 		if (!e || (size_t)(e - address - 1) >= sizeof host) {
@@ -35,9 +37,11 @@ int tr_open(struct transport *t, const char *address, const char *login, const c
 		}
 		snprintf(host, sizeof host, "%.*s", (int)(e - address - 1), address + 1);
 		snprintf(port, sizeof port, "%s", e[1] == ':' ? e + 2 : TR_DEFAULT_PORT);
+		given = e[1] == ':';
 	} else if (c && strchr(address, ':') == c) {      /* exactly one ':' — host:port */
 		snprintf(host, sizeof host, "%.*s", (int)(c - address), address);
 		snprintf(port, sizeof port, "%s", c + 1);
+		given = true;
 	} else {                                          /* no ':' (a name or v4), or a bare v6 address */
 		snprintf(host, sizeof host, "%s", address);
 		snprintf(port, sizeof port, TR_DEFAULT_PORT);
@@ -46,7 +50,16 @@ int tr_open(struct transport *t, const char *address, const char *login, const c
 		snprintf(t->err, sizeof t->err, "the address %s is not host, host:port or [v6]:port", address);
 		return -1;
 	}
-	return tr_ssh_open(t, host, port, login, password, timeout_ms);
+	if (!strcmp(port, TR_TELNET_PORT))
+		return tr_telnet_open(t, host, port, login, password, timeout_ms);
+	int rc = tr_ssh_open(t, host, port, login, password, timeout_ms);
+	if (rc && t->refused && !given) {
+		struct transport ssh = *t;
+		rc = tr_telnet_open(t, host, TR_TELNET_PORT, login, password, timeout_ms);
+		if (rc && t->refused)
+			*t = ssh;                         /* (nothing there either: what is said is that SSH was refused) */
+	}
+	return rc;
 }
 
 void tr_close(struct transport *t)

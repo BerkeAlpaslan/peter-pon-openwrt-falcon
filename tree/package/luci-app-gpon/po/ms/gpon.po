@@ -1,9 +1,9 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Peter-Pon r709\n"
+"Project-Id-Version: Peter-Pon r710\n"
 "Report-Msgid-Bugs-To: https://github.com/metal-stress/peter-pon-openwrt-falcon/issues\n"
 "POT-Creation-Date: 2026-09-30 19:12+0100\n"
-"PO-Revision-Date: 2026-12-25 22:23+0000\n"
+"PO-Revision-Date: 2026-12-27 22:55+0000\n"
 "Last-Translator: Peter-Pon <https://github.com/metal-stress/peter-pon-openwrt-falcon>\n"
 "Language: ms\n"
 "Language-Team: Peter-Pon <https://github.com/metal-stress/peter-pon-openwrt-falcon>\n"
@@ -12,7 +12,7 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
-"X-Peterpon-Template: 8790d7e6dc86339d\n"
+"X-Peterpon-Template: 34c4929c70701162\n"
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/uboot.js
 #, python-format
@@ -1425,27 +1425,6 @@ msgstr "1490 nm turun · 1310 nm naik"
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/gpon_svg.js
 msgid "1490 nm · light down"
 msgstr "1490 nm · cahaya turun"
-
-#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
-#, python-format
-msgid ""
-"16 MiB of SPI NOR flash (%s): the boot loader, its settings, and two "
-"firmware images — one runs, the other waits. Inspect reads what an image "
-"holds from the flash itself."
-msgstr ""
-"16 MiB memori kilat SPI NOR (%s): pemuat but, tetapannya dan dua imej "
-"perisian tegar — satu berjalan, satu lagi menunggu. Periksa membaca "
-"kandungan imej terus daripada memori kilat."
-
-#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
-msgid ""
-"16 MiB of SPI NOR flash: the boot loader, its settings, and two firmware "
-"images — one runs, the other waits. Inspect reads what an image holds from "
-"the flash itself."
-msgstr ""
-"Flash SPI NOR 16 MiB: pemuat but, tetapannya, dan dua imej perisian tegar — "
-"satu berjalan, satu lagi menunggu. Periksa membaca kandungan imej terus "
-"daripada flash."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/profile.js
 msgid "1: processing error"
@@ -5010,15 +4989,19 @@ msgid ""
 "Every SFP module gives the router a small data page: maker, type, speed and "
 "live readings. The router reads it over an I2C bus. Some routers use the "
 "same bus for other parts of their own. If that bus locks up with the module "
-"fitted, \"Off\" keeps the module away from it. The internet service itself "
-"does not use this bus."
+"fitted, \"Identity only\" lets a hardware block of the module answer instead "
+"of its software: the router still recognises the module, but reads no live "
+"values. \"Off\" keeps the module away from the bus. The internet service "
+"itself does not use it."
 msgstr ""
 "Setiap modul SFP memberikan penghala satu halaman data yang kecil: "
 "pengeluar, jenis, kelajuan dan bacaan semasa. Penghala membacanya melalui "
 "bas I2C. Sesetengah penghala menggunakan bas yang sama untuk bahagian lain "
-"miliknya sendiri. Jika bas itu tersekat apabila modul dipasang, \"Mati\" "
-"menjauhkan modul daripadanya. Perkhidmatan Internet itu sendiri tidak "
-"menggunakan bas ini."
+"miliknya sendiri. Jika bas itu tersekat apabila modul dipasang, \"Identiti "
+"sahaja\" membolehkan satu blok perkakasan modul menjawab sebagai ganti "
+"perisiannya: penghala masih mengenali modul, tetapi tidak membaca nilai "
+"semasa. \"Mati\" menjauhkan modul daripada bas itu. Perkhidmatan Internet "
+"itu sendiri tidak menggunakannya."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_flash.js
 msgid ""
@@ -6426,6 +6409,10 @@ msgstr "Pengisian Identiti"
 msgid "Identity block"
 msgstr "Blok identiti"
 
+#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_onu.js
+msgid "Identity only"
+msgstr "Identiti sahaja"
+
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
 msgid "Identity reported by the EEPROM"
 msgstr "Identiti yang dilaporkan oleh EEPROM"
@@ -6509,6 +6496,18 @@ msgid ""
 msgstr ""
 "Jika pengendali menyemak LOID, masukkan LOID ONT yang dibekalkan. Masukkan "
 "kata laluannya jika pengendali menggunakannya."
+
+#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_onu.js
+msgid ""
+"If the router's I2C bus locks up with the module fitted, try Identity only: "
+"the router recognises the module but reads no live values. If it still locks "
+"up, choose Off: the router then reads nothing and may refuse the module or "
+"need the port speed set by hand."
+msgstr ""
+"Jika bas I2C penghala tersekat apabila modul dipasang, cuba \"Identiti "
+"sahaja\": penghala mengenali modul tetapi tidak membaca nilai semasa. Jika "
+"masih tersekat, pilih \"Mati\": penghala kemudian tidak membaca apa-apa dan "
+"mungkin menolak modul atau memerlukan kelajuan port ditetapkan secara manual."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/connection.js
 msgid ""
@@ -11414,6 +11413,25 @@ msgstr "Tepi SFP"
 msgid "SFP host"
 msgstr "Hos SFP"
 
+#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
+#, python-format
+msgid ""
+"SPI NOR flash, %s: the boot loader, its settings, and one firmware image."
+msgstr ""
+"Memori kilat SPI NOR, %s: pemuat but, tetapannya dan satu imej perisian "
+"tegar."
+
+#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
+#, python-format
+msgid ""
+"SPI NOR flash, %s: the boot loader, its settings, and two firmware images — "
+"one runs, the other waits. Inspect reads what an image holds from the flash "
+"itself."
+msgstr ""
+"Memori kilat SPI NOR, %s: pemuat but, tetapannya dan dua imej perisian tegar "
+"— satu berjalan, satu lagi menunggu. Periksa membaca kandungan imej terus "
+"daripada memori kilat."
+
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/uboot.js
 msgid "Safe"
 msgstr "Selamat"
@@ -12608,17 +12626,6 @@ msgstr "Tukar mod"
 msgid "Switch the mode now?"
 msgstr "Tukar mod sekarang?"
 
-#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_onu.js
-msgid ""
-"Switch this off only if the router's I2C bus locks up with the module "
-"fitted. The router then reads no module data: it may show the port as empty, "
-"refuse the module, or need the port speed set by hand."
-msgstr ""
-"Matikan ini hanya jika bas I2C penghala tersekat apabila modul dipasang. "
-"Penghala kemudian tidak membaca sebarang data modul: ia mungkin menunjukkan "
-"port sebagai kosong, menolak modul, atau memerlukan kelajuan port ditetapkan "
-"secara manual."
-
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/connection.js
 msgid "Switch to the home-gateway port type"
 msgstr "Tukar ke jenis port home gateway"
@@ -13643,17 +13650,18 @@ msgstr ""
 
 #: package/luci-app-gpon/msgids/gpon_keytext.js
 msgid ""
-"The OLT reads this software version. Some OLTs accept only versions from "
-"their own ONTs. Find \"Software version\" on the operator's ONT web page "
-"(for example V5R019C10S125). Enter up to 14 characters. Disable this setting "
-"to send the model's value. Use \"\\xHH\" for bytes you cannot type and "
-"\"\\0\" for trailing padding."
+"The OLT reads this software version, as the one that runs. Some OLTs accept "
+"only versions from their own ONTs. Find \"Software version\" on the "
+"operator's ONT web page (for example V5R019C10S125). Enter up to 14 "
+"characters. Disable this setting to send the model's value. Use \"\\xHH\" "
+"for bytes you cannot type and \"\\0\" for trailing padding."
 msgstr ""
-"OLT membaca versi perisian ini. Sesetengah OLT hanya menerima versi daripada "
-"ONT mereka sendiri. Cari \"Software version\" pada halaman web ONT "
-"pengendali (contohnya V5R019C10S125). Masukkan sehingga 14 aksara. Matikan "
-"tetapan ini untuk menghantar nilai model. Gunakan \"\\xHH\" untuk bait yang "
-"tidak boleh ditaip dan \"\\0\" untuk pelapik di hujung."
+"OLT membaca versi perisian ini sebagai versi yang sedang berjalan. "
+"Sesetengah OLT hanya menerima versi daripada ONT mereka sendiri. Cari "
+"\"Software version\" pada halaman web ONT pengendali (contohnya "
+"V5R019C10S125). Masukkan sehingga 14 aksara. Matikan tetapan ini untuk "
+"menghantar nilai model. Gunakan \"\\xHH\" untuk bait yang tidak boleh ditaip "
+"dan \"\\0\" untuk pelapik di hujung."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/connection.js
 msgid "The OLT received a different identity than the configured one"
@@ -15406,6 +15414,14 @@ msgid ""
 "The link to the router does not come up, or comes up at the wrong speed."
 msgstr "Pautan ke penghala tidak naik, atau naik pada kelajuan yang salah."
 
+#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/connection.js
+msgid ""
+"The link to the router restarts. Keep this page open: the setting stays as "
+"soon as the module answers again."
+msgstr ""
+"Pautan ke penghala dimulakan semula. Biarkan halaman ini terbuka: tetapan "
+"dikekalkan sebaik sahaja modul menjawab semula."
+
 #: package/luci-app-gpon/msgids/gpon_keytext.js
 msgid ""
 "The link to the router stops passing traffic, and only a link restart brings "
@@ -15882,6 +15898,14 @@ msgstr ""
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_flash.js
 msgid "The module did not answer in time."
 msgstr "Modul tidak menjawab tepat pada masanya."
+
+#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/connection.js
+msgid ""
+"The module did not answer over the new link in time. It puts the setting "
+"back by itself."
+msgstr ""
+"Modul tidak menjawab melalui pautan baharu dalam masa yang ditetapkan. Modul "
+"mengembalikan sendiri tetapan sebelumnya."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/tools/pp_slotjob.js
 msgid "The module did not answer."
@@ -17393,6 +17417,14 @@ msgstr "Penghala membaca"
 msgid "The router reads now: %s"
 msgstr "Penghala membaca sekarang: %s"
 
+#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/hood.js
+msgid ""
+"The router reads the identity only, no live values (GPON > ONU Configuration "
+"> Module EEPROM)."
+msgstr ""
+"Penghala membaca identiti sahaja, tanpa nilai semasa (GPON > Konfigurasi ONU "
+"> EEPROM modul)."
+
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_onu.js
 msgid ""
 "The router reads these six values from the board's own memory chip. Enabling "
@@ -18181,6 +18213,17 @@ msgstr ""
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/realtime.js
 msgid "This board"
 msgstr "Papan ini"
+
+#: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/config_goi.js
+msgid ""
+"This board keeps its calibration in a flash block of its own, written in the "
+"factory. The module reads it there at every start and never changes it: "
+"nothing has to be stored or imported here."
+msgstr ""
+"Papan ini menyimpan kalibrasinya dalam blok flash yang tersendiri, yang "
+"ditulis di kilang. Modul membacanya dari situ pada setiap permulaan dan "
+"tidak pernah mengubahnya: tiada apa-apa yang perlu disimpan atau diimport di "
+"sini."
 
 #: package/luci-app-gpon/htdocs/luci-static/resources/view/gpon/connection.js
 msgid ""

@@ -169,31 +169,21 @@ msgstr "Başka bir modül"
 
 #. Install
 #: page.html app.js
-msgid "Choose the release you downloaded. The program checks every file in it before use."
-msgstr "İndirdiğiniz sürümü seçin. Program, içindeki her dosyayı kullanmadan önce denetler."
+msgid "The program checks every file of the release before it uses it."
+msgstr "Program, sürümün her dosyasını kullanmadan önce denetler."
 
-#. Install: a heading
-#: page.html
-msgid "Install into"
-msgstr "Kurulacak yer"
-
-#. Install: a heading
-#: page.html
-msgid "Start next"
-msgstr "Sonra başlatılacak"
-
-#. Install
-#: page.html
-msgid "Carry this image's settings into the new one"
-msgstr "Bu görüntünün ayarlarını yenisine taşı"
-
-#. Install: a field's name · Firmware file: a field's name
+#. Install · Install: a field's name · Firmware file · Firmware file: a field's name
 #: page.html
 msgid "Release"
 msgstr "Sürüm"
 
-#. Install · Firmware file
+#. Install: a button · Firmware file: a button
 #: page.html
+msgid "Choose another…"
+msgstr "Başka birini seç…"
+
+#. Install · Firmware file · Set up
+#: page.html app.js
 msgid "The release as you received it (.7z or .zip)."
 msgstr "Sürüm, size geldiği hâliyle (.7z veya .zip)."
 
@@ -207,10 +197,10 @@ msgstr "Bu sürümü yine de kullan"
 msgid "Language of the module's pages"
 msgstr "Modül sayfalarının dili"
 
-#. Install: a heading · Firmware file: a heading
+#. Install · Firmware file
 #: page.html
-msgid "Also include"
-msgstr "Şunları da ekle"
+msgid "Include more languages"
+msgstr "Daha fazla dil ekle"
 
 #. Install: a field's name
 #: page.html
@@ -226,6 +216,26 @@ msgstr "Gözat…"
 #: page.html app.js
 msgid "Each backup gets a folder of its own there. It is the only copy of this module's calibration and identity: keep it, and do not share it."
 msgstr "Her yedek orada kendi klasörüne konur. Bu, modülün kalibrasyonunun ve kimliğinin tek kopyasıdır: saklayın ve paylaşmayın."
+
+#. Install
+#: page.html
+msgid "Where it is installed"
+msgstr "Kurulum yeri"
+
+#. Install: a heading
+#: page.html
+msgid "Install into"
+msgstr "Kurulacak yer"
+
+#. Install: a heading
+#: page.html
+msgid "Start next"
+msgstr "Sonra başlatılacak"
+
+#. Install
+#: page.html
+msgid "Carry this image's settings into the new one"
+msgstr "Bu görüntünün ayarlarını yenisine taşı"
 
 #. Install: a button
 #: page.html
@@ -488,8 +498,8 @@ msgstr "%s KB"
 msgid "image %d"
 msgstr "görüntü %d"
 
-#. the pages · connecting: a message · the installation: a step or a message · the pages' language: a message · a language built into the firmware file: a step or a message · after another message · the plan: a line, or a message · Set up: a step or a message · install.sh refuses
-#: app.js engine.c install.c lang.c langfw.c ponf.h seq.c setup.c install.sh
+#. the pages · the backup: a message · connecting: a message · the installation: a step or a message · a language built into the firmware file: a step or a message · after another message · the plan: a line, or a message · Set up: a step or a message · install.sh refuses
+#: app.js backup.c engine.c install.c langfw.c ponf.h seq.c setup.c install.sh
 msgid "Nothing was written."
 msgstr "Hiçbir şey yazılmadı."
 
@@ -505,13 +515,13 @@ msgstr "Peter-Pon, çalışmayan görüntüye yazılacak. Şu anda çalışan si
 
 #. The module: what the installation does
 #: app.js
-msgid "The flash layout will be converted to two images and Peter-Pon written into it. The backup made first is the way back."
-msgstr "Flash yerleşimi iki görüntülü düzene dönüştürülecek ve Peter-Pon oraya yazılacak. Önce alınan yedek, geri dönüş yoludur."
+msgid "The flash layout will be converted to two images and Peter-Pon written into it. The backup made first is the way back. Have a serial adapter ready: if the installation is interrupted, only that brings the module back."
+msgstr "Flash yerleşimi iki görüntülü düzene dönüştürülecek ve Peter-Pon oraya yazılacak. Önce alınan yedek, geri dönüş yoludur. Bir seri adaptörü hazır bulundurun: kurulum yarıda kesilirse modülü yalnızca o geri getirir."
 
 #. The module: what the installation does
 #: app.js
-msgid "Peter-Pon will replace both of the vendor's images. The backup made first is the way back."
-msgstr "Peter-Pon, üreticinin iki görüntüsünün de yerini alacak. Önce alınan yedek, geri dönüş yoludur."
+msgid "Peter-Pon will replace both of the vendor's images. The backup made first is the way back. Have a serial adapter ready: if the installation is interrupted, only that brings the module back."
+msgstr "Peter-Pon, üreticinin iki görüntüsünün de yerini alacak. Önce alınan yedek, geri dönüş yoludur. Bir seri adaptörü hazır bulundurun: kurulum yarıda kesilirse modülü yalnızca o geri getirir."
 
 #. The module
 #: app.js
@@ -704,22 +714,62 @@ msgstr "Bu sürüm, bu programın tanımadığı bir anahtarla imzalanmış."
 msgid "Not signed: a release up to r708, or a private build."
 msgstr "İmzasız: r708 ve öncesi bir sürüm veya kaynak koddan kendiniz yaptığınız bir derleme."
 
-#. the release's line, once it is chosen
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "Looking for the module…"
+msgstr "Modül aranıyor…"
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "A device answers at %s."
+msgstr "%s adresinde bir aygıt yanıt veriyor."
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "No module found at its usual addresses"
+msgstr "Olağan adreslerinde modül bulunamadı"
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "Put the module into a media converter or a router, with a cable from there to this computer."
+msgstr "Modülü bir medya dönüştürücüye veya yönlendiriciye takın ve oradan bu bilgisayara bir kablo çekin."
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "This computer has the address %s. Give it 192.168.1.5 with the netmask 255.255.255.0 while you install."
+msgstr "Bu bilgisayarın adresi %s. Kurulum süresince ona 192.168.1.5 adresini ve 255.255.255.0 ağ maskesini verin."
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "Give this computer the address 192.168.1.5 with the netmask 255.255.255.0 while you install."
+msgstr "Kurulum süresince bu bilgisayara 192.168.1.5 adresini ve 255.255.255.0 ağ maskesini verin."
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "If your module has another address, enter it below."
+msgstr "Modülünüzün adresi farklıysa aşağıya girin."
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "Look again"
+msgstr "Yeniden ara"
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
 #: app.js
 msgid "The release could not be read. Choose the release again."
 msgstr "Sürüm okunamadı. Sürümü yeniden seçin."
 
-#. the release's line, once it is chosen
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
 #: app.js
 msgid "Peter-Pon %s is too old for this program: the first release it installs is %s."
 msgstr "Peter-Pon %s bu program için çok eski: kurduğu ilk sürüm %s."
 
-#. the release's line, once it is chosen
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
 #: app.js
 msgid "Peter-Pon %s — every file the installation uses matches its checksum (%d files)"
 msgstr "Peter-Pon %s — kurulumun kullandığı her dosya sağlama toplamıyla eşleşiyor (%d dosya)"
 
-#. the release's line, once it is chosen
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
 #: app.js
 msgid "Download it again if you did not change it."
 msgstr "Siz değiştirmediyseniz yeniden indirin."
@@ -995,8 +1045,8 @@ msgstr "Planın belirttiği geri dönüş yolu:"
 msgid "The module did not come back as the plan says."
 msgstr "Modül, planda belirtildiği gibi geri gelmedi."
 
-#. the installation's end
-#: app.js
+#. the installation's end · the installation: a step or a message
+#: app.js install.c
 msgid "The way back:"
 msgstr "Geri dönüş yolu:"
 
@@ -1512,6 +1562,11 @@ msgstr "%s denetlenirken bağlantı koptu."
 msgid "The module does not say that the copy of %s equals its flash."
 msgstr "Modül, %s kopyasının flash'ıyla aynı olduğunu söylemiyor."
 
+#. the backup: a message · the progress box · the installation: a step or a message · the plan: a line, or a message
+#: backup.c bar.c install.c seq.c
+msgid "Nothing was written to the flash."
+msgstr "Flash'a hiçbir şey yazılmadı."
+
 #. the progress box
 #: bar.c
 msgid "%s of %s MB"
@@ -1536,11 +1591,6 @@ msgstr "Modülü yuvasından çıkarmayın."
 #: bar.c
 msgid "If nothing moves in the next %s, this stops."
 msgstr "Önümüzdeki %s içinde hiçbir şey ilerlemezse bu işlem durur."
-
-#. the progress box · the installation: a step or a message · the plan: a line, or a message
-#: bar.c install.c seq.c
-msgid "Nothing was written to the flash."
-msgstr "Flash'a hiçbir şey yazılmadı."
 
 #. the progress box
 #: bar.c
@@ -1970,6 +2020,11 @@ msgstr "Bu görev şu anda durdurulamaz."
 
 #. the installation: a step or a message
 #: install.c
+msgid "The way back (on the module, over SSH):"
+msgstr "Geri dönüş yolu (modülde, SSH üzerinden):"
+
+#. the installation: a step or a message
+#: install.c
 msgid "run this installation again: its plan says what is left"
 msgstr "bu kurulumu yeniden çalıştırın: planı neyin kaldığını söyler"
 
@@ -2102,6 +2157,11 @@ msgstr "Önyükleme ayarları yazılıyor"
 #: install.c
 msgid "Checking the boot settings"
 msgstr "Önyükleme ayarları denetleniyor"
+
+#. the installation: a step or a message
+#: install.c
+msgid "Changing how the boot loader chooses the image"
+msgstr "Önyükleyicinin görüntüyü seçme biçimi değiştiriliyor"
 
 #. the installation: a step or a message
 #: install.c
@@ -2265,16 +2325,6 @@ msgstr "İş başlatılamadı."
 
 #. the pages' language: a message
 #: lang.c
-msgid "The package could not be sent."
-msgstr "Paket gönderilemedi."
-
-#. the pages' language: a message
-#: lang.c
-msgid "The module's package manager did not install it."
-msgstr "Modülün paket yöneticisi onu kurmadı."
-
-#. the pages' language: a message
-#: lang.c
 msgid "the firmware it runs does not have it"
 msgstr "çalışan sistem yazılımında yok"
 
@@ -2285,7 +2335,7 @@ msgstr "modül ayarı kaydetmedi"
 
 #. the pages' language: a message
 #: lang.c
-msgid "It could not be read back on the module."
+msgid "it could not be read back on the module"
 msgstr "Modülden geri okunamıyor."
 
 #. the pages' language: a message
@@ -2303,35 +2353,15 @@ msgstr "Elle: modülün sayfalarında Sistem > Sistem > Dil ve Stil."
 msgid "The module's pages are in %s"
 msgstr "Modül sayfalarının dili: %s"
 
-#. the pages' language: a message
-#: lang.c
-msgid "The module did not say how much room its settings partition has."
-msgstr "Modül, ayarlar bölümünde ne kadar yer olduğunu söylemedi."
-
-#. the pages' language: a message
-#: lang.c
-msgid "The module's settings partition has %d KB free, and this needs %d KB."
-msgstr "Modülün ayarlar bölümünde %d KB boş; bunun için %d KB gerekiyor."
-
-#. the pages' language: a message · a language built into the firmware file: a step or a message
-#: lang.c langfw.c
-msgid "Peter-Pon %s has no language '%s'."
-msgstr "Peter-Pon %s sürümünde '%s' dili yok."
-
-#. the pages' language: a message
-#: lang.c
-msgid "This module does not run Peter-Pon: a language is added to Peter-Pon's pages."
-msgstr "Bu modülde Peter-Pon çalışmıyor: dil, Peter-Pon'un sayfalarına eklenir."
-
-#. the pages' language: a message
-#: lang.c
-msgid "The module runs Peter-Pon %s and this release is %s: a language belongs to the pages of its own release."
-msgstr "Modülde Peter-Pon %s çalışıyor, bu sürüm ise %s: bir dil kendi sürümünün sayfalarına aittir."
-
 #. a language built into the firmware file: a step or a message
 #: langfw.c
 msgid "A temporary file could not be written or read (is there room in the system's temporary folder?)."
 msgstr "Geçici bir dosya yazılamadı veya okunamadı (sistemin geçici klasöründe yer var mı?)."
+
+#. a language built into the firmware file: a step or a message
+#: langfw.c
+msgid "Peter-Pon %s has no language '%s'."
+msgstr "Peter-Pon %s sürümünde '%s' dili yok."
 
 #. a language built into the firmware file: a step or a message
 #: langfw.c
@@ -2702,6 +2732,21 @@ msgstr "%s yok."
 #: release.c
 msgid "%s could not be read, or is larger than a release."
 msgstr "%s okunamadı veya bir sürümden daha büyük."
+
+#. the release: a message
+#: release.c
+msgid "%s is a firmware file, not a release."
+msgstr "%s bir sistem yazılımı dosyasıdır, sürüm değildir."
+
+#. the release: a message
+#: release.c
+msgid "On a module that runs Peter-Pon it is written from System > Backup / Flash Firmware."
+msgstr "Peter-Pon çalıştıran bir modülde bu dosya Sistem > Yedekleme/Sistem Yazılımı Yükleme bölümünden yazılır."
+
+#. the release: a message
+#: release.c
+msgid "Here, choose the release as you received it (.7z or .zip): its languages can be chosen on the Install page."
+msgstr "Burada sürümü size geldiği hâliyle (.7z veya .zip) seçin: dilleri Kurulum sayfasında seçilebilir."
 
 #. the release: a message
 #: release.c
@@ -3433,14 +3478,44 @@ msgid "Reading %s on the module was stopped here."
 msgstr "Modülde %s okuması buradan durduruldu."
 
 #. the connection: a message
-#: tr_ssh.c
-msgid "The module did not open a channel."
-msgstr "Modül bir kanal açmadı."
+#: tr_menu.c
+msgid "The module's menu did not answer as this program knows it."
+msgstr "Modülün menüsü bu programın bildiği gibi yanıt vermedi."
+
+#. the connection: a message
+#: tr_menu.c
+msgid "The module's own menu refused the login %s, and the one it is delivered with."
+msgstr "Modülün kendi menüsü %s oturumunu da fabrika çıkışı oturum bilgilerini de reddetti."
+
+#. the connection: a message
+#: tr_menu.c
+msgid "Reading from the module failed: the session ended."
+msgstr "Modülden okuma başarısız oldu: oturum sona erdi."
+
+#. the connection: a message
+#: tr_menu.c
+msgid "The command did not arrive whole on the module."
+msgstr "Komut modüle eksiksiz ulaşmadı."
+
+#. the connection: a message
+#: tr_menu.c
+msgid "What the module sent did not arrive whole."
+msgstr "Modülün gönderdikleri eksiksiz ulaşmadı."
+
+#. the connection: a message
+#: tr_menu.c tr_ssh.c
+msgid "The module did not start the command."
+msgstr "Modül komutu başlatmadı."
+
+#. the connection: a message
+#: tr_menu.c
+msgid "This computer's network could not be used."
+msgstr "Bu bilgisayarın ağı kullanılamadı."
 
 #. the connection: a message
 #: tr_ssh.c
-msgid "The module did not start the command."
-msgstr "Modül komutu başlatmadı."
+msgid "The module did not open a channel."
+msgstr "Modül bir kanal açmadı."
 
 #. the connection: a message
 #: tr_ssh.c
@@ -3456,6 +3531,21 @@ msgstr "Modülün kanalı erken kapandı."
 #: tr_ssh.c
 msgid "Reading from the module failed."
 msgstr "Modülden okuma başarısız oldu."
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "The module did not open a terminal."
+msgstr "Modül bir terminal açmadı."
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "The module answers over SSH, but with no shell."
+msgstr "Modül SSH üzerinden yanıt veriyor, ancak kabuk sunmuyor."
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "If it has just started, wait a minute and try again."
+msgstr "Yeni başladıysa bir dakika bekleyip yeniden deneyin."
 
 #. the connection: a message
 #: tr_ssh.c
@@ -3684,6 +3774,11 @@ msgstr "sistem yazılımını kendi hatlarında çalıştırıp rapor gönderdik
 
 #. the plan: a step of install.sh
 #: install.sh
+msgid "The boot loader's way of choosing the image changed to Peter-Pon's, read back."
+msgstr "Önyükleyicinin görüntüyü seçme biçimi Peter-Pon'unkine çevrildi, geri okundu."
+
+#. the plan: a step of install.sh
+#: install.sh
 msgid "The boot setting max_kernel_size raised to %s, read back."
 msgstr "max_kernel_size önyükleme ayarı %s değerine yükseltildi, geri okundu."
 
@@ -3769,13 +3864,13 @@ msgstr "root olarak çalıştırılmalıdır."
 
 #. install.sh refuses
 #: install.sh
-msgid "This Nokia G-010S-A is converted, but its boot loader would switch images by itself after eight starts (select_image lost its boot counter reset)."
-msgstr "Bu Nokia G-010S-A dönüştürülmüş, ancak önyükleyicisi sekiz başlangıçtan sonra görüntüyü kendiliğinden değiştirirdi (select_image önyükleme sayacı sıfırlamasını kaybetmiş)."
+msgid "This Nokia G-010S-A is converted, but its boot loader chooses the image in a way this script does not know."
+msgstr "Bu Nokia G-010S-A dönüştürülmüş, ancak önyükleyicisi görüntüyü bu betiğin tanımadığı bir biçimde seçiyor."
 
 #. install.sh refuses
 #: install.sh
-msgid "Run: sh g010sa.sh convert (it puts the reset back)."
-msgstr "Çalıştırın: sh g010sa.sh convert (sıfırlamayı geri koyar)."
+msgid "Send the maintainer: fw_printenv select_image committed_image."
+msgstr "Proje sorumlusuna gönderin: fw_printenv select_image committed_image."
 
 #. install.sh refuses
 #: install.sh
@@ -3866,11 +3961,6 @@ msgstr "Çalışan sistem yazılımının bir flash işi sürüyor (bir kopyalam
 #: install.sh
 msgid "Run this again when it has finished."
 msgstr "Bittiğinde bunu yeniden çalıştırın."
-
-#. the plan: a step of g010sa.sh
-#: g010sa.sh
-msgid "The boot setting select_image: the two-image choice with the boot counter reset."
-msgstr "select_image önyükleme ayarı: önyükleme sayacı sıfırlamasıyla iki görüntü arasında seçim."
 
 #. the plan: a step of g010sa.sh
 #: g010sa.sh
@@ -4004,6 +4094,11 @@ msgstr "ImageA: yedekteki kopya, geri okundu."
 
 #. the plan: a step of pmg3000.sh
 #: pmg3000.sh
+msgid "From memory: what the last part of convert begins with, the flash read, then the restart."
+msgstr "Bellekten: convert'in son bölümünün başlangıcı, flash'ın okunması, ardından yeniden başlatma."
+
+#. the plan: a step of pmg3000.sh
+#: pmg3000.sh
 msgid "The record of the six verified backup copies, in the boot loader settings."
 msgstr "Doğrulanan altı yedek kopyanın kaydı, önyükleyici ayarlarında."
 
@@ -4084,8 +4179,18 @@ msgstr "Bu aracın tanımadığı bir sistem yazılımı ve yerleşim."
 
 #. pmg3000.sh refuses
 #: pmg3000.sh
+msgid "Rehearse takes no argument."
+msgstr "rehearse bağımsız değişken almaz."
+
+#. pmg3000.sh refuses
+#: pmg3000.sh
 msgid "Convert takes one argument: Peter-Pon's firmware image (…-erofs-sysupgrade.bin) copied to /tmp."
 msgstr "convert tek bir bağımsız değişken alır: Peter-Pon'un /tmp içine kopyalanmış sistem yazılımı görüntüsü (…-erofs-sysupgrade.bin)."
+
+#. pmg3000.sh refuses
+#: pmg3000.sh
+msgid "Convert needs Peter-Pon's firmware image on the module, in /tmp (the installer sends it there) — nothing was written."
+msgstr "convert için Peter-Pon'un sistem yazılımı görüntüsü modülde, /tmp içinde olmalıdır (ponfigurator gönderir) — hiçbir şey yazılmadı."
 
 #. pmg3000.sh refuses
 #: pmg3000.sh

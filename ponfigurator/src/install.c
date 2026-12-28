@@ -15,6 +15,17 @@
 #define T_DRY 300000u              /* a dry run reads the image and the partitions' hashes (6 s on an MA5671A) */
 #define T_RUN 1800000u             /* a run: the flash written and read back; the script itself waits 15 minutes for one write */
 
+/* the way back the script names is this program's own command (the Zyxel's: `ponfigurator restore`), not one for the module's shell */
+static bool back_here(const struct inst *in)
+{
+	return !strcmp(in->situation, "pmg3000");
+}
+
+static const char *back_words(const struct inst *in)
+{
+	return back_here(in) ? N_("\nThe way back: ") : N_("\nThe way back (on the module, over SSH): ");
+}
+
 void install_free(struct inst *in)
 {
 	if (in->open)
@@ -319,7 +330,7 @@ static void plan_words(struct inst *in)
 		buf_printf(t, "  the way back: none needed: %s still starts next\n", rw);
 		undo = true;
 	} else {
-		buf_adds(t, "  the way back (on the module, over SSH):");
+		buf_adds(t, back_here(in) ? "  the way back:" : "  the way back (on the module, over SSH):");
 		if (jv_get(pl, "undo", &a) && jit_start(a, &it))
 			while (jit_next(&it, NULL, &v))
 				if (jv_str(v, s, sizeof s)) {
@@ -934,7 +945,8 @@ static void step_words(const char *id, const char *text, char *out, size_t cap)
 {
 	static const struct { const char *id, *words; } STEP[] = {
 		{ "watchdog", N_("Switching off the restart without fibre") }, { "write_env", N_("Writing the boot settings") },
-		{ "check_env", N_("Checking the boot settings") }, { "handover", N_("Starting the upgrade") },
+		{ "check_env", N_("Checking the boot settings") }, { "boot_choice", N_("Changing how the boot loader chooses the image") },
+		{ "handover", N_("Starting the upgrade") },
 		{ "copy", N_("The firmware copies itself, with its settings") }, { "M", N_("Recording the checked backup") },
 		{ "U", N_("Stopping the vendor firmware's logger") }, { "E", N_("Writing the boot settings") },
 		{ "W1", N_("Writing the first part of Peter-Pon") }, { "W23", N_("Starting the rest from the module's memory") },
@@ -1032,7 +1044,7 @@ int inst_wait(struct inst *in, const char *addr, unsigned usual_s, const struct 
 		buf_reset(after);
 		/* the login it had; a module that now runs a fresh Peter-Pon has root with no password yet */
 		bool same = !engine_open(&in->t, &f, addr, in->login, in->password, after, &atext, NULL, e2, sizeof e2);
-		if (same || (!strcmp(in->login, "root") && in->password[0] &&
+		if (same || ((strcmp(in->login, "root") || in->password[0]) &&
 			     !engine_open(&in->t, &f, addr, "root", "", after, &atext, NULL, e2, sizeof e2))) {
 			facts_free(&f);
 			inst_boot_id(in);
@@ -1115,7 +1127,7 @@ int install_run(struct inst *in, const struct progress *p, struct buf *doc, char
 		snprintf(err, errlen, C_("The connection to the module was lost during the installation. Last step reported: %s. The module "
 			 "may still finish or stop by itself; this program writes nothing more. Do not power off the module. When it "
 			 "answers again, check it: " PONF_NAME " detect %s (then run this installation again: its plan says what is left). "
-			 "The way back the plan names (on the module, over SSH): %s"), ls[0] ? ls : "none", in->address,
+			 "The way back the plan names%s: %s"), ls[0] ? ls : "none", in->address, back_here(in) ? "" : " (on the module, over SSH)",
 			 undo[0] ? undo : "none named");
 		rc = RC_FAIL;
 		goto doc;
@@ -1134,7 +1146,7 @@ int install_run(struct inst *in, const struct progress *p, struct buf *doc, char
 	/* (no code: the script handed its place to the firmware's copy, whose own code is looked at below) */
 	if (!handed && strcmp(rcs, "0") && !(in->copy && !strcmp(rcs, "null"))) {
 		snprintf(err, errlen, C_("The installation stopped: %s%s%s.\nNow: %s\nNext: %s%s%s"), heading, error[0] ? " — " : "",
-			 error, now, next, back[0] ? "\nThe way back (on the module, over SSH): " : "", back);
+			 error, now, next, back[0] ? back_words(in) : "", back);
 		rc = RC_FAIL;
 		goto doc;
 	}
@@ -1181,7 +1193,7 @@ int install_run(struct inst *in, const struct progress *p, struct buf *doc, char
 		if (!reachable) {
 			snprintf(err, errlen, "The installation ended: %s.\nThe module did not answer at %s within %u s.\nNow: %s\nNext: %s"
 				 "\nTo check it: " PONF_NAME " detect %s%s%s", heading[0] ? heading : N_("done"), newaddr, INSTALL_WAIT_S, now,
-				 next, newaddr, back[0] ? N_("\nThe way back (on the module, over SSH): ") : "", back);
+				 next, newaddr, back[0] ? back_words(in) : "", back);
 			rc = RC_FAIL;
 			goto doc;
 		}
@@ -1225,7 +1237,7 @@ int install_run(struct inst *in, const struct progress *p, struct buf *doc, char
 				 slot[0] ? slot : "?", runs, !strcmp(fam, "peterpon") ? "Peter-Pon" : !strcmp(fam, "vendor_sdk")
 				 ? N_("the vendor's firmware or a community build") : !strcmp(fam, "openwrt") ? N_("a community OpenWrt build")
 				 : N_("a firmware this program does not know"), rev,
-				 now, next, back[0] ? N_("\nThe way back (on the module, over SSH): ") : "", back,
+				 now, next, back[0] ? back_words(in) : "", back,
 				 newaddr[0] ? newaddr : in->address);
 			rc = RC_FAIL;
 			goto doc;
@@ -1266,7 +1278,7 @@ int install_run(struct inst *in, const struct progress *p, struct buf *doc, char
 			progress_say(p, "the way back: none needed: %s still starts next", rw);
 		} else if (back[0])
 			/* (a step after the script failed — the switch back among them: the script's own command is what is true now) */
-			progress_say(p, "the way back (on the module, over SSH): %s", back);
+			progress_say(p, back_here(in) ? "the way back: %s" : "the way back (on the module, over SSH): %s", back);
 		if (in->folder[0])
 			progress_say(p, "the backup: %s", in->folder);
 		progress_say(p, "next: set it up — " PONF_NAME " setup %s", newaddr[0] ? newaddr : in->address);
