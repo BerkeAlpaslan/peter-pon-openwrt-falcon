@@ -13,6 +13,8 @@
  * each block with the md5 the module computed of it; a block that arrives damaged is asked for again, and a command that did is
  * never run. The script's own lines begin with '@', which base64 has not, so nothing a command prints can be taken for one; every
  * other line (banners, prompts, echo) is dropped.
+ * AN EMPTY LINE MEANS NOTHING to that script, wherever it reads: V2.50's telnets send LF as CR LF and CR as CR LF, and over SSH there are two
+ * of them in a row, so an empty line follows every line that is sent (V1.00's leave LF as it is).
  * THE ECHO is switched off without stty: a `read -s` in the background switches it off for as long as it waits, and killed there it
  * never switches it on again. Were it to stay on, it would cost time only: nothing is read from the module while it is sent to.
  *
@@ -45,12 +47,13 @@ static const char SCRIPT[] =
 	"D=/tmp/.ponf_sh.$$; mkdir $D || exit 1\n"
 	"trap 'rm -rf $D' EXIT; trap 'exit 1' HUP TERM\n"
 	"exec 4<&0\n"
-	"( read -s x <&4 ) & p=$!\n"
+	"( while read -s x; do :; done <&4 ) & p=$!\n"
 	"sleep 1; kill -9 $p 2>/dev/null; wait $p 2>/dev/null\n"
+	"Y() { y=; while [ -z \"$y\" ]; do read -r y <&4 || exit 1; done; }\n"
 	"F() {\n"
 	" while :; do\n"
 	"  echo \"@P $i $1 $(md5sum <$2)\"; uuencode -m x <$2; echo \"@P $i .\"\n"
-	"  while :; do read -r y <&4 || exit 1; case $y in +) return 0 ;; -) break ;; esac; done\n"
+	"  while :; do Y; case $y in +) return 0 ;; -) break ;; esac; done\n"
 	" done\n"
 	"}\n"
 	"echo; echo \"@P ready\"\n"
@@ -58,7 +61,7 @@ static const char SCRIPT[] =
 	" case $a in R|I) ;; *) continue ;; esac\n"
 	" rm -f $D/*; echo \"@P $i go\"; uudecode -o $D/c 2>/dev/null\n"
 	" echo \"@P $i c $(md5sum <$D/c 2>/dev/null)\"\n"
-	" read -r y; [ \"$y\" = + ] || continue\n"
+	" Y; [ \"$y\" = + ] || continue\n"
 	" if [ $a = I ]; then\n"
 	"  echo \"@P $i in\"; uudecode -o - 2>/dev/null | sh $D/c 4<&- >$D/o 2>$D/e; r=$?; echo \"@P $i got\"\n"
 	"  if [ -s $D/o ]; then F o $D/o; fi\n"

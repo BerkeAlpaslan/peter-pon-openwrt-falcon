@@ -19,7 +19,7 @@
 #include <stdio.h>
 
 #define PONF_NAME    "ponfigurator"
-#define PONF_VERSION "0.1"
+#define PONF_VERSION "0.1.1"
 #define PONF_SCHEMA  "ponfigurator/1"
 /* the oldest release whose module-side scripts print every machine record this program reads (their header tables): an older
  * one is refused as too old, naming this */

@@ -112,9 +112,14 @@ int probe_gather(struct transport *t, struct facts *f)
 		 * dmesg without -c only reads */
 		{ PF_FLASH_LOG, "dmesg | grep -E '[0-9]+ Kbytes\\)' | head -n 3" },
 	};
-	for (size_t k = 0; k < sizeof TEXT / sizeof TEXT[0]; k++)
+	for (size_t k = 0; k < sizeof TEXT / sizeof TEXT[0]; k++) {
 		if (ask(t, f, TEXT[k].i, TEXT[k].cmd))
 			return -1;
+		if (!k && f->nerrs) {           /* (each of the reads that follow would wait as long) */
+			snprintf(t->err, sizeof t->err, "the module did not answer");
+			return -1;
+		}
+	}
 	/* the head of each firmware slot (its image header): "@@NAME" then its first 512 bytes in hex, one line per slot */
 	if (ask(t, f, PF_SLOT_HEADS, "hx() { if command -v hexdump >/dev/null 2>&1; then hexdump -v -e '/1 \"%02x\"'; "
 		"else od -An -v -tx1 | tr -d ' \\n'; fi; }; for n in linux image0 image1 ImageA ImageB; do "
