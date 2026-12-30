@@ -144,12 +144,14 @@ enum omci_result omci_generic_get_failed(struct omci_ctx *ctx, struct mib *mib, 
 	u16 valid = mib ? omcid_me_valid_mask(mib, me->cls) : 0xFFFFu;
 	const u8 gu = omcid_persona_slot(OMCID_POL_GET_UNDEFINED);
 	bool masked = gu == OMCID_GU_9_MASKS || gu == OMCID_GU_0;   /* the answer holds what the class has alone */
+	bool apart = false;     /* a reading the platform lacks fails alone: the attributes that were read are answered beside it */
 	(void)ctx;
 	if (req->content_len < 2) {
 		omci_rsp_put_u8(rsp, (u8)OMCI_MR_PROC_ERR);
 		return OMCI_MR_PROC_ERR;
 	}
 	mask = (u16)((u32)req->content[0] << 8 | req->content[1]);
+	apart = (failed & mask) && !omcid_reading_fails_get(ctx);
 	for (u8 n = 1; n <= 16; n++) {
 		u16 bit = (u16)(0x8000u >> (n - 1));
 		const struct me_attr *at;
@@ -161,7 +163,7 @@ enum omci_result omci_generic_get_failed(struct omci_ctx *ctx, struct mib *mib, 
 		} else {
 			struct omcid_attr_shown sh;
 			omcid_attr_shown(mib, me->cls, n, &sh);
-			if (!sh.defined || !sh.readable)
+			if (!sh.defined || !sh.readable || (apart && (failed & bit)))
 				exec |= bit;
 		}
 	}
@@ -173,7 +175,7 @@ enum omci_result omci_generic_get_failed(struct omci_ctx *ctx, struct mib *mib, 
 		at = attr_by_number(me->cls, n);
 		if (!at)
 			continue;                       /* its zero-size read fails: flagged above */
-		if (masked && ((undef | exec) & bit))
+		if ((masked || apart) && ((undef | exec) & bit))
 			continue;                       /* MecMgr's walk takes only the valid attributes (validSet) */
 		if (nv + at->size > max)
 			break;                          /* the rest is not read, not reported */
@@ -194,7 +196,10 @@ enum omci_result omci_generic_get_failed(struct omci_ctx *ctx, struct mib *mib, 
 		nv += at->size;
 		amask |= bit;
 	}
+	const u16 read = amask;
 	result = omcid_get_result(mask, undef, exec, &amask, &opt, &exec);
+	if (apart && !undef && result == OMCI_MR_ATTR_FAILED)
+		amask = read;           /* (they stay named: their values are there, and no other's) */
 	omci_rsp_put_u8(rsp, result);
 	omci_rsp_put_be16(rsp, amask);
 	if (req->extended) {
@@ -430,7 +435,7 @@ static const u16 default_classes[] = { 2, 256, 257 };
 
 /* The omci_api id<->index maps + the bridge/DSCP state (ctx->api, used by the datapath and bridge groups) belong to
  * the MEs a MIB-Reset drops (4.5.0 omci_api_mapper_reset = mapper_shutdown + mapper_init). At MIB build ctx is NULL
- * and ctx->api is already empty (omci_ctx_open / the test's memset). */
+ * and ctx->api is already empty (omcid_ctx_init / the test's memset). */
 static void base_reset(struct omci_ctx *ctx)
 {
 	if (ctx)

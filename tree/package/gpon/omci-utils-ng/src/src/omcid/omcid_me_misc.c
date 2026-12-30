@@ -487,9 +487,11 @@ static enum omci_result dot1x_init_ex(struct omci_ctx *ctx, struct mib *mib, str
 static enum omci_result dot1x_update(struct omci_ctx *ctx, struct mib *mib, struct me *me)
 {
 	const u8 *d = me->data;
+	u32 uni = 0;
 	(void)mib;
-	return omci_api_dotx_port_ext_pkg_pptp_eth_uni_update(ctx, me->instance, d[0] != 0, d[1], d[4], get_be16(d + 7),
-							      get_be16(d + 9)) == 0 ? OMCI_MR_OK : OMCI_MR_PROC_ERR;
+	if (omci_map_index_get(ctx, OMCI_MAP_PPTPETHUNI, me->instance, &uni) != OMCI_API_SUCCESS || (d[0] != 0 && (u8)(d[1] - 1u) > 2u))
+		return OMCI_MR_PROC_ERR;
+	return plat_took(plat_port_auth_off(omcid_plat(ctx), uni)) == 0 ? OMCI_MR_OK : OMCI_MR_PROC_ERR;
 }
 
 static void dot1x_hook(struct mib *mib, const struct me *me, u8 *d)

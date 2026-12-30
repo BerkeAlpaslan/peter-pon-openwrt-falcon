@@ -215,26 +215,46 @@ return view.extend({
 		const self = this, b = ev.target;
 		/* LuCI's own flow with the reply of an upload already made: it asks ui.uploadFile once, first thing */
 		const stockFlow = function(reply, whose) {
-			const up = ui.uploadFile, show = ui.showModal;
+			const up = ui.uploadFile, show = ui.showModal, exec = fs.exec;
+			let bare = false;   /* the check refused the settings, not the image */
 			/* (LuCI's own text, looked up through an alias: it is not one of ours to translate) */
 			const luciTr = _, question = luciTr('Flash image?');
 			ui.uploadFile = function() { return Promise.resolve(reply); };
+			fs.exec = function(cmd, args) {
+				const run = exec.apply(fs, arguments);
+				if (cmd !== '/sbin/sysupgrade' || !Array.isArray(args) || args[0] !== '--test')
+					return run;
+				return run.then(function(r) {
+					return (r.code === 0) ? r : L.resolveDefault(exec.call(fs, cmd, [ '-n' ].concat(args)), r).then(function(n) {
+						bare = (n.code === 0);
+						return bare ? n : r;
+					});
+				});
+			};
 			ui.showModal = function(title, body) {
 				const a = Array.prototype.slice.call(arguments);
-				if (title === question && Array.isArray(body))
-					a[1] = [ whose ].concat(body);
+				if (title === question && Array.isArray(body)) {
+					a[1] = [ whose, bare ? gpon.notice('warn', [ ppj.noRoomText() ]) : '' ].concat(body);
+					/* (its first box is "Keep settings") */
+					const keep = bare ? E('div', {}, body).querySelector('input[type="checkbox"]') : null;
+					if (keep) {
+						keep.checked = false;
+						keep.dispatchEvent(new Event('change'));
+						keep.disabled = true;
+					}
+				}
 				return show.apply(ui, a);
 			};
 			try {
 				return Promise.resolve(self.stock.handleSysupgrade.call(self, storage_size, has_rootfs_data, { target: b }))
-					.finally(function() { ui.showModal = show; });
+					.finally(function() { ui.showModal = show; fs.exec = exec; });
 			}
 			finally { ui.uploadFile = up; }
 		};
 		return ui.uploadFile('/tmp/firmware.bin', b.firstChild).then(function(reply) {
 			b.firstChild.data = _('Checking image…');
 			gpon.dialog({ title: _('Checking image…'), body: E('p', { 'class': 'spinning' }, [ _('Reading the uploaded image…') ]) });
-			return L.resolveDefault(ppj.callUpgradePlan(true, false), null).then(function(plan) {
+			return ppj.upgradePlan().then(function(plan) {
 				const drop = function() { return fs.remove('/tmp/firmware.bin'); };
 				return ppj.signatureAsk(plan).then(function(yes) {
 					if (!yes)

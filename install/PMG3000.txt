@@ -21,7 +21,7 @@ the top of its folder, the vendor firmware's login, and the GPON serial number a
 vendor's web page shows them; Peter-Pon asks for them).
 
 THE LOGIN. ponfigurator gets in the way the vendor firmware allows: over SSH with the login you use there, then through
-the vendor's own menu. In the menu it tries your login first, then twmanu / twmanu. Some vendor versions
+the vendor's own menu. In the menu it tries your login first, then twmanu / twmanu and admin / 1234. Some vendor versions
 (V1.00 b1e, b1i, b1j) have no SSH: ponfigurator then uses the telnet port by itself, with the menu's login. Everything
 then passes as text through that menu, which is slow: the backup and sending the firmware may take some minutes each.
 
@@ -38,7 +38,8 @@ then passes as text through that menu, which is slow: the backup and sending the
    seen; the plan names it. Set another one in ponfigurator or on Peter-Pon's pages.
    If the vendor firmware runs again afterwards, the step that runs from memory stopped before it wrote anything: run the
    installation again, and send us the console log if it happens twice.
-   On Peter-Pon, print the lines for A. below and keep them with the backup (pmg3000.sh is in the release):
+   On Peter-Pon, print the lines for A. below and keep them with the backup (run it in the folder of this text, pmg3000.sh is
+   beside it):
      scp -O pmg3000.sh root@<module>:/tmp/ ; ssh root@<module> 'sh /tmp/pmg3000.sh recovery'
 
 UPGRADES, later: ponfigurator, or Peter-Pon's own pages. They keep the settings. A power cut during an upgrade also ends

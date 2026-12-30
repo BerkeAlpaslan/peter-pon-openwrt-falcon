@@ -26,6 +26,7 @@ u32  omcid_svc_doc(char *buf, u32 cap);
 void omcid_svc_set_pid(u32 pid);
 /* where the document is written (default OMCID_SVC_DOC; NULL = not written: the unit tests) */
 void omcid_svc_doc_at(const char *path);
+void omcid_svc_doc_again(void);      /* what the chip took of the plan changed: the document is written at the next tick */
 #define OMCID_SVC_DOC "/var/run/omci-ng/service_map.json"
 
 #endif

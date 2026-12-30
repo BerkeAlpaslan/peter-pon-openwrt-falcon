@@ -3,11 +3,33 @@
 #include "omcid_uni.h"
 #include "omcid_place.h" /* omcid_bridge_pmapper_resolve's contract */
 #include "omcid_overlay.h" /* a LOCAL bridge port is not counted for the OLT */
+#include "omcid_mcast.h" /* map 22: a multicast GEM IW TP's GEM port network CTP */
+#include "omcid_qos.h"   /* the LAN ports' colours, the GEM port network CTPs' map */
 #include "omcid_misc.h"  /* the ME 49 filter APIs + the ME 79 preassign */
 #include "omcid_persona.h" /* the model's bytes in the module's own companion (46) */
 #include "base/base.h"
 #include <string.h>
 
+
+/* ==================================================== what the core remembers of a bridge ====================== */
+/* its index (omcid_map.c), its settings as the last update had them, and in which directions GEM ports run in it (ctx->api.bridge) */
+
+static int bridge_idx_get(struct omci_ctx *ctx, u16 bridge_me_id, u32 *bridge_idx)
+{
+	return omci_map_index_get(ctx, OMCI_MAP_MACBRIDGE, bridge_me_id, bridge_idx) == OMCI_API_SUCCESS
+		? OMCI_API_SUCCESS : OMCI_API_ERROR;
+}
+
+static const struct omci_bridge_data *bridge_data(struct omci_ctx *ctx, u32 bridge_idx)
+{
+	return ctx->api.bridge[bridge_idx].valid ? &ctx->api.bridge[bridge_idx] : NULL;
+}
+
+void omci_api_mac_bridge_direction_set(struct omci_ctx *ctx, u32 bridge_idx, u8 dir)
+{
+	if (ctx && bridge_idx < ARRAY_LEN(ctx->api.bridge))
+		ctx->api.bridge[bridge_idx].direction |= dir;
+}
 
 /* =================================================== 45 MAC bridge service profile ======================== */
 static const struct me_attr msbp_attrs[] = {
@@ -23,41 +45,65 @@ static const struct me_attr msbp_attrs[] = {
 	{ .number = 10, .size = 4, .offset = 13, .readable = 1, .writable = 1, .name = "Dynamic filtering ageing time" },
 };
 
-static void msbp_mbp_collect(struct mib *mib, u16 bridge_me_id, struct omci_mbp_list *l)
+static void msbp_learning(struct omci_ctx *ctx, struct mib *mib, u16 me_id, bool learning)
 {
-	memset(l, 0, sizeof *l);
-	l->bridge_me_id = bridge_me_id;
-	for (struct me *p = mib_me_next(mib, 47, NULL); p; p = mib_me_next(mib, 47, p)) {
-		struct omci_mbp_port *e;
-		if (get_be16(p->data) != bridge_me_id || l->count >= OMCID_MBP_REFRESH_PORTS)
+	struct omci_port_learn l[128];   /* (as many as there are bridge ports' rows) */
+	u32 n = 0;
+	for (struct me *p = learning ? mib_me_next(mib, 47, NULL) : NULL; p && n < ARRAY_LEN(l); p = mib_me_next(mib, 47, p)) {
+		u32 bp, gpix;
+		if (get_be16(p->data) != me_id)
 			continue;
-		e = &l->port[l->count++];
-		e->me_id = p->instance;
-		e->tp_type = p->data[3];
-		e->tp_ptr = get_be16(p->data + 4);
-		e->mac_learning_depth = p->data[23];
+		if (!p->data[23] || omci_map_index_get(ctx, OMCI_MAP_MACBRIDGEPORT, p->instance, &bp) != OMCI_API_SUCCESS)
+			continue;
+		l[n] = (struct omci_port_learn){ .bp = bp & 0xffffu, .gem = -1, .learn = p->data[3] != 6, .depth = p->data[23] };
+		if (p->data[3] == 5) {
+			if (omci_map_index_get(ctx, OMCI_MAP_GEMITP_GPIX, get_be16(p->data + 4), &gpix) != OMCI_API_SUCCESS)
+				continue;
+			l[n].gem = (s32)(gpix & 0xffffu);
+		}
+		n++;
 	}
+	omci_api_bridge_learning(ctx, l, n);
 }
 
 static enum omci_result msbp_update(struct omci_ctx *ctx, struct mib *mib, struct me *me)
 {
 	const u8 *d = me->data;
-	if (omci_api_mac_bridge_service_profile_update(ctx, me->instance, d[1], d[2], d[11], d[12],
-						       get_be32(d + 13)) != 0)
+	struct omci_bridge_data *b;
+	u32 idx = 0;
+	int rc;
+	if (bridge_idx_get(ctx, me->instance, &idx) != OMCI_API_SUCCESS)
 		return OMCI_MR_PROC_ERR;
-	if (d[1] == 1) {
-		struct omci_mbp_list l;
-		msbp_mbp_collect(mib, me->instance, &l);
-		(void)omci_api_refresh_mbp_mac_learning_depth(ctx, &l);
-	}
-	return OMCI_MR_OK;
+	b = &ctx->api.bridge[idx];
+	b->learning_ind = d[1];
+	b->port_bridging_ind = d[2];
+	b->unknown_mac_discard = d[11];
+	b->mac_learning_depth = d[12];
+	b->valid = 1;
+	rc = omci_api_bridge_set(ctx, idx, b, get_be32(d + 13));
+	msbp_learning(ctx, mib, me->instance, rc == 0 && d[1] == 1);
+	return rc == 0 ? OMCI_MR_OK : OMCI_MR_PROC_ERR;
 }
 
 static void msbp_shutdown(struct omci_ctx *ctx, struct mib *mib, struct me *me)
 {
-	if (omci_api_mac_bridge_service_profile_destroy(ctx, me->instance) != 0)
+	u32 idx = 0;
+	if (bridge_idx_get(ctx, me->instance, &idx) != OMCI_API_SUCCESS)
 		return;
+	ctx->api.bridge[idx].direction = 0;
+	ctx->api.bridge[idx].valid = 0;
+	(void)omci_map_id_remove(ctx, OMCI_MAP_MACBRIDGE, me->instance);
 	(void)mib_me_delete(mib, 46, me->instance);
+}
+
+static int msbp_begin(struct omci_ctx *ctx, u16 me_id)
+{
+	const bool internal = me_id == 0x8000u;
+	u32 idx = 7u;
+	if ((internal ? omci_map_explicit(ctx, OMCI_MAP_MACBRIDGE, me_id, idx) : omci_map_id_map(ctx, OMCI_MAP_MACBRIDGE, me_id, &idx)) != OMCI_API_SUCCESS)
+		return OMCI_API_ERROR;
+	omci_api_bridge_begin(ctx, idx, internal);
+	return OMCI_API_SUCCESS;
 }
 
 static enum omci_result msbp_create(struct omci_ctx *ctx, struct mib *mib, struct me *me,
@@ -65,7 +111,7 @@ static enum omci_result msbp_create(struct omci_ctx *ctx, struct mib *mib, struc
 {
 	enum omci_result result = OMCI_MR_OK;
 	dp_sbc_parse(me->cls, req, me->data);
-	if (omci_api_mac_bridge_service_profile_init(ctx, me->instance) != 0)
+	if (msbp_begin(ctx, me->instance) != 0)
 		result = OMCI_MR_PROC_ERR;
 	if (result == OMCI_MR_OK)
 		result = msbp_update(ctx, mib, me);
@@ -101,12 +147,14 @@ static const struct me_attr mbcd_attrs[] = {
 static int mbcd_data_read(struct omci_ctx *ctx, struct mib *mib, const struct me *me, u8 *data)
 {
 	struct me *parent = mib_me_find(mib, 45, me->instance);
-	u8 count = 0;
+	u32 idx = 0;
+	u8 count;
 	if (!parent)
 		return -11;
 	memcpy(data + 6, parent->data + 3, 2);
-	if (omci_api_bridge_port_count_get(ctx, me->instance, &count) != 0)
+	if (bridge_idx_get(ctx, me->instance, &idx) != OMCI_API_SUCCESS)
 		return -13;
+	count = omci_api_bridge_ports_count(ctx, idx);
 	/* the overlay's LOCAL ports are the GPE's but never the OLT's — the count it reads is its own */
 	for (struct me *p = mib_me_next(mib, 47, NULL); p; p = mib_me_next(mib, 47, p)) {
 		u16 here = get_be16(p->data), his = here;
@@ -145,37 +193,132 @@ static const struct me_attr mbpcd_attrs[] = {
 	{ .number = 13, .size = 1, .offset = 23, .readable = 1, .writable = 1, .name = "MAC learning depth" },
 };
 
+static int bp_idx_get_or_map(struct omci_ctx *ctx, u16 me_id, u32 *bp_idx)
+{
+	int rc = omci_map_index_get(ctx, OMCI_MAP_MACBRIDGEPORT, me_id, bp_idx);
+	if (rc != OMCI_API_NOT_FOUND)
+		return rc;
+	if (me_id == 0x081Fu) {
+		*bp_idx = 31u;
+		return omci_map_explicit(ctx, OMCI_MAP_MACBRIDGEPORT, 0x081Fu, 31u);
+	}
+	return omci_map_id_map(ctx, OMCI_MAP_MACBRIDGEPORT, me_id, bp_idx);
+}
+
+/* what stands behind a bridge port, by its TP type and pointer. NOTHING: what the pointer names is not there (yet), or the type is none */
+static void bp_side(struct omci_ctx *ctx, u32 bridge_idx, u16 bp_me_id, u8 tp_type, u16 tp_ptr, struct omci_bp_side *s)
+{
+	u32 x = 0;
+	memset(s, 0, sizeof *s);
+	s->both_ways = ctx->api.bridge[bridge_idx].direction == 3;
+	switch (tp_type) {
+	case 1: case 7: case 11:
+		if ((tp_type == 1 ? omci_map_index_get(ctx, OMCI_MAP_PPTPETHUNI, tp_ptr, &s->lan) :
+				    omcid_uni_map_index_get(tp_type == 7 ? OMCID_UNI_MAP_XDSL : OMCID_UNI_MAP_VEIP, tp_ptr, &s->lan)) != OMCI_API_SUCCESS)
+			return;
+		s->owner = omcid_place_lan_owner(ctx, bp_me_id);
+		s->coloured = omcid_color_marking_get(ctx, 1, (u8)s->lan, &s->colour_us) == OMCI_API_SUCCESS &&
+			      omcid_color_marking_get(ctx, 2, (u8)s->lan, &s->colour_ds) == OMCI_API_SUCCESS;
+		s->kind = OMCI_BP_UNI;
+		return;
+	case 3:
+		if (omci_map_index_get(ctx, OMCI_MAP_DOT1PMAPPER, tp_ptr, &s->mapper) != OMCI_API_SUCCESS)
+			return;
+		for (u8 lan = 0; lan < ARRAY_LEN(ctx->api.color_marking_us); lan++)
+			if (omci_map_id_get(ctx, OMCI_MAP_PPTPETHUNI, &x, lan) == OMCI_API_SUCCESS) {
+				(void)omcid_color_marking_get(ctx, 1, lan, &s->colour_us);
+				(void)omcid_color_marking_get(ctx, 2, lan, &s->colour_ds);
+				s->kind = OMCI_BP_MAPPER;
+				return;
+			}
+		return;
+	case 4:
+		s->kind = OMCI_BP_HOST;
+		return;
+	case 5:
+		if (omci_map_index_get(ctx, OMCI_MAP_GEMITP_GPIX, tp_ptr, &x) != OMCI_API_SUCCESS)
+			return;
+		s->gem = x & 0xffffu;
+		s->kind = OMCI_BP_GEM;
+		return;
+	case 6: {
+		u32 ctp = 0;
+		if (omci_mcast_map22_get(tp_ptr, &ctp) != OMCI_API_SUCCESS ||
+		    omci_qos_map_index_get(ctx, QOS_MAP_GEMCTP, ctp, &x) != OMCI_API_SUCCESS)
+			return;
+		s->gem = x & 0xffffu;
+		s->gem_port = x >> 16;
+		s->kind = OMCI_BP_MC_GEM;
+		return;
+	}
+	case 0xFF:
+		s->kind = OMCI_BP_INTERNAL;
+		return;
+	default:
+		return;
+	}
+}
+
+/* the port is written: the compile re-runs the port the placement names when another holds the LAN. (No colours, and nothing after them, for a LAN
+ * beyond the four) */
+static void bp_bound(struct omci_ctx *ctx, u16 bp_me_id, const struct omci_bp_side *s)
+{
+	if (s->kind == OMCI_BP_UNI && s->owner && s->coloured)
+		omcid_place_lan_bound(ctx, bp_me_id);
+}
+
+static void bp_rewire(struct omci_ctx *ctx, u16 bridge_me_id, u16 bp_me_id, u8 tp_type, u16 tp_ptr)
+{
+	struct omci_bp_side s;
+	u32 bridge_idx = 0, bp = 0;
+	if (bridge_idx_get(ctx, bridge_me_id, &bridge_idx) != OMCI_API_SUCCESS)
+		return;
+	bp_side(ctx, bridge_idx, bp_me_id, tp_type, tp_ptr, &s);
+	if (s.kind == OMCI_BP_NOTHING && tp_type != 11)
+		return;
+	if ((tp_type == 3 ? omci_map_index_get(ctx, OMCI_MAP_MACBRIDGEPORT, bp_me_id, &bp) : bp_idx_get_or_map(ctx, bp_me_id, &bp)) != OMCI_API_SUCCESS)
+		return;
+	omci_api_bridge_port_side(ctx, bridge_idx, bp, &s);
+	bp_bound(ctx, bp_me_id, &s);
+}
+
 static void mbpcd_bridge_walker(struct omci_ctx *ctx, struct mib *mib, u16 bridge_me_id)
 {
 	u32 seen = 0;
 	for (struct me *p = mib_me_next(mib, 47, NULL); p && seen < 16u; p = mib_me_next(mib, 47, p)) {
+		const u8 tp = p->data[3];
 		if (get_be16(p->data) != bridge_me_id)
 			continue;
 		seen++;
-		switch (p->data[3]) {
-		case 1:
-			(void)omci_api_mac_bridge_port_config_data_uni(ctx, bridge_me_id, p->instance, get_be16(p->data + 4));
-			break;
-		case 4:
-			(void)omci_api_mac_bridge_port_config_data_ip_host(ctx, bridge_me_id, p->instance);
-			break;
-		case 7:
-			(void)omci_api_mac_bridge_port_config_data_xdsl(ctx, bridge_me_id, p->instance, get_be16(p->data + 4));
-			break;
-		case 11:
-			(void)omci_api_mac_bridge_port_config_data_veip(ctx, bridge_me_id, p->instance, get_be16(p->data + 4));
-			break;
-		default:
-			break;
-		}
+		if (tp == 1 || tp == 4 || tp == 7 || tp == 11)
+			bp_rewire(ctx, bridge_me_id, p->instance, tp, get_be16(p->data + 4));
 	}
+}
+
+int omcid_bridge_port_update(struct omci_ctx *ctx, u16 me_id, const u8 *d, bool joined_only4, bool joined_only6)
+{
+	struct omci_bp p = { .me_id = me_id, .td_in = get_be16(d + 21), .td_out = get_be16(d + 19), .depth = d[23],
+			     .joined_only4 = joined_only4, .joined_only6 = joined_only6 };
+	int rc = bridge_idx_get(ctx, get_be16(d), &p.bridge);
+	if (rc != OMCI_API_SUCCESS)
+		return rc;
+	p.again = omci_map_index_get(ctx, OMCI_MAP_MACBRIDGEPORT, me_id, &p.bp) == OMCI_API_SUCCESS;
+	rc = bp_idx_get_or_map(ctx, me_id, &p.bp);
+	if (rc != OMCI_API_SUCCESS)
+		return rc;
+	bp_side(ctx, p.bridge, me_id, d[3], get_be16(d + 4), &p.side);
+	p.of = bridge_data(ctx, p.bridge);
+	omci_api_bridge_port_set(ctx, &p);
+	bp_bound(ctx, me_id, &p.side);
+	if (d[3] == 3 || d[3] == 0xFF)
+		omci_api_mac_bridge_direction_set(ctx, p.bridge, 3);
+	return p.of ? OMCI_API_SUCCESS : OMCI_API_ERROR;
 }
 
 static enum omci_result mbpcd_update(struct omci_ctx *ctx, struct mib *mib, struct me *me)
 {
 	const u8 *d = me->data;
-	if (omci_api_mac_bridge_port_config_data_update(ctx, me->instance, get_be16(d), d[2], d[3], get_be16(d + 4),
-							get_be16(d + 19), get_be16(d + 21), d[23], 1, 1) != 0)
+	if (omcid_bridge_port_update(ctx, me->instance, d, true, true) != 0)
 		return OMCI_MR_PROC_ERR;
 	if (d[3] == 3)
 		mbpcd_bridge_walker(ctx, mib, get_be16(d));
@@ -285,10 +428,16 @@ void omcid_bridge_iphost_list_set(u32 v) { iphost_filter_list = v; }
 
 static void mbpcd_shutdown(struct omci_ctx *ctx, struct mib *mib, struct me *me)
 {
+	u32 bp = 0;
+	u8 olt[2];
 	if (me->data[3] == 4)
 		(void)iphost_filter_remove(ctx, get_be16(me->data), me->instance);
 	omcid_misc_bp_children_teardown(ctx, mib, me->instance);
-	(void)omci_api_mac_bridge_port_config_data_destroy(ctx, me->instance, me->data[3], get_be16(me->data + 4));
+	if (omci_map_index_get(ctx, OMCI_MAP_MACBRIDGEPORT, me->instance, &bp) != OMCI_API_SUCCESS)
+		return;
+	omci_api_bridge_port_clear(ctx, me->instance, bp, me->data[3] == 6 && omcid_overlay_is_local(47, me->instance),
+				   omcid_overlay_olt_value(47, me->instance, 1, olt, sizeof olt));
+	(void)omci_map_index_remove(ctx, OMCI_MAP_MACBRIDGEPORT, bp);
 }
 
 static enum omci_result mbpcd_create(struct omci_ctx *ctx, struct mib *mib, struct me *me,
@@ -366,28 +515,14 @@ static void d1pm_walker(struct omci_ctx *ctx, struct mib *mib, u16 me_id)
 	for (u32 k = 0; k < n; k++) {
 		u32 seen = 0;
 		for (struct me *p = mib_me_next(mib, 47, NULL); p && seen < 16u; p = mib_me_next(mib, 47, p)) {
+			const u8 tp = p->data[3];
 			if (get_be16(p->data) != bridge[k])
 				continue;
 			seen++;
-			switch (p->data[3]) {
-			case 1:
-				(void)omci_api_mac_bridge_port_config_data_uni(ctx, bridge[k], p->instance,
-									       get_be16(p->data + 4));
-				break;
-			case 3:
-				(void)omci_api_mac_bridge_port_config_data_pmapper(ctx, bridge[k], port[k], me_id);
-				break;
-			case 7:
-				(void)omci_api_mac_bridge_port_config_data_xdsl(ctx, bridge[k], p->instance,
-										 get_be16(p->data + 4));
-				break;
-			case 11:
-				(void)omci_api_mac_bridge_port_config_data_veip(ctx, bridge[k], p->instance,
-										 get_be16(p->data + 4));
-				break;
-			default:
-				break;
-			}
+			if (tp == 3)
+				bp_rewire(ctx, bridge[k], port[k], 3, me_id);
+			else if (tp == 1 || tp == 7 || tp == 11)
+				bp_rewire(ctx, bridge[k], p->instance, tp, get_be16(p->data + 4));
 		}
 	}
 }
@@ -396,15 +531,22 @@ static void d1pm_walker(struct omci_ctx *ctx, struct mib *mib, u16 me_id)
 static u16 d1pm_open[D1PM_OPEN_MAX];
 static u32 d1pm_nopen;
 
-static bool d1pm_resolved(struct omci_ctx *ctx, const u8 *d)
+/* the GEM port of each priority, 0xffff = none, or a pointer that names none (yet): then false */
+static bool d1pm_gems(struct omci_ctx *ctx, const u8 *d, u32 gpix[8])
 {
+	bool all = true;
 	for (u32 i = 0; i < 8; i++) {
-		u16 p = (u16)get_be16(d + 2 + 2 * i);
-		u32 gpix;
-		if (p != 0xffffu && omci_map_index_get(ctx, OMCI_MAP_GEMITP_GPIX, p, &gpix) != OMCI_API_SUCCESS)
-			return false;
+		const u16 p = (u16)get_be16(d + 2 + 2 * i);
+		u32 x;
+		gpix[i] = 0xffffu;
+		if (p == 0xffffu)
+			continue;
+		if (omci_map_index_get(ctx, OMCI_MAP_GEMITP_GPIX, p, &x) == OMCI_API_SUCCESS)
+			gpix[i] = x;
+		else
+			all = false;
 	}
-	return true;
+	return all;
 }
 
 static void d1pm_note(u16 id, bool open)
@@ -418,38 +560,20 @@ static void d1pm_note(u16 id, bool open)
 		d1pm_open[k] = d1pm_open[--d1pm_nopen];
 }
 
-/* does the mapper's GPE row already hold the gpix of every non-null pointer (only then is a re-run of its update a no-op) */
-static bool d1pm_row_complete(struct omci_ctx *ctx, const struct me *me)
-{
-	struct gpe_table_entry e;
-	u32 pm = 0;
-	if (omci_map_index_get(ctx, OMCI_MAP_DOT1PMAPPER, me->instance, &pm) != OMCI_API_SUCCESS ||
-	    omci_api_table_read(ctx, OMCID_GPE_TBL_PMAPPER, pm, OMCID_GPE_SZ_PMAPPER, &e) != 0 || !gte_get(&e, PM_VALID))
-		return false;
-	for (u32 i = 0; i < 8; i++) {
-		u16 p = (u16)get_be16(me->data + 2 + 2 * i);
-		u32 gpix;
-		if (p == 0xffffu)
-			continue;
-		if (omci_map_index_get(ctx, OMCI_MAP_GEMITP_GPIX, p, &gpix) != OMCI_API_SUCCESS ||
-		    gte_pm_itp_get(&e, i) != (gpix & 0xffu))
-			return false;
-	}
-	return true;
-}
-
 u32 omcid_bridge_pmapper_resolve(struct omci_ctx *ctx, struct mib *mib)
 {
 	u32 n = 0;
 	for (u32 k = d1pm_nopen; k-- > 0;) {
 		struct me *me = mib_me_find(mib, 130, d1pm_open[k]);
+		u32 gpix[8], pm;
 		if (!me) {
 			d1pm_note(d1pm_open[k], false);
 			continue;
 		}
-		if (!d1pm_resolved(ctx, me->data))
+		if (!d1pm_gems(ctx, me->data, gpix))
 			continue;
-		if (d1pm_row_complete(ctx, me)) {   /* another path filled the row meanwhile: nothing to re-run */
+		if (omci_map_index_get(ctx, OMCI_MAP_DOT1PMAPPER, me->instance, &pm) == OMCI_API_SUCCESS &&
+		    omci_api_pmapper_has(ctx, pm, gpix)) {   /* another path filled the row meanwhile: nothing to re-run */
 			d1pm_note(d1pm_open[k], false);
 			continue;
 		}
@@ -462,21 +586,26 @@ u32 omcid_bridge_pmapper_resolve(struct omci_ctx *ctx, struct mib *mib)
 static enum omci_result d1pm_update(struct omci_ctx *ctx, struct mib *mib, struct me *me)
 {
 	const u8 *d = me->data;
-	u16 gem[8];
-	d1pm_note(me->instance, !d1pm_resolved(ctx, d));
-	for (u32 i = 0; i < 8; i++)
-		gem[i] = get_be16(d + 2 + 2 * i);
-	if (omci_api_8021p_mapper_service_profile_update(ctx, me->instance, get_be16(d), gem, d[18], d + 19, d[43],
-							 d[44]) != 0)
+	u32 pm = 0, gpix[8];
+	d1pm_note(me->instance, !d1pm_gems(ctx, d, gpix));
+	if (!ctx || d[44] != 0)
 		return OMCI_MR_PROC_ERR;
+	if (omci_map_index_get(ctx, OMCI_MAP_DOT1PMAPPER, me->instance, &pm) == OMCI_API_NOT_FOUND &&
+	    omci_map_id_map(ctx, OMCI_MAP_DOT1PMAPPER, me->instance, &pm) != OMCI_API_SUCCESS)
+		return OMCI_MR_PROC_ERR;
+	omci_api_pmapper_set(ctx, pm, gpix, d[18], d + 19, d[43]);
 	d1pm_walker(ctx, mib, me->instance);
 	return OMCI_MR_OK;
 }
 
 static void d1pm_shutdown(struct omci_ctx *ctx, struct mib *mib, struct me *me)
 {
+	u32 pm = 0;
 	(void)mib;
-	(void)omci_api_8021p_mapper_service_profile_destroy(ctx, me->instance, 0, me->data[44]);
+	if (omci_map_index_get(ctx, OMCI_MAP_DOT1PMAPPER, me->instance, &pm) != OMCI_API_SUCCESS)
+		return;
+	omci_api_pmapper_clear(ctx, pm);
+	(void)omci_map_index_remove(ctx, OMCI_MAP_DOT1PMAPPER, pm);
 }
 
 /* ================================================================================ the static me_class tables = */

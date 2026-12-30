@@ -5,37 +5,6 @@
 #include "omcid.h"
 #include "base/base.h"
 
-/* ================================================================================ ioctl ids (DATA) */
-#define OMCID_IOC_GTC_CFG_SET           0x803a0301u
-#define OMCID_IOC_GTC_CFG_GET           0x403a0302u
-#define OMCID_IOC_GTC_STATUS_GET        0x402c0304u
-#define OMCID_IOC_GTC_SERIAL_NUMBER_GET 0x40080314u
-#define OMCID_IOC_GPE_TOD_SYNC_SET      0x80140426u
-#define OMCID_IOC_GPE_TOD_SYNC_GET      0x40140428u
-#define OMCID_IOC_ONU_SYNC_TIME_SET     0x80080109u
-#define OMCID_IOC_PSM_CFG_SET           0x80280800u
-#define OMCID_IOC_BOSA_RX_CFG_SET       0x8016cf00u
-#define OMCID_IOC_BOSA_RX_CFG_GET       0x4016cf01u
-#define OMCID_IOC_BOSA_TX_CFG_SET       0x8022cf02u
-#define OMCID_IOC_BOSA_TX_CFG_GET       0x4022cf03u
-#define OMCID_IOC_BOSA_RX_STATUS_GET    0x4020cf0cu
-#define OMCID_IOC_BOSA_TX_STATUS_GET    0x4018cf0du
-#define OMCID_IOC_MM_LASER_TEMPERATURE_GET 0x4002cb03u
-#define OMCID_IOC_MM_DDMI_ELECTRICAL_VOLTAGE_GET 0x4004cb0au
-#define OMCID_IOC_SFP_EEPROM_GET        0xc2845301u
-#define OMCID_SFP_PAYLOAD               644u
-
-#define OMCID_SZ_GTC_CFG     58u
-#define OMCID_SZ_GTC_STATUS  44u
-#define OMCID_SZ_GPE_CFG     32u
-#define OMCID_SZ_TOD_SYNC    20u
-#define OMCID_SZ_SYNC_TIME    8u   /* interval_enable@0 interval_supervision_ext@4 */
-#define OMCID_SZ_PSM_CFG     40u   /* 10 words; word0 = mode (driver: 0/1/2/4 valid, drv_onu_gpe.c psm_cfg_set) */
-#define OMCID_SZ_BOSA_RX_CFG 22u
-#define OMCID_SZ_BOSA_TX_CFG 34u
-#define OMCID_SZ_BOSA_RX_STATUS 32u
-#define OMCID_SZ_BOSA_TX_STATUS 24u
-
 #define OMCID_MT_TEST          18u
 #define OMCID_MT_TEST_RESULT   27u
 #define OMCID_TEST_SELF        7u
@@ -46,7 +15,8 @@
 #define OMCID_OLT_TYPE_PATH "/etc/omci-ng/olt_type"
 struct omcid_equip_hooks {
 	void *user;
-	int (*sfp_ioctl)(void *user, u32 dev, u32 cmd, void *payload, u32 size);
+	/* plat_eeprom_get. NULL = no EEPROM in this build: the init keeps its template value */
+	int (*eeprom_get)(void *user, u32 page, u16 at, u8 *buf, u16 len);
 	int (*env_get)(void *user, const char *name, char *buf, u32 cap);
 	int (*estop_set)(void *user, u8 state);
 	int (*olt_type_get)(void *user, char *buf, u32 cap);
@@ -96,38 +66,14 @@ void omcid_onu_g_logical_readout(const struct me *me, u8 *data);
 void omcid_equip_state_reset(void);
 /* the configuration back to defaults: hooks cleared, OMCC version 0xA0 (tests; the daemon configures once) */
 void omcid_equip_config_reset(void);
-u8   omcid_equip_api_traff_mgmt_opt(void);
 u16  omcid_equip_api_gem_blk_override(void);
 void omcid_equip_api_reset(void);           /* api state + hooks */
 
 /* ================================================================================ omcid_api_equip.c — the omci_api layer
  * Return 0 or <0 (an ioctl's -errno, or OMCI_API_ERROR). me_id = the OMCI instance. */
-int omci_api_sfp_eeprom_get(u32 dev, u16 offset, u8 *buf, u16 len);
-int omci_api_onu_g_serial_number_get(struct omci_ctx *ctx, u16 me_id, u8 sn[8]);
-int omci_api_onu_g_update(struct omci_ctx *ctx, u16 me_id, u8 battery_backup, u8 traff_mgmt_opt);
 int omci_api_onu2_g_update(struct omci_ctx *ctx, u16 me_id, u8 security_mode, u8 cur_conn_mode,
 			   u16 prio_queue_scale);
 int omci_api_onu2_g_destroy(struct omci_ctx *ctx, u16 me_id);
-int omci_api_olt_g_update(struct omci_ctx *ctx, u16 me_id, u32 multiframe_count, u16 tod_extended_seconds,
-			  u32 tod_seconds, u32 tod_nano_seconds);
-int omci_api_sync_time(struct omci_ctx *ctx);
-int omci_api_ani_g_update(struct omci_ctx *ctx, u16 me_id, u16 gem_block_len, u8 sf_thr, u8 sd_thr,
-			  u8 lower_optical_thr, u8 upper_optical_thr, u8 lower_tx_thr, u8 upper_tx_thr);
-u64 omci_api_ani_g_tx_limits_tick(struct omci_ctx *ctx, u64 now_ms);                 /* (ours) when to call again, 0 = nothing due */
-bool omci_api_ani_g_tx_alarm_held(u32 code, bool active);                            /* (ours) the driver's alarm 8 / 9: kept back? */
-int omci_api_ani_g_sr_indication_get(struct omci_ctx *ctx, u16 me_id, u8 *v);
-int omci_api_ani_g_response_time_get(struct omci_ctx *ctx, u16 me_id, u16 *v);
-int omci_api_onu_id_get(struct omci_ctx *ctx, u32 *v);
-int omci_api_ani_g_optical_signal_level_get(struct omci_ctx *ctx, u16 me_id, u16 *v);
-int omci_api_ani_g_tx_optical_level_get(struct omci_ctx *ctx, u16 me_id, u16 *v);
-/* the optical-line-supervision test result values (the ANI-G test thread's) */
-int omci_api_ani_g_test_voltage_get(struct omci_ctx *ctx, u16 me_id, u16 *v);       /* 20 mV */
-int omci_api_ani_g_test_rx_power_get(struct omci_ctx *ctx, u16 me_id, u16 *v);      /* dBuW, 0.002 dB */
-int omci_api_ani_g_test_tx_power_get(struct omci_ctx *ctx, u16 me_id, u16 *v);      /* dBuW, 0.002 dB */
-int omci_api_ani_g_test_bias_get(struct omci_ctx *ctx, u16 me_id, u16 *v);          /* 2 uA */
-int omci_api_ani_g_test_temperature_get(struct omci_ctx *ctx, u16 me_id, u16 *v);   /* 1/256 degC */
-int omci_api_onu_dyn_pwr_mngmt_ctrl_update(struct omci_ctx *ctx, u16 me_id, u8 mode, u32 max_sleep, u32 arg5,
-					   u32 min_aware, u16 min_active_held, u32 ext_hi, u32 ext_lo);
 
 /* the pure conversions (exported for the test; DATA formulas in omcid_api_equip.c) */
 u16 omcid_conv_rx_power(u32 meas_power_1490_rssi, s16 offset_db);

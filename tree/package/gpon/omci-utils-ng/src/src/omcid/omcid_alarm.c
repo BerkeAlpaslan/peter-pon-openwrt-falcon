@@ -8,7 +8,8 @@
 #include "omcid_powershed.h" /* ME 133's AC-power timers ride on this group's tick (acoff / acon) */
 #include "omcid_pots.h"
 #include "omcid_ubusapi.h"
-#include "omcid_qos.h"       /* omci_api_lport2port: the driver's port map (ctx->portmap) */
+#include "omcid_qos.h"       /* omcid_qos_port_speed */
+#include "omcid_uni.h"       /* omci_api_lan_port_cfg_check: the link event's gate */
 #include "omcid_persona.h"   /* omcid_persona_class_denied — a class the OLT holds no copy of */
 #include "base/base.h"
 #include <string.h>
@@ -641,19 +642,14 @@ enum omci_result omcid_alarm_action_get_all_alarms_next(struct omci_ctx *ctx, st
 	return OMCI_MR_OK;
 }
 
-static bool uni_on(struct omci_ctx *ctx, u8 u, u8 lport)
-{
-	u8 port;
-	return omci_api_lport2port(ctx, u, &port) == OMCI_API_SUCCESS && port == lport;
-}
-
 typedef void (*uni_fn)(struct omci_ctx *ctx, struct me *me, const void *arg);
 static void for_each_uni(struct omci_ctx *ctx, u8 lport, uni_fn fn, const void *arg)
 {
-	for (u8 u = 0; u < ctx->portmap.cnt_lport; u++) {
+	u8 port;
+	for (u8 u = 0; u < PLAT_UNIS_MAX && plat_port_of(ctx->plat, u, &port) == 0; u++) {
 		u32 id = 0;
 		struct me *me;
-		if (!uni_on(ctx, u, lport))
+		if (port != lport)
 			continue;
 		if (omci_map_id_get(ctx, OMCI_MAP_PPTPETHUNI, &id, u) != OMCI_API_SUCCESS)
 			continue;
@@ -682,15 +678,14 @@ static u8 link_cfg(u32 speed, bool half)
 
 static struct { bool wait; u64 due; u32 speed; bool half; } g_link[4];
 
-void omcid_alarm_link_read(struct omci_ctx *ctx, u8 port, u32 status, u32 duplex)
+void omcid_alarm_link_read(struct omci_ctx *ctx, u8 port, const struct plat_link *l)
 {
-	static const u16 mbit[] = { 0, 0, 10, 100, 1000, 2500 };
-	if (status >= 2u)
-		omcid_qos_port_speed(ctx, port, status);
+	if (l->up)
+		omcid_qos_port_speed(ctx, port, l->mbps);
 	if (port >= ARRAY_LEN(g_link))
 		return;
-	g_link[port].speed = status < ARRAY_LEN(mbit) ? mbit[status] : 0;
-	g_link[port].half = duplex == 2u;
+	g_link[port].speed = l->mbps;
+	g_link[port].half = l->half;
 	g_link[port].wait = g_link[port].speed != 0;      /* (down: the event of its coming up will say so) */
 	g_link[port].due = 0;
 }
@@ -771,137 +766,89 @@ static void ploam_o7_tick(struct omci_ctx *ctx, u64 now_ms)
 	(void)emergency_stop_state(ctx, 1);                         /* with record word 1 */
 }
 
-int omcid_alarm_onu_event(struct omci_ctx *ctx, u32 id, const u8 *data, u32 len)
+/* the alarm's ME, instance and bit in its bitmap */
+static const struct { u16 cls, inst; u8 bit; } g_alarm_at[] = {
+	[PLAT_AL_RX_LOW] = { 263, OMCID_ANIG_INSTANCE, 0 },    /* low received optical power */
+	[PLAT_AL_RX_HIGH] = { 263, OMCID_ANIG_INSTANCE, 1 },
+	[PLAT_AL_SIGNAL_FAIL] = { 263, OMCID_ANIG_INSTANCE, 2 },
+	[PLAT_AL_SIGNAL_DEGRADE] = { 263, OMCID_ANIG_INSTANCE, 3 },
+	[PLAT_AL_TX_LOW] = { 263, OMCID_ANIG_INSTANCE, 4 },
+	[PLAT_AL_TX_HIGH] = { 263, OMCID_ANIG_INSTANCE, 5 },
+	[PLAT_AL_BIAS] = { 263, OMCID_ANIG_INSTANCE, 6 },
+	[PLAT_AL_TEMP_WARN] = { 256, OMCID_ONUG_INSTANCE, 8 }, /* temperature yellow, red */
+	[PLAT_AL_TEMP_HIGH] = { 256, OMCID_ONUG_INSTANCE, 9 },
+};
+
+static void alarm_event(struct omci_ctx *ctx, enum plat_alarm code, bool on)
 {
-	if (!ctx || !ctx->mib)
-		return -EINVAL;
-	switch (id) {
-	case OMCID_ONU_EV_ALARM: {
-		u32 kind;
-		if (!data || len < 8)
-			return 1;
-		kind = get_be32(data);
-		if (kind > 1)
-			return 1;
-		mib_lock(ctx->mib);
-		(void)omcid_alarm_set_by_id(ctx, 263, OMCID_ANIG_INSTANCE, kind == 0 ? 3 : 2, get_be32(data + 4) != 0);
-		mib_unlock(ctx->mib);
-		return 1;
-	}
-	case OMCID_ONU_EV_LINK_STATE_CHANGE: {
-		u8 cfgbuf[OMCID_LAN_PORT_CFG_SIZE];
-		struct link_arg l;
-		u32 port, speed;
-		if (!data || len < 20)
-			return 1;
-		port = get_be32(data);
-		memset(cfgbuf, 0, sizeof cfgbuf);
-		{
-			u32 w = (u32)(u8)port;
-			memcpy(cfgbuf, &w, sizeof w);
-		}
-		if (omci_api_issue(ctx, OMCID_IOC_LAN_PORT_CFG_GET, cfgbuf, sizeof cfgbuf) != 0)
-			return 1;
-		l.up = get_be32(data + 8) != 0;
-		l.cfg = 0;
-		l.quiet = 0;
-		if (port < ARRAY_LEN(g_link))
-			g_link[port].wait = false;
-		if (l.up) {
-			speed = get_be32(data + 12);
-			switch (speed) {
-			case 1: l.cfg = 1; break;
-			case 2: l.cfg = 2; break;
-			case 4: case 5: l.cfg = 3; break;
-			default: l.cfg = 0; break;
-			}
-			if (get_be32(data + 16) == 2)
-				l.cfg |= 0x10;
-		}
-		mib_lock(ctx->mib);
-		if (l.up)
-			omcid_qos_port_speed(ctx, (u8)port, get_be32(data + 12));
-		for_each_uni(ctx, (u8)port, link_apply, &l);
-		mib_unlock(ctx->mib);
-		return 1;
-	}
-	case OMCID_ONU_EV_LAN_PORT_INIT: {
-		u8 init;
-		if (!data || len < 8)
-			return 1;
-		init = get_be32(data + 4) != 0;
-		mib_lock(ctx->mib);
-		for_each_uni(ctx, (u8)get_be32(data), init_apply, &init);
-		mib_unlock(ctx->mib);
-		return 1;
-	}
-	case OMCID_ONU_EV_LAN_LOOP_DETECT: {
-		u8 lport;
-		if (!data || len < 4)
-			return 1;
-		lport = (u8)get_be32(data);
-		for (u8 u = 0; u < ctx->portmap.cnt_lport; u++) {
-			u32 uni_id = 0;
-			if (!uni_on(ctx, u, lport) || omci_map_id_get(ctx, OMCI_MAP_PPTPETHUNI, &uni_id, u) != OMCI_API_SUCCESS)
-				continue;
-			(void)omcid_loopdet_event(ctx, 0, (u16)uni_id);
-		}
-		return 1;
-	}
-	case OMCID_ONU_EV_PLOAM_STATE:
-		if (!data || len < 8)
-			return 1;
-		omcid_api_ev_session(get_be32(data), get_be32(data + 4));
-		ploam_state_change(ctx, get_be32(data), get_be32(data + 4));
-		return 1;
-	default:
-		/* 4 (OMCI), 14 (15-min interval end) belong to other subsystems */
-		return 0;
-	}
+	struct me *me;
+	bool was = false, now = false;
+	u16 cls, inst;
+	u8 bit;
+	if ((u32)code >= ARRAY_LEN(g_alarm_at))
+		return;                 /* (a platform's number that is no alarm here) */
+	cls = g_alarm_at[code].cls;
+	inst = g_alarm_at[code].inst;
+	bit = g_alarm_at[code].bit;
+	mib_lock(ctx->mib);
+	/* the low-Rx bit's change, for its observer (omcid_rxlow_hook_set): the bit read before and after the set */
+	me = code == PLAT_AL_RX_LOW && g_rxlow ? mib_me_find(ctx->mib, cls, inst) : NULL;
+	if (me)
+		(void)omcid_alarm_get(ctx, me, bit, &was);
+	(void)omcid_alarm_set_by_id(ctx, cls, inst, bit, on);
+	if (me)
+		(void)omcid_alarm_get(ctx, me, bit, &now);
+	mib_unlock(ctx->mib);
+	if (me && was != now)
+		g_rxlow(ctx, now);
 }
 
-int omcid_alarm_optic_event(struct omci_ctx *ctx, u32 id, const u8 *data, u32 len)
+void omcid_alarm_event(struct omci_ctx *ctx, const struct plat_event *e)
 {
-	u32 code;
-	bool active;
-	u16 cls = 263, inst = OMCID_ANIG_INSTANCE;
-	u8 alarm;
 	if (!ctx || !ctx->mib)
-		return -EINVAL;
-	if (id != OMCID_OPTIC_EV_ALARM)
-		return 0;
-	if (!data || len < 8)
-		return 1;
-	code = get_be32(data);
-	active = get_be32(data + 4) != 0;
-	switch (code) {
-	case 5: cls = 256; inst = OMCID_ONUG_INSTANCE; alarm = 8; break;   /* ONU-G temperature yellow */
-	case 6: cls = 256; inst = OMCID_ONUG_INSTANCE; alarm = 9; break;   /* ONU-G temperature red */
-	case 7: alarm = 6; break;    /* ANI-G laser bias current */
-	case 8: alarm = 5; break;    /* ANI-G high transmit optical power */
-	case 9: alarm = 4; break;    /* ANI-G low transmit optical power */
-	case 10: alarm = 1; break;   /* ANI-G high received optical power */
-	case 11: alarm = 0; break;   /* ANI-G low received optical power */
-	default:
-		return 1;
-	}
-	if ((code == 8 || code == 9) && omci_api_ani_g_tx_alarm_held(code, active))
-		return 1;                       /* measured against limits that are not this laser's yet */
-	mib_lock(ctx->mib);
-	{
-		/* the low-Rx bit's change, for its observer (omcid_rxlow_hook_set): the bit read before and after the set */
-		struct me *me = cls == 263 && alarm == 0 && g_rxlow ? mib_me_find(ctx->mib, cls, inst) : NULL;
-		bool was = false, now = false;
-		if (me)
-			(void)omcid_alarm_get(ctx, me, alarm, &was);
-		(void)omcid_alarm_set_by_id(ctx, cls, inst, alarm, active);
-		if (me)
-			(void)omcid_alarm_get(ctx, me, alarm, &now);
+		return;
+	switch (e->ev) {
+	case PLAT_EV_ALARM:
+		alarm_event(ctx, e->u.alarm.code, e->u.alarm.on);
+		return;
+	case PLAT_EV_LINK: {
+		const struct plat_link *l = &e->u.link.l;
+		u8 port = e->u.link.port;
+		struct link_arg a = { l->up, 0, 0 };
+		if (port < ARRAY_LEN(g_link))
+			g_link[port].wait = false;
+		if (l->up)
+			a.cfg = (u8)(link_cfg(l->mbps, false) | (l->half ? 0x10u : 0u));
+		mib_lock(ctx->mib);
+		if (l->up)
+			omcid_qos_port_speed(ctx, port, l->mbps);
+		for_each_uni(ctx, port, link_apply, &a);
 		mib_unlock(ctx->mib);
-		if (me && was != now)
-			g_rxlow(ctx, now);
+		return;
 	}
-	return 1;
+	case PLAT_EV_PORT: {
+		u8 init = e->u.port.on;
+		mib_lock(ctx->mib);
+		for_each_uni(ctx, e->u.port.port, init_apply, &init);
+		mib_unlock(ctx->mib);
+		return;
+	}
+	case PLAT_EV_LOOP: {
+		u8 port;
+		for (u8 u = 0; u < PLAT_UNIS_MAX && plat_port_of(ctx->plat, u, &port) == 0; u++) {
+			u32 uni_id = 0;
+			if (port == e->u.loop.port && omci_map_id_get(ctx, OMCI_MAP_PPTPETHUNI, &uni_id, u) == OMCI_API_SUCCESS)
+				(void)omcid_loopdet_event(ctx, 0, (u16)uni_id);
+		}
+		return;
+	}
+	case PLAT_EV_SIGNIN:
+		omcid_api_ev_session(e->u.signin.state, e->u.signin.before);
+		ploam_state_change(ctx, e->u.signin.state, e->u.signin.before);
+		return;
+	default:
+		return;
+	}
 }
 
 /* ======================================================================== timers */

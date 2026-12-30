@@ -694,13 +694,15 @@ int probe_eval(const struct facts *f, const struct probe_opts *o, struct buf *js
 	int v;
 	const char *script = NULL;
 	struct buf why = { 0 };
-	bool known = !strcmp(board_verdict, "certain") || !strcmp(board_verdict, "likely");
+	/* its own boot loader with this firmware's flash layout: converted, only not by this tool. install.sh knows it, and puts its choice of the image right */
+	bool by_hand = !strcmp(board_verdict, "converted_layout");
+	bool known = !strcmp(board_verdict, "certain") || !strcmp(board_verdict, "likely") || by_hand;
 	if (!strcmp(w.family, "peterpon")) {
 		v = V_PETERPON;
 		buf_printf(&why, "Peter-Pon %s runs on this module", w.revision[0] ? w.revision : N_("(its release not named)"));
 	} else if (supported_board(board_id) && known && env_ok && sl.running) {
 		v = V_SUPPORTED;
-		script = !strcmp(board_id, "tw") ? "pmg3000.sh" : !strcmp(board_id, "cig") && !converted ? "g010sa.sh" : "install.sh";
+		script = !strcmp(board_id, "tw") ? "pmg3000.sh" : !strcmp(board_id, "cig") && !converted && !by_hand ? "g010sa.sh" : "install.sh";
 		buf_printf(&why, "the board is %s (%s)", board_name, board_verdict);
 	} else {
 		v = V_UNSUPPORTED;

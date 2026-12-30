@@ -49,7 +49,7 @@ static void usage(FILE *o)
 		"      --start new|keep         with --where other: start the new image next (the default), or keep the one that ran\n"
 		"      --no-carry               Peter-Pon, --where other: start the new image with its own defaults\n"
 		"      --language CODE[,CODE...]|none\n"
-		"                               the languages of the module's pages (ru, zh-cn, pt, ms, tr, ar, it), built into the\n"
+		"                               the languages of the module's pages (ru, zh-cn, pt, ms, tr, ar, it, uk), built into the\n"
 		"                               firmware before it is written: the pages open in the first one. English is always\n"
 		"                               there (none: English alone; none,CODE: they open in English). Without it: the\n"
 		"                               languages the module has\n"
@@ -193,7 +193,7 @@ static bool langs_ok(const char *verb, const char *given)
 	bool first = true;
 	for (const char *c = given; lang_next(&c, code, sizeof code); first = false)
 		if (strcmp(code, PAGES_ENGLISH_ARG) ? !strcmp(code, PAGES_ENGLISH) || !lang_name(code) : !first) {
-			say(strcmp(code, PAGES_ENGLISH_ARG) ? "%s: '%s' is not one of ru, zh-cn, pt, ms, tr, ar, it or none"
+			say(strcmp(code, PAGES_ENGLISH_ARG) ? "%s: '%s' is not one of ru, zh-cn, pt, ms, tr, ar, it, uk or none"
 			    : "%s: '%s' can only come first: the pages open in English then", verb, code);
 			return false;
 		}

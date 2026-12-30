@@ -12,7 +12,7 @@ PKG_LICENSE_FILES:=LICENSE LICENSES/musl-COPYRIGHT LICENSES/xz-embedded-0BSD
 OMCI_NG_SRC:=$(CURDIR)/src
 # make fragments a build tree adds of its own (site/*.mk), read when present
 -include $(wildcard $(CURDIR)/site/*.mk)
-PKG_FILE_DEPENDS:=$(OMCI_NG_SRC)/Makefile $(OMCI_NG_SRC)/lib $(OMCI_NG_SRC)/src
+PKG_FILE_DEPENDS:=$(OMCI_NG_SRC)/Makefile $(OMCI_NG_SRC)/lib $(OMCI_NG_SRC)/plat $(OMCI_NG_SRC)/src
 # the page files the image ships, which PETERPON_PAGES_ID identifies (below): a change to them rebuilds this package
 PETERPON_PAGE_DIRS := $(TOPDIR)/package/luci-app-gpon/htdocs $(TOPDIR)/package/luci-overrides
 PKG_FILE_DEPENDS += $(PETERPON_PAGE_DIRS)
@@ -85,11 +85,9 @@ define Build/Compile
 		STAGING_DIR=$(STAGING_DIR) \
 		TOOLCHAIN=$(TOOLCHAIN_DIR) \
 		TARGET_STAGING=$(STAGING_DIR) \
-		VENDOR_MIBS=$(TOPDIR)/package/gpon/gpon-stack-config/files/etc/mibs \
 		VENDOR_SFP=$(CURDIR)/vendor
-	# (VENDOR_MIBS: the vendor's MIB templates, where scripts/fetch-vendor-files.py writes them — the persona library's compiler
-	#  reads two and the MIB texts kept as documents the module's own one; VENDOR_SFP: the vendor's default EEPROM images,
-	#  from which the sfp_i2c applet's defaults header is written. Without them the build stops with one line naming the helper)
+	# (VENDOR_SFP: the vendor's default EEPROM images, from which the sfp_i2c applet's defaults header is written. Without them
+	#  the build stops with one line naming the helper)
 	# omcid: dynamic musl, NEEDED = libuci + libubus + libubox (+ libc.so, the loader); anything else is a packaging error
 	$(TOOLCHAIN_DIR)/bin/mips-openwrt-linux-readelf -dW $(OMNG_OUT)/omcid.stripped | grep -q 'NEEDED.*libubus\.so' || { echo "omci-utils-ng: $(OMNG_OUT)/omcid.stripped does not link libubus (a stale static build?)" >&2; exit 1; }
 	# omng: static — no PT_INTERP, so no NEEDED — and it carries the omci_ngd applet with libubus linked in

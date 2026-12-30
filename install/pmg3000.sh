@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-2.0-only
-# pmg3000.sh (v7) — EXPERIMENTAL: the
+# pmg3000.sh (v8) — EXPERIMENTAL: the
 # reversible conversion of a Zyxel PMG3000-D20B (a T&W FALC ON GPON SFP, 8 MiB flash) to OUR firmware — the same
 # …-erofs-sysupgrade.bin every stick gets — in one slot, and the way back to the module's original flash, byte for byte, from a
 # backup the owner keeps on a PC. Run ON the module, as root:
@@ -77,8 +77,8 @@
 # SHELL: busybox ash 1.19+ (the vendor's V1.00 / V2.50) and ours, under `set -eu`; every function and loop body ends in a
 #   command that succeeds; programs: mtd (plain `write` / `erase` by partition name on the vendor firmware; `-p` only on ours)
 #   and busybox's ls dd md5sum cmp hexdump awk tr sed cut grep wc cat rm mkdir sync mkfifo tee mv cp ln gzip gunzip tar sleep mount
-#   umount pivot_root kill reboot (the RAM stage is detached by the shell itself: neither vendor firmware has setsid
-#   on its PATH). No fw_setenv, no fw_printenv: the Env block is read and written as a whole (its CRC
+#   umount pivot_root kill reboot (the RAM stage gets a session of its own from busybox setsid where that
+#   is there: V2.50 has it unlinked, V1.00 has none). No fw_setenv, no fw_printenv: the Env block is read and written as a whole (its CRC
 #   checked here).
 # EXIT  0 done (or nothing to do) · 1 a write or a read-back failed (the message says the state) · 2 refused, nothing written ·
 #       3 usage · 129 / 130 / 143 stopped by a signal (HUP / INT / TERM; the closing account says where)
@@ -129,7 +129,7 @@ PATH=/usr/sbin:/usr/bin:/sbin:/bin:/usr/libexec/omci-ng:/opt/lantiq/bin:/usr/loc
 export PATH
 
 ME=pmg3000
-VERSION=7
+VERSION=8
 # what the machine records say of this tool's state (the guide's own words)
 EXPERIMENTAL_TEXT="EXPERIMENTAL. Peter-Pon runs on real modules in this single-image layout; the conversion steps are tested on a simulated module only. Before you start, connect a serial adapter (3.3 V TTL, 115200 8N1) to the module's UART pins and have a terminal program that can send a file with YMODEM: it is the only way back from a power cut at the wrong moment."
 DIR=/tmp/pmg3000
@@ -444,9 +444,15 @@ acc_exit() {
 	exit "$_acc_rc"
 }
 trap acc_exit EXIT
-trap 'ACC_SIG=interrupted; exit 130' INT
-trap 'ACC_SIG="the terminal closed"; exit 129' HUP
-trap 'ACC_SIG="stopped by a TERM signal"; exit 143' TERM
+# THE RAM STAGE OUTLIVES THE LOGIN: it ignores these signals and sets no trap for them. V1.00's ash (busybox 1.19.4) runs a trap even for a
+# signal it was started with ignored, so the trap below ended the stage when the login closed (V2.50 has 1.22.1: not known)
+case "${1:-}" in
+	__stage2|__stage3) trap '' HUP INT QUIT TERM ;;
+	*)
+		trap 'ACC_SIG=interrupted; exit 130' INT
+		trap 'ACC_SIG="the terminal closed"; exit 129' HUP
+		trap 'ACC_SIG="stopped by a TERM signal"; exit 143' TERM ;;
+esac
 
 usage() { # --help: stdout, rc 0; a usage error: stderr, rc 3
 	if [ "${1:-3}" = 0 ]; then ACC_SHOWN=1; fi      # the help is not a run: no account after it
@@ -595,7 +601,7 @@ env_load() {
 }
 env_of() { sed -n "s/^$2=//p" "$1" | sed -n 1p; }          # FILE NAME
 getenv() { if [ -f "$DIR/env.txt" ]; then env_of "$DIR/env.txt" "$1"; fi; return 0; }
-is_ipv4() { printf '%s\n' "$1" | awk -F. 'NF == 4 { for (i = 1; i <= 4; i++) if ($i !~ /^[0-9][0-9]?[0-9]?$/ || $i > 254) exit 1; f = 1 } END { exit !f }'; }
+is_ipv4() { printf '%s\n' "$1" | awk -F. 'NF == 4 && $1 < 224 { for (i = 1; i <= 4; i++) if ($i !~ /^[0-9][0-9]?[0-9]?$/ || $i > 255) exit 1; f = 1 } END { exit !f }'; }
 # our_ip: the address our firmware answers on after the conversion (ip= in the chain: the boot loader's ipaddr)
 our_ip() { _oi=$(getenv ipaddr); if is_ipv4 "$_oi"; then echo "$_oi"; else echo 192.168.1.1; fi; }
 # env_build IN OUT: the name=value lines of IN as a 64 KiB Env block
@@ -1002,10 +1008,12 @@ launch_stage2() { # JOB: detached from this login; it reports on the serial cons
 	rm -rf "$DIR/stage.claim"
 	case "$SELF" in /tmp/*) ;; *) die 2 "this step runs from memory: copy this tool to /tmp and run it from there (sh /tmp/pmg3000.sh …) — nothing was written in this step" ;; esac
 	ram_prepare || die 1 "could not copy the programs into memory (is /tmp full?) — nothing was written in this step; run the same command again"
-	# detached by the shell itself (no setsid: neither vendor firmware has one on its PATH): HUP, INT, QUIT and TERM ignored from
-	# its start — a shell started with a signal ignored cannot trap it again — so the end of this login cannot end the stage. It
-	# keeps none of this login's open files: a shell of the vendor's console menu has the process monitor's device open
-	( trap '' HUP INT QUIT TERM; exec "$BB" ash "$SELF" __stage2 ) </dev/null >/dev/null 2>&1 3>&- 4>&- 5>&- 6>&- 7>&- 8>&- 9>&- &
+	# in a session of its own, without this login's terminal, where the firmware's busybox has setsid (V2.50 and ours; V2.50 does not
+	# link it on its PATH, V1.00 has none). In every case HUP, INT, QUIT and TERM are ignored from its start, and it
+	# sets no trap for them (at the top, THE RAM STAGE OUTLIVES THE LOGIN), so the end of this login cannot end the stage, and its folder is /, not one on the flash.
+	# It keeps none of this login's open files: a shell of the vendor's console menu has the process monitor's device open
+	_ses=""; if "$BB" --list 2>/dev/null | grep -qx setsid; then _ses="$BB setsid"; fi
+	( trap '' HUP INT QUIT TERM; cd /; exec $_ses "$BB" ash "$SELF" __stage2 ) </dev/null >/dev/null 2>&1 3>&- 4>&- 5>&- 6>&- 7>&- 8>&- 9>&- &
 	# the hand-over: the stage takes the job by creating stage.claim (mkdir: only one of the two can). Not taken within 30 s, this
 	# command takes it — the stage, should it start later, then ends before doing anything — and says that the step did not start
 	_i=0

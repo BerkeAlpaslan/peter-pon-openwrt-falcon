@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-2.0-only
-# install.sh (v5.14) — THE one installer of Peter-Pon (OpenWrt) for a Lantiq Falcon GPON SFP stick (Huawei MA5671A,
+# install.sh (v5.16) — THE one installer of Peter-Pon (OpenWrt) for a Lantiq Falcon GPON SFP stick (Huawei MA5671A,
 # Nokia/Alcatel-Lucent G-010S-P and relatives): run ON the stick, as root, from whatever it runs now:
 #
 #     sh /tmp/install.sh
@@ -129,7 +129,7 @@ PATH=/usr/sbin:/usr/bin:/sbin:/bin:/usr/libexec/omci-ng:/opt/lantiq/bin:$PATH
 export PATH
 
 ME=install
-VERSION=5.14
+VERSION=5.15
 LOCK=/tmp/ma5671a_flash.lock
 MARK=/tmp/ma5671a_mtd.done
 MLOG=/tmp/ma5671a_mtd.log
@@ -663,6 +663,17 @@ choice_plan() {
 "; fi
 			done
 			CHOICE_WAS="the community firmware's choice" ;;
+		*'setenv c_img $commit;'*'$next_active'*)
+			# Nokia's own reads neither committed_image nor a valid flag: both get the slot that runs first, so the change of
+			# select_image alone starts nothing else
+			for _s in 0 1; do
+				[ -z "$(mtd_line "image$_s")" ] || continue
+				if [ "$(getenv committed_image)" != "$_s" ]; then _cp="${_cp}committed_image $_s
+"; fi
+				if [ "$(getenv "image${_s}_is_valid")" != 1 ]; then _cp="${_cp}image${_s}_is_valid 1
+"; fi
+			done
+			CHOICE_WAS="Nokia's own choice" ;;
 		*'setenv c_img $committed_image'*'image1_is_valid = 0'*) CHOICE_WAS="the two-image choice without the boot counter's reset" ;;
 		*) return 1 ;;
 	esac
@@ -706,6 +717,10 @@ cig_check() {
 	if [ -n "$(mtd_line configfs)" ] && [ -n "$(mtd_line ribackup)" ]; then _map=1; fi
 	if [ "$_map" = 1 ]; then _seen="$_seen, Nokia's configfs and ribackup partitions"; fi
 	[ -n "$_seen" ] || return 0
+	# the two-slot map runs, only the choice is still Nokia's: a converted one whose choice choice_plan puts right
+	if [ "$_cig" = 1 ] && [ "$_map" = 0 ]; then
+		case " $(cat /proc/cmdline) " in *"512k(uboot_env),7424k(linux),8192k(image1) "*|*"512k(uboot_env),7424k(image0),8192k(linux) "*) _seen=", U-Boot 2015.04" ;; esac
+	fi
 	_conv=0
 	case "$_sel" in *'setenv c_img $committed_image'*'image1_is_valid = 0'*'setenv boot_fail 0;exit 0') _conv=1 ;; esac
 	if [ "$_cig" = 1 ] && [ "$_seen" = ", U-Boot 2015.04" ]; then
@@ -1020,6 +1035,10 @@ if [ "$ENGINE" = 1 ]; then
 	_i=""; if [ "$IMAGE" != /tmp/fw.bin ]; then _i=" $IMAGE"; fi
 	_same="sh $0$_i --free-slot"; if [ "$NO_START" = 1 ]; then _same="$_same --no-start"; fi
 	pp_facts "$FREE_NAME"
+	# the firmware's engine reads the boot settings as they are, and refuses a choice of the image it does not know
+	if [ -n "$CHOICE" ]; then
+		die 2 "this module's boot loader chooses the image another way ($CHOICE_WAS), and the running firmware writes no other image then. Nothing was written. Upgrade the running image instead, which puts that right: sh $0$_i" "sh $0$_i"
+	fi
 	FJ=$(omng flash_map upgrade plan "$IMAGE" $_set $_rep --json 2>/dev/null) || true
 	case "$(fj '@.job.state')" in
 		idle) ;;
@@ -1048,7 +1067,6 @@ if [ "$ENGINE" = 1 ]; then
 			_pset="$_pset${_pset:+,}{\"key\":\"max_kernel_size\",\"now\":$(pp_sn "$MKS_CUR_HEX"),\"to\":$(pp_s "$MKS_PFX$(printf '%x' $(( ((KSPAN * 11 / 10) + 65535) / 65536 * 65536 )))")}"; fi
 		PP_SC=""; _pst=""; _pun="[]"; _pnb=$RUN; _pre=none
 		if [ -n "$BACKUP" ]; then _pst=$(pp_st backup "U-Boot, the boot settings and $(imgw "$FREE_NAME") saved to $BACKUP." 0); PP_SC=,; fi
-		if [ -n "$CHOICE" ]; then _pst="$_pst$PP_SC$(pp_choice_st)"; PP_SC=""; fi
 		_with=" with the settings"; if [ "$NO_SETTINGS" = 1 ]; then _with=""; fi
 		_pst="$_pst$(pp_st write_slot "Peter-Pon written to $(imgw "$FREE_NAME")$_with, read back; the module works on meanwhile." 0)"; PP_SC=,
 		if [ "$NO_START" = 0 ]; then
@@ -1063,13 +1081,11 @@ if [ "$ENGINE" = 1 ]; then
 			_pnb=$FREE; _pre=script; _pun=$(pp_list1 "$FWS committed_image $RUN ; reboot")
 		fi
 		_kept=1; if [ "$NO_SETTINGS" = 1 ]; then _kept=0; fi
-		_pset="$(pp_choice_set)$_pset"
 		pp_plan install "$(pp_region "$FREE_NAME" "$FREE_DEV" "omng flash_map upgrade" 1)" "[${_pset%,}]" "[]" "$_pnb" "$_pre" "$OUR_IP" "$_pun" "$_kept" "[$_pst]"
 	fi
 	if [ -n "$BACKUP" ]; then save_backup; fi
 	if [ "$DRY" = 1 ]; then ACC_MODE=dry; say "dry run — nothing written (the running firmware accepts this image)"; exit 0; fi
 	ACC_MODE=slot
-	choice_fix
 	ACC_STEP="writing $(imgw "$FREE_NAME")"
 	pp_step write_slot start
 	FJ=$(omng flash_map upgrade run "$IMAGE" --go $_set $_rep --background --json 2>/dev/null 3>&-) || true

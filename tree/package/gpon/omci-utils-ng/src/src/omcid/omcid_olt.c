@@ -5,6 +5,7 @@
 #include "omcid_oltreq.h"   /* omcid_oltreq_log: the pure tier's syslog line */
 #include "omcid_persona.h"
 #include "omcid_profile.h"
+#include "omcid_vlan.h"        /* omci_olt_vendor_is */
 #include "sysglue/omcid_rb.h"
 #include <stdio.h>
 #include <string.h>
@@ -609,4 +610,11 @@ void omcid_olt_reset(void)
 	g_kept_said = false;
 	g_rereg_queued = false;
 	g_changed_ms = 0;
+}
+
+bool omci_olt_vendor_is(struct omci_ctx *ctx, const char *four)
+{
+	struct omcid_olt_id id;
+	omcid_olt_named(ctx ? ctx->mib : NULL, &id, NULL);
+	return memcmp(id.vendor, four, 4) == 0;
 }

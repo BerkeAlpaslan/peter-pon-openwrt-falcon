@@ -21,7 +21,7 @@
  * newest's), written only when such a write happens: a sound module has no such file and writes nothing for it */
 #define OMNG_ENV_FAULTS_PATH "/etc/omci-ng/uboot_env_faults"
 
-#if defined(__mips__)
+#if defined(NG_SYS)
 /* omng_env.c's omng_env_doc_hook (omng_env.h 9.) */
 void omng_envdoc_note(const struct omng_uenv *x, int r, bool written);
 void omng_envdoc_install_hook(void);

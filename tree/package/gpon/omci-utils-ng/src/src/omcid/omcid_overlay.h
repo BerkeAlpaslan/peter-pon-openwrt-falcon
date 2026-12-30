@@ -99,10 +99,16 @@ struct omcid_ev_rowinfo {
 };
 bool omcid_ev_row_find(u16 inst, const u8 *key, struct omcid_ev_rowinfo *ri);
 
-/* the ext-VLAN API's side (omcid_api_vlan.c): does a key hold LAN port `lan`'s ext-VLAN slot (true + *key) */
+/* which VLAN table a LAN port has (omcid_map.c). Held: the one whose entity names the port, one at a time (true + *key) */
+#define OMCID_EV_LANS 8u
 bool omcid_ev_lan_held(u32 lan, u32 *key);
-/* the key whose table LAN port `lan`'s row names now (the last one written), 0 = none */
-u32 omcid_ev_lan_runs(u32 lan);
+bool omcid_ev_lan_of(u32 key, u32 *lan);          /* the port a table holds */
+int  omcid_ev_lan_hold(u32 key, u32 lan);         /* not 0: another one holds the port, or this one another port */
+void omcid_ev_lan_free(u32 key);
+/* runs: the one the port's frames meet, 0 = none */
+u32  omcid_ev_lan_runs(u32 lan);
+void omcid_ev_lan_ran(u32 lan, u32 key);
+void omcid_ev_lan_reset(void);
 /* after a compile: every table where it leads now (omcid_me_vlan.c, ev_port_leads) */
 void omcid_ev_ports_sync(struct omci_ctx *ctx, struct mib *mib);
 /* ME 171 me_id gives its place up (its rows kept) until that says otherwise */

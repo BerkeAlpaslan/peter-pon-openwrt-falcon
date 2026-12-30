@@ -1,5 +1,5 @@
 # ponfigurator — the texts of its pages, one entry each. Fill in the msgstr lines, change nothing else, and give the file to
-#   make translation CODE=<one of: ar it ms pt ru tr zh-cn> FILE=<the file>
+#   make translation CODE=<one of: ar it ms pt ru tr uk zh-cn> FILE=<the file>
 #
 # %s is a value (a name, a path, an address, or another of these texts), %d a number. Keep each one; a sentence may take them
 # in another order: %1$s is the first, %2$s the second. Where a number counts things, word the sentence so that any number fits.

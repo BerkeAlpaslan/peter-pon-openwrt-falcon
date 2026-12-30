@@ -5,7 +5,7 @@
 #include <poll.h>
 #include <syslog.h>
 
-#if defined(__mips__)
+#if defined(NG_SYS)
 #include "sysglue/omcid_glue.h"
 #include "omcid_ubusapi.h"
 

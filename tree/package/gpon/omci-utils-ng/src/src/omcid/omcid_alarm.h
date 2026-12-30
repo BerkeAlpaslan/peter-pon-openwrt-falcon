@@ -29,18 +29,9 @@
 #define OMCID_GAA_MODE_ALL     0u
 #define OMCID_GAA_MODE_NO_ARC  1u
 
-#define OMCID_ONU_EV_PLOAM_STATE        3u
-#define OMCID_ONU_EV_LINK_STATE_CHANGE 13u  /* payload {port, old, new, speed, duplex} 5 x u32 */
-#define OMCID_ONU_EV_ALARM             18u  /* payload {kind 0=SD/1=SF, active} 2 x u32 */
-#define OMCID_ONU_EV_LAN_PORT_INIT     20u  /* payload {port, flag} 2 x u32 */
-#define OMCID_ONU_EV_LAN_LOOP_DETECT   21u
-#define OMCID_OPTIC_EV_ALARM            4u  /* OUR optic driver OPTIC_FIFO_ALARM; payload {code, val} 2 x u32 */
-#define OMCID_IOC_LAN_PORT_CFG_GET 0xc0340704u
-#define OMCID_LAN_PORT_CFG_SIZE    52u
-/* the link of a LAN port as its ME 11's create read it (FIO_LAN_PORT_STATUS_GET: status 2-5 = up at 10 M, 100 M, 1 G, 2.5 G; duplex
- * 2 = half): see omcid_alarm.c, link_tick */
+/* the link of a port as its ME 11's create read it: see omcid_alarm.c, link_tick */
 #define OMCID_LINK_SETTLE_MS 3000u
-void omcid_alarm_link_read(struct omci_ctx *ctx, u8 port, u32 status, u32 duplex);
+void omcid_alarm_link_read(struct omci_ctx *ctx, u8 port, const struct plat_link *l);
 
 /* ===================================================================== the outbound-notification seam
  * ONE entry for every autonomous ONU->OLT frame (Alarm, AVC, TCA — and the PM agent's TCAs if it wants it): a complete
@@ -90,12 +81,8 @@ enum omci_result omcid_alarm_action_get_all_alarms_next(struct omci_ctx *ctx, st
 							const struct omci_msg *req, struct omci_rsp *rsp);
 
 /* ===================================================================== driver events + timers */
-/* An ONU event-FIFO element other than OMCI (id 4): `data` = the payload after the 8-byte {id, len} header (big-endian
- * words, as the driver wrote them). Returns 1 if the id is one this module acts on (even when the event changed
- * nothing), 0 if it is not this module's, <0 on an error. Ids handled: 13, 18, 20. */
-int omcid_alarm_onu_event(struct omci_ctx *ctx, u32 id, const u8 *data, u32 len);
-/* An optic event-FIFO element (FIO_OPTIC_EVENT_FIFO): only id 4 (alarm {code, val}) is acted on. Same returns. */
-int omcid_alarm_optic_event(struct omci_ctx *ctx, u32 id, const u8 *data, u32 len);
+/* an event of the chip: the sign-in state, an alarm, a port's link, its state or a loop; any other is not this module's */
+void omcid_alarm_event(struct omci_ctx *ctx, const struct plat_event *e);
 /* The observer of the ANI-G "low received optical power" alarm (263 / 0x8001, alarm 0): called after an optic event changed that
  * bit, outside the MIB lock, with the bit's new state (the daemon logs the 1490 nm reading there; NULL = none) */
 typedef void (*omcid_rxlow_fn)(struct omci_ctx *ctx, bool active);

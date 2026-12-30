@@ -50,6 +50,7 @@
 			"file": {
 				"/tmp/pp_compare.bin": [ "write" ],
 				"/tmp/omci-ng-foreign.upload": [ "write" ],
+				"/sbin/sysupgrade -n --test /tmp/firmware.bin": [ "exec" ],
 				"/usr/sbin/omng flash_map backup": [ "exec" ],
 				"/usr/sbin/omng flash_map backup --part uboot_env": [ "exec" ],
 				"/usr/sbin/omng flash_map backup --part uboot": [ "exec" ],

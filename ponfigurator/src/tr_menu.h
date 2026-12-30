@@ -20,7 +20,7 @@ struct wire {
 
 struct menu;
 struct menu *menu_new(const struct wire *w, void *ctx, const char *login, const char *password);
-/* a terminal, the menu's login (login and password, else the one the firmware is documented with), and the shell: 0, or -1 (t->err) */
+/* a terminal, the menu's login (login and password, else the ones the firmware is delivered with), and the shell: 0, or -1 (t->err) */
 int menu_open(struct transport *t, struct menu *m);
 /* tr_ops.run over it */
 int menu_run(struct transport *t, struct menu *m, const char *cmd, const void *in, size_t inlen, unsigned timeout_ms, unsigned still_ms,

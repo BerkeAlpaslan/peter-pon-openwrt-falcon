@@ -13,7 +13,7 @@
 #include <unistd.h>
 #include <syslog.h>
 
-#if defined(__mips__)
+#if defined(NG_SYS)
 
 static char g_doc[NGD_JSON_CAP + 64], g_last[NGD_JSON_CAP];
 static struct omng_pub g_pub = { .path = OMCID_STATS_DOC, .last = g_last, .cap = sizeof g_last };

@@ -56,7 +56,7 @@ void gpon_join_word(struct gpon_join *j, const char *w, u32 n);
 u32 gpon_cli_args(char *buf, u32 cap, u32 bound, int n, char *const *words);
 int gpon_onu_status_state(const char *text);
 
-#if defined(__mips__)
+#if defined(NG_SYS)
 enum gpon_dev { GPON_ONU, GPON_OPTIC };
 /* Open /dev/onu0 or /dev/optic0 (O_RDWR|O_CLOEXEC). */
 int gpon_open(enum gpon_dev d);

@@ -6,7 +6,7 @@
 #include <sys/socket.h>
 
 #define OMCID_MCC_PORTS            4u      /* DATA: MCC_PORT_MAX — mcc_init's 4 ports, every `sltiu ...,4` port bound */
-#define OMCID_MCC_PKT_MAX          2048u
+#define OMCID_MCC_PKT_MAX          2048u   /* what is read of a frame at most */
 #define OMCID_MCC_VLAN_UNAWARE_SVID 4097u  /* DATA: the wlist vid "unaware" value (flow_control / rec_process `4097`) */
 
 enum omci_mcc_vlan_mode { OMCI_MCC_VLAN_UNAWARE = 0, OMCI_MCC_VLAN_AWARE = 1 };
@@ -39,7 +39,7 @@ int omci_mcc_policy_lgl_get(struct omci_ctx *ctx, u16 class_id, u16 me_id, u8 *b
 
 /* the owner's TV choice changes the tag the router sends its joins with; the
  * service package rows of ME 310 (attribute 6, VID UNI) name the tag the OLT's design expects there. While on, a join on
- * LAN port `port` whose client VID (the exception header's, 4096 = untagged) is `from` is matched as `to` — the router's tag
+ * LAN port `port` whose client VID (struct plat_frame's, 4096 = untagged) is `from` is matched as `to` — the router's tag
  * in the OLT's design. Set by the placement's compile (omcid_place.h R7's TV arm); off = every client VID as received */
 void omci_mcc_tv_cvid_set(bool on, u8 port, u16 from, u16 to);
 void omci_mcc_tv_block_set(struct omci_ctx *ctx, bool on, u8 port);
@@ -47,20 +47,19 @@ void omci_mcc_tv_block_set(struct omci_ctx *ctx, bool on, u8 port);
 /* ======================================================================================= the daemon side ======== */
 struct omci_mcc_io {
 	void *user;
-	/* re-inject one processed frame (exception header included) on the exception path; 0 or < 0 */
-	int (*send)(void *user, const u8 *frame, u32 len);
 	/* monotonic milliseconds (the aging timers, the 1-s rate-limit window). NULL = time stands at 0. */
 	u64 (*now_ms)(void *user);
 };
 int  omci_mcc_init(struct omci_ctx *ctx, const struct omci_mcc_io *io);
 void omci_mcc_reset(void);                       /* forget every port's state + the io (process start / tests; no ioctl) */
 /* the same start-up step a NEW process runs, for the in-process re-registration (omcid_reload.c): the state reset
- * and omci_mcc_init again with the io the socket set up (kept apart from the state, which the MIB rebuild's omci_mcc_reset
- * clears; the socket stays open). Before any omci_mcc_init with an io: -1, nothing. */
+ * and omci_mcc_init again with the io of the first one (kept apart from the state, which the MIB rebuild's omci_mcc_reset
+ * clears). Before any omci_mcc_init with an io: -1, nothing. */
 int  omci_mcc_reinit(struct omci_ctx *ctx);
-/* one frame from the exception socket: parsed, processed, re-injected through io->send unless dropped. Returns 1 sent,
+/* one frame taken for a join (or for no reason omcid knows): parsed, processed, sent on unless dropped. Returns 1 sent,
  * 0 dropped (stock: an unsupported / blocked / malformed packet, a rate-limited or unauthorised report), < 0 a send error. */
-int  omci_mcc_rx(struct omci_ctx *ctx, const u8 *frame, u32 len);
+struct plat_frame;
+int  omci_mcc_rx(struct omci_ctx *ctx, const struct plat_frame *f);
 /* run every due MCC timer (group aging; ME 309/65531's 1-s subscriber refresh) — call on each loop turn */
 void omci_mcc_tick(struct omci_ctx *ctx);
 s64  omci_mcc_next_due_ms(void);                 /* the earliest due time (io->now_ms clock), -1 = nothing pending */
@@ -125,6 +124,7 @@ enum omci_mcc_step {
 	OMCI_MCC_STEP_N
 };
 #define OMCI_MCC_QVIDS 8u
+#define OMCID_MCC_EXC_INDEX  23u   /* the row the header of a taken frame names (the driver's frames: the socket "exc") */
 struct omci_mcc_stats {
 	u32 reports;        /* membership reports taken (IGMPv2/v3, MLDv1/v2 reports and leaves) */
 	u32 leaves;         /* report RECORDS that leave a group: INCLUDE {} (IGMPv2 Leave, MLDv1 Done, a v3 TO_IN {}) */
@@ -154,13 +154,7 @@ struct omci_mcc_stats {
 };
 const struct omci_mcc_stats *omci_mcc_stats(void);
 void omci_mcc_stats_reset(void);   /* tests */
-/* the daemon's socket saw a frame the module itself SENT on the exception interface (PACKET_OUTGOING: another
- * sender's — the kernel's own IPv6 — never the core's re-injection, which the socket does not see): counted, nothing else */
+/* a frame of the module's own (PLAT_FR_OWN): counted, nothing else */
 void omci_mcc_own_frame(void);
-
-#if defined(__mips__)
-int omci_mcc_sys_open(struct omci_ctx *ctx);
-int omci_mcc_sys_rx(struct omci_ctx *ctx);
-#endif
 
 #endif

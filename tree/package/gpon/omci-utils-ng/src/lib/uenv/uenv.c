@@ -237,7 +237,7 @@ int uenv_select_uboot(const u8 *img0, const u8 *img1, u32 envsize)
 
 
 /* ================================================================================== device layer */
-#if defined(__mips__)
+#if defined(NG_SYS)
 
 #define UENV_CONFIG "/etc/fw_env.config"
 #define UENV_LOCK "/var/lock/fw_printenv.lock"
@@ -356,6 +356,9 @@ int uenv_open(struct uenv *e, const char *config_path, const char *lockpath, u8 
 	}
 	r = uenv_select(e->img[0], e->redundant ? e->img[1] : NULL, e->envsize, e->scheme, &e->info);
 	if (r < 0) goto fail;                                   /* difference 2: never a default env */
+	/* a pair both copies of which are valid: the one the module's boot loader starts from, whatever the flags say (a write cut
+	 * short by another program leaves both marked as current). A write then goes over the other copy and the pair agrees again */
+	if (e->scheme == UENV_FLAG_BOOLEAN) e->info.current = r = uenv_select_uboot(e->img[0], e->img[1], e->envsize);
 	e->current = r;
 	if ((flags & UENV_SYNC_COPIES) && e->redundant)
 		e->info.data_differ = memcmp(e->img[0] + 5, e->img[1] + 5, e->envsize - 5) != 0;

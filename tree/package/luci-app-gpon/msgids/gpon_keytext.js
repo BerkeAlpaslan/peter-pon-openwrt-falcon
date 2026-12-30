@@ -87,7 +87,7 @@ _('Speed shown to the router');
 _('The router links at 1 Gbit/s on a 2.5 Gbit/s port.');
 _('Sets the nominal bit rate of EEPROM page A0h (byte 12, in units of 100 Mbit/s), which a router may trust to choose its link speed.');
 // gpon.onu.host_link
-_('Automatic suits nearly every router. Choose a speed only when the link does not hold or settles at the wrong one.\nThe router must run the same speed. A router that takes the speed from the module reads it when it starts: restart the router after the change, or set the speed on the router\'s port.\nThe change is a trial: if you do not keep it, because the module cannot be reached any more, it goes back by itself.');
+_('Automatic suits nearly every router. Choose a speed only when the link does not hold or settles at the wrong one.\n2.5 Gbit/s without auto-negotiation is for routers that do not negotiate at this speed. The module cannot tell then whether the link is up, and always shows it as up.\nThe router must run the same speed. A router that takes the speed from the module reads it when it starts: restart the router after the change, or set the speed on the router\'s port.\nThe change is a trial: if you do not keep it, because the module cannot be reached any more, it goes back by itself.');
 _('Link speed to the router');
 _('The link to the router does not come up, or comes up at the wrong speed.');
 _('Automatic follows the router: the module tries 2.5 Gbit/s and 1 Gbit/s until the link holds. A fixed speed ends that search and is also the speed the module shows the router in its EEPROM.');

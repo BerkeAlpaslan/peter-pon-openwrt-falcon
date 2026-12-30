@@ -189,6 +189,15 @@ leftovers() {
 	done <<EOF
 $RETIRED_FILES
 EOF
+	if [ -d /etc/omci-ng/agent/evidence ]; then
+		mkdir -p /root/agent-evidence && chmod 0700 /root/agent-evidence
+		for f in /etc/omci-ng/agent/evidence/*; do
+			[ -f "$f" ] || continue
+			if [ -e "/root/agent-evidence/${f##*/}" ]; then rm -f "$f"
+			else mv "$f" /root/agent-evidence/ || failed "move the agent's evidence to /root/agent-evidence"; fi
+		done
+		rmdir /etc/omci-ng/agent/evidence 2>/dev/null
+	fi
 	[ "$CLEAN" = 1 ] && return 0
 	i=0
 	while [ "$i" -lt 64 ] && has "sfp_pins.@pin[$i]"; do

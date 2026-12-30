@@ -84,12 +84,12 @@ are on *System > System > Language and Style*.
 
 It takes about a quarter of a minute. Before it adds anything, the program rebuilds the release's own firmware and compares it
 with the release byte for byte; afterwards it reads the new file back. If either check fails, it makes no file and says so.
-There is not room for all seven at once. Languages that do not fit are refused before anything is written, with how much too
+There is not room for all eight at once. Languages that do not fit are refused before anything is written, with how much too
 large the firmware would be.
 
 ## The program's own language
 
-Its pages are in English, Arabic, Italian, Malay, Portuguese, Russian, Turkish and Simplified Chinese. They follow your browser's
+Its pages are in English, Arabic, Italian, Malay, Portuguese, Russian, Turkish, Ukrainian and Simplified Chinese. They follow your browser's
 language; the list at the foot of the page changes it, and your browser remembers the choice. The console is in English. What a
 release's installer says of a refusal or a stop can stay English too, marked as the installer's own message.
 

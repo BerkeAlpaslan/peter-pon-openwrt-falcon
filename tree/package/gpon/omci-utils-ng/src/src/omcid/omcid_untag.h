@@ -5,47 +5,33 @@
 
 struct omci_ctx;
 
-#define OMCID_UT_EXC_PPPOE_BC  13u      /* the exception offsets (drv_onu_resource_gpe.h) */
-#define OMCID_UT_EXC_DHCP      20u
-#define OMCID_UT_EXC_PPPOE     26u
-#define OMCID_UT_EXC_MASK      ((1u << OMCID_UT_EXC_PPPOE_BC) | (1u << OMCID_UT_EXC_DHCP) | (1u << OMCID_UT_EXC_PPPOE))
-#define OMCID_UT_LAN_PORT      0u       /* the router's port: lport 0, the module's one Ethernet port */
-#define OMCID_UT_GEM_PROFILE   5u       /* every GEM port's (omcid_qos.h OMCID_EXC_PROFILE_GEM, omcid_api_gem.c binds it) */
-#define OMCID_UT_EXC_QUEUE_LO  176u     /* the queues the "exc" netdev reads: CPU egress port 0x46's */
-#define OMCID_UT_EXC_QUEUE_HI  183u
-
 #define OMCID_UT_CHECK_MS   180000u     /* the check's window after it is armed */
 
 enum { OMCID_UT_K_NONE, OMCID_UT_K_REQUEST, OMCID_UT_K_ANSWER };
 enum { OMCID_UT_P_NONE, OMCID_UT_P_DHCP, OMCID_UT_P_PPPOE };
-/* one exception frame, classified */
+/* one taken frame, classified */
 struct omcid_ut_frame {
-	bool up;                 /* entering from the router's port (the exception header's direction bits clear) */
-	s32  vid;                /* the outer tag's VID as the exception saw it; -1 untagged */
+	bool up;                 /* entering from the router's port */
+	s32  vid;                /* its outer tag's VID; -1 untagged */
 	u8   kind, proto, msg;   /* msg: the DHCP message type / the PPPoE discovery code */
 	u8   src[6], dst[6];
 	u8   client[6];          /* DHCP: the client hardware address (an OFFER may be broadcast); PPPoE: = dst / src */
 };
-/* frame = the exception header + the Ethernet frame (as the "exc" socket delivers it): 0 = a request or an answer (*f), < 0 =
- * neither (another exception, a frame cut short, another DHCP / PPPoE message) */
-int omcid_ut_parse(const u8 *frame, u32 len, struct omcid_ut_frame *f);
-/* is this exception frame one of the observer's (its index DHCP / PPPoE discovery)? The socket layer hands it back unchanged */
-bool omcid_ut_index(const u8 *frame, u32 len);
-/* one frame seen (the socket layer, on every frame omcid_ut_index takes) */
+struct plat_frame;
+/* 0 = a request or an answer (*f), < 0 = neither (a frame taken for another reason, one cut short, another DHCP / PPPoE message) */
+int omcid_ut_parse(const struct plat_frame *in, struct omcid_ut_frame *f);
 void omcid_ut_observe(const struct omcid_ut_frame *f, u32 now_ms);
 
 /* arm the check (omcid_svc.c: the start, a re-registration, a router-side setting changed) */
 void omcid_ut_check_arm(u32 now_ms);
-/* every main-loop pass (omcid_svc_tick): the timers; the exception bits set / cleared on ctx as the watch needs them.
+/* every main-loop pass (omcid_svc_tick): the timers; the platform told to copy the frames or to stop, as the watch needs it.
  * Bit 1 = the published state changed (write the document) */
 u32  omcid_ut_tick(struct omci_ctx *ctx, u32 now_ms);
-/* the exception bits as omcid_ut_tick last left them (true = set) */
+/* are the frames copied, as omcid_ut_tick last left it */
 bool omcid_ut_exc_on(void);
 /* forget everything (the start, a MIB rebuilt keeps the check) */
 void omcid_ut_reset(void);
-/* the daemon's exit: the exception bits cleared when they are set (no one reads the copies). 0 = done or nothing to do. A crash
- * leaves them set: they went on only over rows that COPY (the precondition above), so the frames are still forwarded and only
- * the copies wait on the exc queue — INFERENCE */
+/* the daemon's exit: no more copies. 0 = done or nothing to do */
 int  omcid_ut_stop(struct omci_ctx *ctx);
 
 /* UNAVAILABLE: the observer's precondition does not hold (above) — nothing was watched */

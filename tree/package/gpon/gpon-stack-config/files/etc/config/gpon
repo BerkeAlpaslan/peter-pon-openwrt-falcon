@@ -63,7 +63,7 @@ config gpon 'onu'
 	# 1 = police the LAN port's path to the CPU at lan_policer_cir / lan_policer_cbs (absent: omcid's 8000000 / 240000; config_onu's knob phase); default 0 = not policed.
 	option lan_policer '0'
 	# veip_layout: with uni_type 'veip', no mib_file and an ONT model without a MIB template of its own (the model's template
-	# decides the shape), omcid builds data_1v_8q.ini as shipped (VEIP 0x0101) unless `option veip_layout 'prx126'`: the 8311 / PRX126 shape
+	# decides the shape), omcid shows its own MIB (VEIP 0x0101) unless `option veip_layout 'prx126'`: the 8311 / PRX126 shape
 	# (VEIP + its hidden PPTP 0x0e01, VEIP cardholder / circuit pack 0x010e, queues related to 0x0e01, TCP/UDP pointer
 	# 0xffff; pon_slot, when set, gives the slot instead of 14). Absent = 'stock'.
 	# LuCI: ONU Configuration → What the OLT sees → Changes to the profile → VEIP Layout (Expert).

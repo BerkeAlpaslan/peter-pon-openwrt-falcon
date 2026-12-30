@@ -2315,11 +2315,11 @@ msgstr "اختر mtdblock"
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/interfaces.js:712
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js:2597
 msgid "Choose the firewall zone you want to assign to this interface. Select <em>unspecified</em> to remove the interface from the associated zone or fill out the <em>custom</em> field to define a new zone and attach the interface to it."
-msgstr "اختر منطقة جدار الحماية التي تريد تعيينها لهذه الواجهة. حدد <em> غير محدد </ em> لإزالة الواجهة من المنطقة المرتبطة أو املأ الحقل <em> المخصص </ em> لتحديد منطقة جديدة وإرفاق الواجهة بها."
+msgstr "اختر منطقة جدار الحماية التي تريد تعيينها لهذه الواجهة. حدد <em> غير محدد </em> لإزالة الواجهة من المنطقة المرتبطة أو املأ الحقل <em> المخصص </em> لتحديد منطقة جديدة وإرفاق الواجهة بها."
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js:1156
 msgid "Choose the network(s) you want to attach to this wireless interface or fill out the <em>custom</em> field to define a new network."
-msgstr "اختر الشبكة (الشبكات) التي تريد إرفاقها بهذه الواجهة اللاسلكية أو املأ الحقل <em> المخصص </ em> لتحديد شبكة جديدة."
+msgstr "اختر الشبكة (الشبكات) التي تريد إرفاقها بهذه الواجهة اللاسلكية أو املأ الحقل <em> المخصص </em> لتحديد شبكة جديدة."
 
 #: protocols/luci-proto-openvpn/htdocs/luci-static/resources/protocol/openvpn.js:267
 msgid "Chroot to directory after initialization"
@@ -11755,7 +11755,7 @@ msgstr "حدد TOS (نوع الخدمة)."
 #: protocols/luci-proto-gre/htdocs/luci-static/resources/protocol/gretap.js:79
 #: protocols/luci-proto-gre/htdocs/luci-static/resources/protocol/grev6.js:79
 msgid "Specify a TOS (Type of Service). Can be <code>inherit</code> (the outer header inherits the value of the inner header) or an hexadecimal value <code>00..FF</code> (optional)."
-msgstr "حدد TOS (نوع الخدمة). يمكن أن يكون <code> وراثة </ code> (يرث الرأس الخارجي قيمة الرأس الداخلي) أو قيمة سداسية عشرية <code> 00..FF </code> (اختياري)."
+msgstr "حدد TOS (نوع الخدمة). يمكن أن يكون <code> وراثة </code> (يرث الرأس الخارجي قيمة الرأس الداخلي) أو قيمة سداسية عشرية <code> 00..FF </code> (اختياري)."
 
 #: protocols/luci-proto-gre/htdocs/luci-static/resources/protocol/gretap.js:74
 #: protocols/luci-proto-gre/htdocs/luci-static/resources/protocol/grev6.js:74
@@ -11772,7 +11772,7 @@ msgstr "حدد TTL (مدة البقاء) للحزمة المغلفة بخلاف 
 
 #: protocols/luci-proto-gre/htdocs/luci-static/resources/protocol/grev6tap.js:84
 msgid "Specify a Traffic Class. Can be <code>inherit</code> (the outer header inherits the value of the inner header) or an hexadecimal value <code>00..FF</code> (optional)."
-msgstr "حدد فئة مرور. يمكن أن يكون <code> وراثة </ code> (يرث الرأس الخارجي قيمة الرأس الداخلي) أو قيمة سداسية عشرية <code> 00..FF </code> (اختياري)."
+msgstr "حدد فئة مرور. يمكن أن يكون <code> وراثة </code> (يرث الرأس الخارجي قيمة الرأس الداخلي) أو قيمة سداسية عشرية <code> 00..FF </code> (اختياري)."
 
 #: protocols/luci-proto-openvpn/htdocs/luci-static/resources/protocol/openvpn.js:640
 msgid "Specify a placeholder gateway for routes"
@@ -12323,7 +12323,7 @@ msgstr "تشير علامة <em>التكوين الأخرى</em> (O) إلى أن
 
 #: modules/luci-mod-system/htdocs/luci-static/resources/view/system/mounts.js:118
 msgid "The <em>block mount</em> command failed with code %d"
-msgstr "فشل أمر <em> تحميل الكتلة </ em> بالرمز%d"
+msgstr "فشل أمر <em> تحميل الكتلة </em> بالرمز%d"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/dhcp.js:791
 msgid "The DHCPv4 functionality also needs to be enabled on a per-interface basis."

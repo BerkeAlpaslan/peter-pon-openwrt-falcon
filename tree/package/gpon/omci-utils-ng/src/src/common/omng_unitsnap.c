@@ -430,7 +430,7 @@ const char *ue_snap_get(const struct ue_snap *s, const char *name)
 }
 
 /* ================================================================================================ SYS */
-#if defined(__mips__)
+#if defined(NG_SYS)
 #include "omng_env.h"
 #include "io/io.h"
 #include "slog/slog.h"

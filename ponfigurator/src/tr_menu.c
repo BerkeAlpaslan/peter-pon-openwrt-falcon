@@ -30,9 +30,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* the menu's login that firmware is documented with, tried after the one the user gave */
-#define MAKER_LOGIN "twmanu"
-#define MAKER_PASSWORD "twmanu"
+/* the menu's logins that firmware is delivered with, tried in this order after the one the user gave: the documented one, and
+ * the one of a module whose menu knows no other (its owner's word, GitHub #24) */
+static const struct { const char *login, *password; } MAKER[] = { { "twmanu", "twmanu" }, { "admin", "1234" } };
+#define NMAKER (sizeof MAKER / sizeof MAKER[0])
 
 #define T_ASK 20000u                /* the menu's answer to one line; the script's to a request */
 #define LINE_IN 570u                /* the bytes in one base64 line sent: 760 characters, below a terminal line's 4095 */
@@ -296,9 +297,11 @@ silent:
 int menu_open(struct transport *t, struct menu *m)
 {
 	t->err[0] = 0;
-	bool own = !strcmp(m->login, MAKER_LOGIN) && !strcmp(m->password, MAKER_PASSWORD);
-	for (int i = own; i < 2; i++) {
-		int k = way_in(t, m, i ? MAKER_LOGIN : m->login, i ? MAKER_PASSWORD : m->password);
+	for (size_t i = 0; i <= NMAKER; i++) {
+		const char *login = i ? MAKER[i - 1].login : m->login, *password = i ? MAKER[i - 1].password : m->password;
+		if (i && !strcmp(m->login, login) && !strcmp(m->password, password))
+			continue;                      /* (the user's own, refused already) */
+		int k = way_in(t, m, login, password);
 		if (!k) {
 			m->up = true;
 			return 0;

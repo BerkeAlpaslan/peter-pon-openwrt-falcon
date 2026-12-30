@@ -919,7 +919,7 @@ int mib_destroy_ex(struct omci_ctx *ctx, struct mib *m)
  * (portmap) is lct_port - 1; the LAST ME 11 instance (ascending) whose low byte is (i + 1) & 0xff gets an ME 83 */
 int mib_lct_create(struct omci_ctx *ctx, struct mib *m)
 {
-	u8 lct, n, i;
+	u8 lct, port = 0, i = 0;
 	int inst = -1, err = 0;
 	struct me *me = NULL;
 	if (!ctx)
@@ -927,15 +927,12 @@ int mib_lct_create(struct omci_ctx *ctx, struct mib *m)
 	lct = ctx->run.lct_port;
 	if (lct == 0)
 		return -1;
-	n = ctx->portmap.cnt_lport;
-	for (i = 0; i < n; i++) {
-		if (i >= sizeof ctx->portmap.map)
+	for (;; i++) {
+		if (i >= PLAT_UNIS_MAX || plat_port_of(ctx->plat, i, &port) != 0)
 			return -1;
-		if (ctx->portmap.map[i] == (u8)(lct - 1))
+		if (port == (u8)(lct - 1))
 			break;
 	}
-	if (i == n)
-		return -1;
 	for (me = mib_me_next(m, 11, NULL); me; me = mib_me_next(m, 11, me))
 		if ((me->instance & 0xffu) == (u8)(i + 1))
 			inst = me->instance;

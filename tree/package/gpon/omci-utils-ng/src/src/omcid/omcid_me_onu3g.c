@@ -55,42 +55,18 @@ u8 omcid_onu3g_code(const struct omcid_onu3g_boot *b)
 		return OMCID_ONU3G_UNKNOWN;
 	if (b->panic)
 		return OMCID_ONU3G_CRASH;
-	if (b->uboot == OMCID_BOOT_WATCHDOG)
+	if (b->chip == PLAT_WHY_WATCHDOG)
 		return OMCID_ONU3G_CRASH;               /* "Watchdog" -> 8 (kmsg.ko "watchdog timeout") */
-	if (b->uboot == OMCID_BOOT_POWER_ON)
+	if (b->chip == PLAT_WHY_POWER)
 		return OMCID_ONU3G_POWER;
 	if (b->who[0])                              /* a reboot of ours: "omci-ng: reboot requested by <who>:" */
 		return str_eq(b->who, "omcid") ? OMCID_ONU3G_OMCI : OMCID_ONU3G_APP;   /* omciMgr in the trace -> 1, else 9 */
-	if (b->uboot == OMCID_BOOT_SOFTWARE)
+	if (b->chip == PLAT_WHY_ASKED)
 		return OMCID_ONU3G_APP;                 /* a software reboot nothing of ours asked for: a command -> 9 */
 	return OMCID_ONU3G_UNKNOWN;                 /* the reset pin, a PLOAM reset, unread: no Nokia word matches -> 0 */
 }
 
 /* the pure readers of omcid_sys_boot.c's inputs */
-bool omcid_boot_parse_reg(const char *reply, u32 *value)
-{
-	/* "errorcode=0 form=32 value=0x4 " (the driver CLI's onurg answer: luci.gpon onu_reg reads the same) */
-	const char *v;
-	u32 x = 0, nd = 0;
-	if (!reply || !str_startswith(reply, "errorcode=0 ") || !(v = strstr(reply, "value=0x")))
-		return false;
-	for (v += 8; nd < 8; v++, nd++) {
-		char c = *v;
-		u32 d;
-		if (c >= '0' && c <= '9')
-			d = (u32)(c - '0');
-		else if ((c | 0x20) >= 'a' && (c | 0x20) <= 'f')
-			d = (u32)((c | 0x20) - 'a' + 10);
-		else
-			break;
-		x = x << 4 | d;
-	}
-	if (!nd)
-		return false;
-	*value = x;
-	return true;
-}
-
 /* the LAST "omci-ng: reboot requested by <who>:" of a kernel log text (src/common/omng_reboot.c step 2b writes it) */
 bool omcid_boot_parse_who(const char *log, u32 len, char *who, u32 cap)
 {

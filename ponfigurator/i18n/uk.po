@@ -1,0 +1,4243 @@
+# ponfigurator — the texts of its pages, one entry each. Fill in the msgstr lines, change nothing else, and give the file to
+#   make translation CODE=<one of: ar it ms pt ru tr uk zh-cn> FILE=<the file>
+#
+# %s is a value (a name, a path, an address, or another of these texts), %d a number. Keep each one; a sentence may take them
+# in another order: %1$s is the first, %2$s the second. Where a number counts things, word the sentence so that any number fits.
+# %% is a percent sign. An empty msgstr is shown in English.
+# The menu names of the module's pages (System > Software …) are written as those pages show them in your language.
+# Peter-Pon, ponfigurator, PLOAM, LOID, SSH, U-Boot, and what follows "ponfigurator" as a command stay as they are.
+
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: uk\n"
+
+#. the pages (for a screen reader)
+#: page.html
+msgid "Steps"
+msgstr "Кроки"
+
+#. the pages: a step's name
+#: page.html
+msgid "Connect"
+msgstr "Підключення"
+
+#. the pages: a step's name · The module: the title
+#: page.html
+msgid "The module"
+msgstr "Модуль"
+
+#. the pages: a step's name · Install: the title · Install
+#: page.html app.js
+msgid "Install"
+msgstr "Встановлення"
+
+#. the pages: a step's name · Set up: the title
+#: page.html
+msgid "Set up"
+msgstr "Налаштування"
+
+#. the pages: a step's name · Done: the title · the progress box
+#: page.html bar.c
+msgid "Done"
+msgstr "Готово"
+
+#. the pages: a button
+#: page.html
+msgid "About"
+msgstr "Про програму"
+
+#. the pages (for a screen reader)
+#: page.html
+msgid "The project's Discord server"
+msgstr "Сервер проєкту в Discord"
+
+#. the pages: a button
+#: page.html
+msgid "Close the program"
+msgstr "Закрити програму"
+
+#. the pages: a field's name
+#: page.html
+msgid "Language"
+msgstr "Мова"
+
+#. Connect: the title
+#: page.html
+msgid "Connect to the module"
+msgstr "Підключення до модуля"
+
+#. Connect
+#: page.html
+msgid "The program only reads at this step. Nothing on the module is changed."
+msgstr "На цьому кроці програма лише читає. На модулі нічого не змінюється."
+
+#. Connect: a field's name · Set up: a field's name · Set up: a step or a message
+#: page.html app.js setup.c
+msgid "Address"
+msgstr "Адреса"
+
+#. Connect
+#: page.html
+msgid "The module's own address on your network. Most vendor firmware uses 192.168.1.10, Peter-Pon 192.168.1.1."
+msgstr "Власна адреса модуля у вашій мережі. Більшість прошивок виробників використовує 192.168.1.10, Peter-Pon — 192.168.1.1."
+
+#. Connect: a field's name
+#: page.html
+msgid "Login"
+msgstr "Імʼя користувача"
+
+#. Connect: a field's name
+#: page.html
+msgid "Password"
+msgstr "Пароль"
+
+#. Connect: a button · Set up: a button · the pages
+#: page.html app.js
+msgid "Show"
+msgstr "Показати"
+
+#. Connect
+#: page.html
+msgid "Leave empty for a module with no password set."
+msgstr "Залиште порожнім, якщо пароль модуля не задано."
+
+#. Connect: a button · the installation's end
+#: page.html app.js
+msgid "Check the module"
+msgstr "Перевірити модуль"
+
+#. Connect: a button
+#: page.html
+msgid "Only add a language to the firmware file"
+msgstr "Лише додати мову до файлу прошивки"
+
+#. The module
+#: page.html
+msgid "Read from the module. Nothing was changed."
+msgstr "Прочитано з модуля. Нічого не змінено."
+
+#. The module: a row's name
+#: page.html
+msgid "Board"
+msgstr "Плата"
+
+#. The module: a row's name
+#: page.html
+msgid "Flash"
+msgstr "Флеш-памʼять"
+
+#. The module: a row's name
+#: page.html
+msgid "Firmware"
+msgstr "Прошивка"
+
+#. The module: a row's name
+#: page.html
+msgid "Identity values"
+msgstr "Ідентифікаційні дані"
+
+#. The module: a row's name
+#: page.html
+msgid "SSH host key"
+msgstr "Ключ хоста SSH"
+
+#. The module: a button
+#: page.html
+msgid "Install Peter-Pon…"
+msgstr "Встановити Peter-Pon…"
+
+#. The module: a button
+#: page.html
+msgid "Set it up…"
+msgstr "Налаштувати…"
+
+#. The module: a button
+#: page.html
+msgid "Install a release…"
+msgstr "Встановити випуск…"
+
+#. The module: a button
+#: page.html
+msgid "Switch image…"
+msgstr "Перемкнути образ…"
+
+#. The module: a button · Done: a button
+#: page.html
+msgid "Another module"
+msgstr "Інший модуль"
+
+#. Install
+#: page.html app.js
+msgid "The program checks every file of the release before it uses it."
+msgstr "Програма перевіряє кожен файл випуску, перш ніж використати його."
+
+#. Install · Install: a field's name · Firmware file · Firmware file: a field's name
+#: page.html
+msgid "Release"
+msgstr "Випуск"
+
+#. Install: a button · Firmware file: a button
+#: page.html
+msgid "Choose another…"
+msgstr "Вибрати інший…"
+
+#. Install · Firmware file · Set up
+#: page.html app.js
+msgid "The release as you received it (.7z or .zip)."
+msgstr "Випуск у тому вигляді, у якому ви його отримали (.7z або .zip)."
+
+#. Install · Firmware file
+#: page.html
+msgid "Use this release anyway"
+msgstr "Усе одно використати цей випуск"
+
+#. Install: a field's name · Done
+#: page.html app.js
+msgid "Language of the module's pages"
+msgstr "Мова сторінок модуля"
+
+#. Install · Firmware file
+#: page.html
+msgid "Include more languages"
+msgstr "Додати ще мови"
+
+#. Install: a field's name
+#: page.html
+msgid "Keep backups in"
+msgstr "Зберігати резервні копії в"
+
+#. Install: a button · Firmware file: a button
+#: page.html
+msgid "Browse…"
+msgstr "Огляд…"
+
+#. Install
+#: page.html app.js
+msgid "Each backup gets a folder of its own there. It is the only copy of this module's calibration and identity: keep it, and do not share it."
+msgstr "Кожна резервна копія отримує там власну папку. Це єдина копія калібрування та ідентифікаційних даних цього модуля: бережіть її та не поширюйте."
+
+#. Install
+#: page.html
+msgid "Where it is installed"
+msgstr "Куди встановлюється"
+
+#. Install: a heading
+#: page.html
+msgid "Install into"
+msgstr "Встановити в"
+
+#. Install: a heading
+#: page.html
+msgid "Start next"
+msgstr "Запустити наступним"
+
+#. Install
+#: page.html
+msgid "Carry this image's settings into the new one"
+msgstr "Перенести налаштування цього образу в новий"
+
+#. Install: a button
+#: page.html
+msgid "Show the plan"
+msgstr "Показати план"
+
+#. Install: a button · Firmware file: a button · About: a button · the installation's end
+#: page.html app.js
+msgid "Back"
+msgstr "Назад"
+
+#. Install: a heading
+#: page.html
+msgid "What will be done, in this order"
+msgstr "Що буде зроблено, у такому порядку"
+
+#. Install: a heading
+#: page.html
+msgid "Boot settings"
+msgstr "Параметри запуску"
+
+#. Install: a heading
+#: page.html
+msgid "After that"
+msgstr "Після цього"
+
+#. Install: a heading
+#: page.html
+msgid "Settings"
+msgstr "Налаштування"
+
+#. Install: a heading · Done: a row's name
+#: page.html
+msgid "The way back"
+msgstr "Шлях назад"
+
+#. Install
+#: page.html
+msgid "I have read the plan."
+msgstr "План прочитано."
+
+#. Install: a button · Install
+#: page.html app.js
+msgid "Write to the module"
+msgstr "Записати на модуль"
+
+#. Install
+#: page.html
+msgid "Do not power off the module."
+msgstr "Не вимикайте живлення модуля."
+
+#. Install: a button
+#: page.html
+msgid "Continue"
+msgstr "Продовжити"
+
+#. Set up · the pages
+#: page.html app.js
+msgid "Only what you fill in is changed. An empty field leaves that setting as it is."
+msgstr "Змінюється лише те, що ви заповните. Порожнє поле залишає налаштування як є."
+
+#. Set up: a heading
+#: page.html
+msgid "Network"
+msgstr "Мережа"
+
+#. Set up: a field's name · Set up: a step or a message
+#: page.html app.js setup.c
+msgid "Netmask"
+msgstr "Маска мережі"
+
+#. Set up: a field's name · Set up: a step or a message
+#: page.html app.js setup.c
+msgid "Gateway"
+msgstr "Шлюз"
+
+#. Set up: a field's name
+#: page.html app.js
+msgid "Name server"
+msgstr "Сервер імен"
+
+#. Set up: a heading · Set up: a field's name · Set up: a step or a message
+#: page.html app.js setup.c
+msgid "Module password"
+msgstr "Пароль модуля"
+
+#. Set up: a field's name
+#: page.html
+msgid "New password"
+msgstr "Новий пароль"
+
+#. Set up: a field's name
+#: page.html
+msgid "Confirm password"
+msgstr "Підтвердьте пароль"
+
+#. Set up: a heading
+#: page.html
+msgid "Identity on the PON"
+msgstr "Ідентифікаційні дані в PON"
+
+#. Set up
+#: page.html
+msgid "A value already on the module is not shown here. Leave a field empty to keep it. A line uses either a PLOAM password or a LOID: leave the other empty."
+msgstr "Значення, яке вже є на модулі, тут не показано. Щоб зберегти його, залиште поле порожнім. Лінія використовує або пароль PLOAM, або LOID: інше залиште порожнім."
+
+#. Set up: a field's name · Set up: a step or a message
+#: page.html app.js setup.c
+msgid "ONT model"
+msgstr "Модель ONT"
+
+#. Set up
+#: page.html
+msgid "The operator's ONT that this module presents itself as."
+msgstr "ONT оператора, яким представляється цей модуль."
+
+#. Set up: a field's name
+#: page.html app.js
+msgid "Serial number"
+msgstr "Серійний номер"
+
+#. Set up: a field's name · The module · Set up: a step or a message
+#: page.html app.js setup.c
+msgid "PLOAM password"
+msgstr "Пароль PLOAM"
+
+#. Set up: a field's name · Set up: a step or a message
+#: page.html app.js setup.c
+msgid "LOID"
+msgstr "LOID"
+
+#. Set up: a field's name · The module · Set up: a step or a message
+#: page.html app.js setup.c
+msgid "LOID password"
+msgstr "Пароль LOID"
+
+#. Set up: a field's name
+#: page.html app.js
+msgid "MAC address"
+msgstr "MAC-адреса"
+
+#. Set up: a button
+#: page.html
+msgid "Apply"
+msgstr "Застосувати"
+
+#. Set up: a button
+#: page.html
+msgid "Skip"
+msgstr "Пропустити"
+
+#. Done: a row's name
+#: page.html
+msgid "Written"
+msgstr "Записано"
+
+#. Done: a row's name
+#: page.html
+msgid "Backup"
+msgstr "Резервна копія"
+
+#. Done: a button
+#: page.html
+msgid "Open the module's web interface"
+msgstr "Відкрити вебінтерфейс модуля"
+
+#. Firmware file: the title
+#: page.html
+msgid "Add a language to the firmware file"
+msgstr "Додавання мови до файлу прошивки"
+
+#. Firmware file
+#: page.html
+msgid "Makes a firmware file that you write yourself, from the module's pages. No module is needed here."
+msgstr "Створює файл прошивки, який ви самі записуєте зі сторінок модуля. Модуль тут не потрібен."
+
+#. Firmware file: a field's name
+#: page.html
+msgid "The pages open in"
+msgstr "Сторінки відкриваються мовою"
+
+#. Firmware file: a field's name
+#: page.html
+msgid "Save as"
+msgstr "Зберегти як"
+
+#. Firmware file
+#: page.html
+msgid "A new file on this computer."
+msgstr "Новий файл на цьому компʼютері."
+
+#. Firmware file: a button
+#: page.html
+msgid "Make the file"
+msgstr "Створити файл"
+
+#. About: the title
+#: page.html
+msgid "About ponfigurator"
+msgstr "Про ponfigurator"
+
+#. About: a heading
+#: page.html
+msgid "What it is made of"
+msgstr "Із чого зроблено"
+
+#. About
+#: page.html
+msgid "Every write to a module is made by the release's own scripts or by the module's firmware, never by this program."
+msgstr "Кожен запис на модуль виконують власні скрипти випуску або прошивка модуля, але ніколи не ця програма."
+
+#. About: a heading
+#: page.html
+msgid "Links"
+msgstr "Посилання"
+
+#. About: a heading
+#: page.html
+msgid "Credits"
+msgstr "Подяки"
+
+#. About: a heading
+#: page.html
+msgid "Thanks"
+msgstr "Дякуємо"
+
+#. About: a heading
+#: page.html
+msgid "Licence"
+msgstr "Ліцензія"
+
+#. the pages: a button
+#: page.html
+msgid "Stop"
+msgstr "Зупинити"
+
+#. the pages (for a screen reader)
+#: page.html
+msgid "Progress"
+msgstr "Хід виконання"
+
+#. the pages
+#: app.js
+msgid "The installer's own message, in English:"
+msgstr "Власне повідомлення програми встановлення, англійською:"
+
+#. the pages
+#: app.js
+msgid "%s MB"
+msgstr "%s МБ"
+
+#. the pages
+#: app.js
+msgid "%s KB"
+msgstr "%s КБ"
+
+#. the pages · the plan: a line, or a message
+#. An image is one of the two firmware slots. This stands for %s in other sentences: one form that fits everywhere.
+#: app.js seq.c
+msgid "image %d"
+msgstr "образ %d"
+
+#. the pages · the backup: a message · connecting: a message · the installation: a step or a message · a language built into the firmware file: a step or a message · after another message · the plan: a line, or a message · Set up: a step or a message · install.sh refuses
+#: app.js backup.c engine.c install.c langfw.c ponf.h seq.c setup.c install.sh
+msgid "Nothing was written."
+msgstr "Нічого не записано."
+
+#. the pages
+#: app.js
+msgid "On the module, over SSH:"
+msgstr "На модулі, через SSH:"
+
+#. The module: what the installation does
+#: app.js
+msgid "Peter-Pon will be written into the image that is not running. The firmware running now stays in the other image as the way back."
+msgstr "Peter-Pon буде записано в образ, який зараз не працює. Прошивка, що працює зараз, залишається в іншому образі, і до неї можна повернутися."
+
+#. The module: what the installation does
+#: app.js
+msgid "The flash layout will be converted to two images and Peter-Pon written into it. The backup made first is the way back. Have a serial adapter ready: if the installation is interrupted, only that brings the module back."
+msgstr "Розмітку флеш-памʼяті буде перетворено на два образи, і в неї буде записано Peter-Pon. Шлях назад — резервна копія, створена спочатку. Підготуйте послідовний адаптер: якщо встановлення перерветься, лише він поверне модуль до роботи."
+
+#. The module: what the installation does
+#: app.js
+msgid "Peter-Pon will replace both of the vendor's images. The backup made first is the way back. Have a serial adapter ready: if the installation is interrupted, only that brings the module back."
+msgstr "Peter-Pon замінить обидва образи виробника. Шлях назад — резервна копія, створена спочатку. Підготуйте послідовний адаптер: якщо встановлення перерветься, лише він поверне модуль до роботи."
+
+#. The module
+#: app.js
+msgid "not a board this program knows"
+msgstr "ця програма не знає такої плати"
+
+#. The module
+#: app.js
+msgid "%s (likely match)"
+msgstr "%s (імовірний збіг)"
+
+#. The module
+#: app.js
+msgid "%s (conflicting signs)"
+msgstr "%s (суперечливі ознаки)"
+
+#. The module
+#: app.js
+msgid "the vendor's firmware or a community build of it"
+msgstr "прошивка виробника або її збірка від спільноти"
+
+#. The module
+#: app.js
+msgid "a community OpenWrt build"
+msgstr "збірка OpenWrt від спільноти"
+
+#. The module
+#: app.js
+msgid "a firmware this program does not know"
+msgstr "прошивка, якої ця програма не знає"
+
+#. The module
+#: app.js
+msgid "serial"
+msgstr "серійний номер"
+
+#. The module
+#: app.js
+msgid "Set: %s"
+msgstr "Задано: %s"
+
+#. The module
+#: app.js
+msgid "Not set: %s"
+msgstr "Не задано: %s"
+
+#. The module
+#: app.js
+msgid "Not read: %s"
+msgstr "Не прочитано: %s"
+
+#. The module
+#: app.js
+msgid "This module runs Peter-Pon."
+msgstr "На цьому модулі працює Peter-Pon."
+
+#. The module
+#: app.js
+msgid "Release %s."
+msgstr "Випуск %s."
+
+#. The module
+#: app.js
+msgid "Set it up, install a release, or switch the image that starts."
+msgstr "Налаштуйте його, встановіть випуск або перемкніть образ, який запускається."
+
+#. The module
+#: app.js
+msgid "Set it up, or install a release."
+msgstr "Налаштуйте його або встановіть випуск."
+
+#. The module
+#: app.js
+msgid "Peter-Pon can be installed on this module."
+msgstr "На цей модуль можна встановити Peter-Pon."
+
+#. The module
+#: app.js
+msgid "This program cannot install Peter-Pon here."
+msgstr "Ця програма не може встановити сюди Peter-Pon."
+
+#. The module
+#: app.js
+msgid "The probe gave no reason."
+msgstr "Перевірка не вказала причини."
+
+#. The module
+#: app.js
+msgid "Vendor or community firmware"
+msgstr "Прошивка виробника або спільноти"
+
+#. The module · the plan: a line, or a message
+#: app.js seq.c
+msgid "No firmware image"
+msgstr "Образу прошивки немає"
+
+#. The module · Set up: what the module holds now
+#: app.js
+msgid "Not read"
+msgstr "Не прочитано"
+
+#. The module
+#: app.js
+msgid "Images"
+msgstr "Образи"
+
+#. The module · The module: why it can or cannot be installed
+#: app.js verdict.c
+msgid "The running image could not be determined."
+msgstr "Не вдалося визначити образ, який працює."
+
+#. The module
+#: app.js
+msgid "Image"
+msgstr "Образ"
+
+#. The module
+#. A column's heading: what an image holds.
+#: app.js
+msgid "Holds"
+msgstr "Містить"
+
+#. The module
+#: app.js
+msgid "runs now"
+msgstr "працює зараз"
+
+#. The module
+#: app.js
+msgid "starts next"
+msgstr "запускається наступним"
+
+#. The module
+#: app.js
+msgid "single image"
+msgstr "єдиний образ"
+
+#. Install: the choices
+#: app.js
+msgid "The other image (%s) — this one stays as it is"
+msgstr "Інший образ (%s) — цей залишається як є"
+
+#. Install: the choices
+#: app.js
+msgid "The other image (%s) — the firmware that runs now stays in %s"
+msgstr "Інший образ (%s) — прошивка, що працює зараз, залишається в %s"
+
+#. Install: the choices
+#: app.js
+msgid "This image, in place — settings kept"
+msgstr "Цей образ, на місці — налаштування зберігаються"
+
+#. Install: the choices
+#: app.js
+msgid "Both images"
+msgstr "Обидва образи"
+
+#. Install: the choices
+#: app.js
+msgid "Both images — Peter-Pon replaces the firmware that runs now too"
+msgstr "Обидва образи — Peter-Pon замінює і прошивку, що працює зараз"
+
+#. Install: the choices
+#: app.js
+msgid "The new image (%s)"
+msgstr "Новий образ (%s)"
+
+#. Install: the choices
+#: app.js
+msgid "Keep starting %s"
+msgstr "І далі запускати %s"
+
+#. Install: the choices · the release: a message
+#: app.js release.c
+msgid "Signed by the Peter-Pon project."
+msgstr "Підписано проєктом Peter-Pon."
+
+#. Install: the choices · the release: a message
+#: app.js release.c
+msgid "This release was changed or damaged after it was signed."
+msgstr "Цей випуск змінено або пошкоджено після підписання."
+
+#. Install: the choices · the release: a message
+#: app.js release.c
+msgid "This release is signed with a key this program does not know."
+msgstr "Цей випуск підписано ключем, якого ця програма не знає."
+
+#. Install: the choices · the release: a message
+#: app.js release.c
+msgid "Not signed: a release up to r708, or a private build."
+msgstr "Не підписано: випуск до r708 включно або приватна збірка."
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "Looking for the module…"
+msgstr "Триває пошук модуля…"
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "A device answers at %s."
+msgstr "За адресою %s відповідає пристрій."
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "No module found at its usual addresses"
+msgstr "За звичайними адресами модуля не знайдено"
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "Put the module into a media converter or a router, with a cable from there to this computer."
+msgstr "Вставте модуль у медіаконвертер або маршрутизатор і зʼєднайте його кабелем із цим компʼютером."
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "This computer has the address %s. Give it 192.168.1.5 with the netmask 255.255.255.0 while you install."
+msgstr "Цей компʼютер має адресу %s. На час встановлення задайте йому 192.168.1.5 з маскою 255.255.255.0."
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "Give this computer the address 192.168.1.5 with the netmask 255.255.255.0 while you install."
+msgstr "На час встановлення задайте цьому компʼютеру адресу 192.168.1.5 з маскою 255.255.255.0."
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "If your module has another address, enter it below."
+msgstr "Якщо ваш модуль має іншу адресу, введіть її нижче."
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "Look again"
+msgstr "Шукати знову"
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "The release could not be read. Choose the release again."
+msgstr "Не вдалося прочитати випуск. Виберіть випуск ще раз."
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "Peter-Pon %s is too old for this program: the first release it installs is %s."
+msgstr "Peter-Pon %s застарий для цієї програми: перший випуск, який вона встановлює, — %s."
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "Peter-Pon %s — every file the installation uses matches its checksum (%d files)"
+msgstr "Peter-Pon %s — кожен файл, потрібний для встановлення, відповідає своїй контрольній сумі (файлів: %d)"
+
+#. Connect: the search for the module at its usual addresses (j: GET /api/find's answer, null: it is being asked)
+#: app.js
+msgid "Download it again if you did not change it."
+msgstr "Якщо ви його не змінювали, завантажте його ще раз."
+
+#. Firmware file: the file that was made
+#: app.js
+msgid "The firmware file"
+msgstr "Файл прошивки"
+
+#. Firmware file: the file that was made
+#: app.js
+msgid "File"
+msgstr "Файл"
+
+#. Firmware file: the file that was made
+#: app.js
+msgid "Languages"
+msgstr "Мови"
+
+#. Firmware file: the file that was made
+#: app.js
+msgid "Size"
+msgstr "Розмір"
+
+#. Firmware file: the file that was made
+#: app.js
+msgid "%s (%d bytes)"
+msgstr "%s (байтів: %d)"
+
+#. Install: a refusal
+#: app.js
+msgid "The installation was refused."
+msgstr "У встановленні відмовлено."
+
+#. Install: a refusal
+#: app.js
+msgid "The plan could not be made."
+msgstr "Не вдалося скласти план."
+
+#. Install: a refusal · the plan
+#: app.js
+msgid "(unset)"
+msgstr "(не задано)"
+
+#. the plan
+#: app.js
+msgid "Tell us how it went:"
+msgstr "Розкажіть нам, як усе пройшло:"
+
+#. the plan
+#: app.js
+msgid "Peter-Pon %s runs now, and this is the same release: the firmware copies the running one into the other image."
+msgstr "Зараз працює Peter-Pon %s, і це той самий випуск: прошивка копіює себе в інший образ."
+
+#. the plan
+#: app.js
+msgid "Peter-Pon %s runs now, and this is the same release: it will be installed again."
+msgstr "Зараз працює Peter-Pon %s, і це той самий випуск: його буде встановлено ще раз."
+
+#. the plan
+#: app.js
+msgid "Peter-Pon %s runs now. This release, %s, is older than the one running."
+msgstr "Зараз працює Peter-Pon %s. Цей випуск, %s, старіший за той, що працює."
+
+#. the plan
+#: app.js
+msgid "Peter-Pon %s runs now. This release, %s, is newer."
+msgstr "Зараз працює Peter-Pon %s. Цей випуск, %s, новіший."
+
+#. the plan · Done
+#: app.js
+msgid "nothing"
+msgstr "нічого"
+
+#. the plan
+#: app.js
+msgid "this module's own (its value is not shown)"
+msgstr "власне значення цього модуля (не показано)"
+
+#. the plan
+#: app.js
+msgid "rewritten"
+msgstr "перезаписано"
+
+#. the plan
+#: app.js
+msgid "show both values"
+msgstr "показати обидва значення"
+
+#. the plan · the installation's end · the installation: a step or a message
+#. Before what the installer says of the module's state.
+#: app.js install.c
+msgid "now:"
+msgstr "зараз:"
+
+#. the plan
+#: app.js
+msgid "then:"
+msgstr "потім:"
+
+#. the plan
+#: app.js
+msgid "by the image switch (step %d)"
+msgstr "під час перемикання образу (крок %d)"
+
+#. the plan
+#: app.js
+msgid "%d other boot settings stay as they are."
+msgstr "Інших параметрів запуску, які залишаються як є: %d."
+
+#. the plan
+#: app.js
+msgid "All %d boot settings stay as they are."
+msgstr "Усі параметри запуску залишаються як є: %d."
+
+#. the plan
+#: app.js
+msgid "none"
+msgstr "немає"
+
+#. the plan
+#: app.js
+msgid "no boot setting is written"
+msgstr "жоден параметр запуску не записується"
+
+#. the plan
+#: app.js
+msgid "Not stated."
+msgstr "Не вказано."
+
+#. the plan
+#: app.js
+msgid "Which image starts next is not stated."
+msgstr "Який образ запускається наступним, не вказано."
+
+#. the plan
+#: app.js
+msgid "The new firmware starts at the next restart."
+msgstr "Нова прошивка запуститься під час наступного перезавантаження."
+
+#. the plan · the plan: a line, or a message
+#: app.js seq.c
+msgid "%s starts at the next restart."
+msgstr "%s запуститься під час наступного перезавантаження."
+
+#. the plan
+#: app.js
+msgid "The module keeps running %s until it restarts. Restart it when you want %s to start."
+msgstr "На модулі працюватиме %s, доки він не перезавантажиться. Перезавантажте його, коли захочете запустити %s."
+
+#. the plan
+#: app.js
+msgid "The module restarts by itself after the write."
+msgstr "Після запису модуль перезавантажиться сам."
+
+#. the plan
+#: app.js
+msgid "The module is not restarted. Restart it when you want that image to start."
+msgstr "Модуль не перезавантажується. Перезавантажте його, коли захочете запустити той образ."
+
+#. the plan
+#: app.js
+msgid "It will answer on %s."
+msgstr "Він відповідатиме за адресою %s."
+
+#. the plan
+#: app.js
+msgid "It keeps the address it has now."
+msgstr "Він зберігає адресу, яку має зараз."
+
+#. the plan · Done
+#: app.js
+msgid "Use \"Switch image…\" again to return to %s."
+msgstr "Щоб повернутися до %s, скористайтеся «Перемкнути образ…» ще раз."
+
+#. the plan · Done
+#: app.js
+msgid "None needed: %s still starts next."
+msgstr "Не потрібен: наступним і далі запускається %s."
+
+#. the plan
+#: app.js
+msgid "None: this image is overwritten in place."
+msgstr "Немає: цей образ перезаписується на місці."
+
+#. the plan
+#: app.js
+msgid "The installer names no way back."
+msgstr "Програма встановлення не вказує шляху назад."
+
+#. the plan
+#: app.js
+msgid "Backup: %d files in %s, each verified on the module."
+msgstr "Резервна копія: файлів %d у %s, кожен перевірено на модулі."
+
+#. the plan
+#: app.js
+msgid "Backup: made earlier and verified on the module."
+msgstr "Резервна копія: створена раніше й перевірена на модулі."
+
+#. the plan
+#: app.js
+msgid "Backup: none made."
+msgstr "Резервна копія: не створено."
+
+#. the plan
+#: app.js
+msgid "Saved settings: %d files, %s."
+msgstr "Збережені налаштування: файлів %d, %s."
+
+#. the plan
+#: app.js
+msgid "Found done already."
+msgstr "Виявлено, що це вже зроблено."
+
+#. the progress box
+#: app.js
+msgid "Waiting for the module."
+msgstr "Очікується модуль."
+
+#. the progress box
+#: app.js
+msgid "The time for this step is nearly over."
+msgstr "Час для цього кроку майже вичерпано."
+
+#. the installation's end
+#: app.js
+msgid "The image switch stopped."
+msgstr "Перемикання образу зупинилося."
+
+#. the installation's end
+#: app.js
+msgid "The installation stopped."
+msgstr "Встановлення зупинилося."
+
+#. the installation's end · the installation: a step or a message
+#: app.js install.c
+msgid "The connection was lost before anything was written."
+msgstr "Зʼєднання втрачено, перш ніж щось було записано."
+
+#. the installation's end
+#: app.js
+msgid "The connection to the module was lost."
+msgstr "Зʼєднання з модулем втрачено."
+
+#. the installation's end
+#: app.js
+msgid "The connection to the module was lost during the installation."
+msgstr "Зʼєднання з модулем втрачено під час встановлення."
+
+#. the installation's end
+#: app.js
+msgid "Last step reported:"
+msgstr "Останній повідомлений крок:"
+
+#. the installation's end
+#: app.js
+msgid "No step was reported."
+msgstr "Про жоден крок не повідомлено."
+
+#. the installation's end
+#: app.js
+msgid "The module may still finish or stop by itself; this program writes nothing more. Do not power off the module. When it answers again, check it."
+msgstr "Модуль ще може сам завершити роботу або зупинитися; ця програма більше нічого не записує. Не вимикайте живлення модуля. Коли він знову відповість, перевірте його."
+
+#. the installation's end
+#: app.js
+msgid "The way back the plan names:"
+msgstr "Шлях назад, указаний у плані:"
+
+#. the installation's end
+#: app.js
+msgid "The module did not come back as the plan says."
+msgstr "Модуль не повернувся так, як указано в плані."
+
+#. the installation's end · the installation: a step or a message
+#: app.js install.c
+msgid "The way back:"
+msgstr "Шлях назад:"
+
+#. the installation's end · the installation: a step or a message
+#. Before what the installer says to do.
+#: app.js install.c
+msgid "Next:"
+msgstr "Далі:"
+
+#. the installation's end
+#: app.js
+msgid "The image switch is complete."
+msgstr "Образ перемкнуто."
+
+#. the installation's end
+#: app.js
+msgid "The installation is complete."
+msgstr "Встановлення завершено."
+
+#. Set up: what the module holds now
+#: app.js
+msgid "now %s"
+msgstr "зараз %s"
+
+#. Set up: what the module holds now
+#: app.js
+msgid "now not set"
+msgstr "зараз не задано"
+
+#. Set up: what the module holds now · Set up: the result
+#. A setting that has a value.
+#: app.js
+msgid "set"
+msgstr "задано"
+
+#. Set up: what the module holds now
+#: app.js
+msgid "not set"
+msgstr "не задано"
+
+#. Set up: what the module holds now
+#: app.js
+msgid "as it is now: %s"
+msgstr "як зараз: %s"
+
+#. Set up: what the module holds now
+#: app.js
+msgid "as it is now (not set)"
+msgstr "як зараз (не задано)"
+
+#. Set up: the result
+#: app.js
+msgid "A value"
+msgstr "Значення"
+
+#. Set up: the result
+#: app.js
+msgid "%s: the module refuses this value. Its own message, in English:"
+msgstr "%s: модуль відхиляє це значення. Його власне повідомлення, англійською:"
+
+#. Set up: the result · Set up: a step or a message
+#: app.js setup.c
+msgid "Nothing was stored."
+msgstr "Нічого не збережено."
+
+#. Set up: the result
+#: app.js
+msgid "The set-up did not run."
+msgstr "Налаштування не виконано."
+
+#. Set up: the result
+#: app.js
+msgid "The module now answers on %s."
+msgstr "Тепер модуль відповідає за адресою %s."
+
+#. Set up: the result
+#: app.js
+msgid "stored"
+msgstr "збережено"
+
+#. Set up: the result
+#: app.js
+msgid "stored and read back"
+msgstr "збережено й перечитано"
+
+#. Set up: the result
+#: app.js
+msgid "stored, but it reads back differently"
+msgstr "збережено, але перечитане значення інше"
+
+#. Done
+#: app.js
+msgid "its address"
+msgstr "його адреса"
+
+#. Done
+#: app.js
+msgid "The module runs Peter-Pon %s and answers on %s."
+msgstr "На модулі працює Peter-Pon %s, адреса — %s."
+
+#. Done
+#: app.js
+msgid "The module answers on %s."
+msgstr "Модуль відповідає за адресою %s."
+
+#. Done
+#: app.js
+msgid "boot setting %s"
+msgstr "параметр запуску %s"
+
+#. Done
+#: app.js
+msgid "boot settings %s"
+msgstr "параметри запуску %s"
+
+#. Done
+#: app.js
+msgid "settings carried from %s"
+msgstr "налаштування, перенесені з %s"
+
+#. Done
+#: app.js
+msgid "copied to %s"
+msgstr "скопійовано в %s"
+
+#. Done
+#: app.js
+msgid "next start set to %s"
+msgstr "наступним запускається %s"
+
+#. Done
+#: app.js
+msgid "languages: %s"
+msgstr "мови: %s"
+
+#. Done
+#: app.js
+msgid "%d files in %s"
+msgstr "файлів: %d у %s"
+
+#. Done
+#: app.js
+msgid "made earlier and verified on the module"
+msgstr "створено раніше й перевірено на модулі"
+
+#. Done
+#: app.js
+msgid "none made"
+msgstr "не створено"
+
+#. Done
+#: app.js
+msgid "saved settings %s"
+msgstr "збережені налаштування %s"
+
+#. Done
+#: app.js
+msgid "Both images hold Peter-Pon %s."
+msgstr "Обидва образи містять Peter-Pon %s."
+
+#. Done
+#: app.js
+msgid "The firmware that ran before is in the backup folder."
+msgstr "Прошивка, що працювала раніше, — у папці резервної копії."
+
+#. Done
+#: app.js
+msgid "The firmware that ran before was not backed up."
+msgstr "Для прошивки, що працювала раніше, резервної копії не створено."
+
+#. About
+#: app.js
+msgid "%s, for %s on %s processors."
+msgstr "%s, для %s на процесорах %s."
+
+#. About
+#: app.js
+msgid "It has not yet been tested on a real %s."
+msgstr "Її ще не випробувано на справжньому %s."
+
+#. About
+#: app.js
+msgid "this program — %s"
+msgstr "ця програма — %s"
+
+#. About
+#: app.js
+msgid "Source code"
+msgstr "Вихідний код"
+
+#. About
+#: app.js
+msgid "the project's public repository: the firmware and this program"
+msgstr "публічне сховище проєкту: прошивка і ця програма"
+
+#. About
+#: app.js
+msgid "Report a problem"
+msgstr "Повідомити про проблему"
+
+#. About
+#: app.js
+msgid "the repository's issues"
+msgstr "звернення (issues) у сховищі"
+
+#. About
+#: app.js
+msgid "%s is free software under %s. The libraries it is built with keep their own licences; each text below travels with the program."
+msgstr "%s — вільна програма на умовах %s. Бібліотеки, з якими її зібрано, зберігають власні ліцензії; тексти нижче постачаються разом із програмою."
+
+#. Connect
+#: app.js
+msgid "Note: this %s build has not yet been tested on a real %s."
+msgstr "Примітка: цю збірку для %s ще не випробувано на справжньому %s."
+
+#. the pages
+#: app.js
+msgid "ponfigurator is no longer running. Start it again and open the address it prints."
+msgstr "ponfigurator більше не працює. Запустіть його знову й відкрийте адресу, яку він виведе."
+
+#. the pages
+#: app.js
+msgid "Hide"
+msgstr "Приховати"
+
+#. Install
+#: app.js
+msgid "Switch image"
+msgstr "Перемкнути образ"
+
+#. Install
+#: app.js
+msgid "Review the plan below. Nothing on the module has been changed yet."
+msgstr "Перегляньте план нижче. На модулі ще нічого не змінено."
+
+#. Install
+#: app.js
+msgid "The image switch is running."
+msgstr "Триває перемикання образу."
+
+#. Install
+#: app.js
+msgid "The installation is running."
+msgstr "Триває встановлення."
+
+#. Install
+#: app.js
+msgid "Unexpected local error (status %d)."
+msgstr "Несподівана локальна помилка (стан %d)."
+
+#. Install
+#: app.js
+msgid "Give the module's address."
+msgstr "Вкажіть адресу модуля."
+
+#. Install · the pages' language: a message
+#: app.js lang.c
+msgid "The module did not answer."
+msgstr "Модуль не відповів."
+
+#. Install
+#: app.js
+msgid "This release has no language that can be added to its firmware file."
+msgstr "У цьому випуску немає мови, яку можна додати до його файлу прошивки."
+
+#. Install
+#: app.js
+msgid "Checking %s …"
+msgstr "Перевіряється %s …"
+
+#. Install
+#: app.js
+msgid "The release did not reach the program."
+msgstr "Випуск не дійшов до програми."
+
+#. Install
+#: app.js
+msgid "If ponfigurator still runs, choose the release again."
+msgstr "Якщо ponfigurator ще працює, виберіть випуск ще раз."
+
+#. Install
+#: app.js
+msgid "The saved settings go into a folder of their own there. They hold this module's identity: keep it, and do not share it."
+msgstr "Збережені налаштування отримують там власну папку. У них — ідентифікаційні дані цього модуля: бережіть їх і не поширюйте."
+
+#. Install
+#: app.js
+msgid "Optional: a copy of every flash partition, taken before the upgrade, in a folder of its own there."
+msgstr "Необовʼязково: копія кожного розділу флеш-памʼяті, створена перед оновленням, у власній папці там."
+
+#. Set up
+#: app.js
+msgid "These settings belong to %s, the one running now."
+msgstr "Ці налаштування належать до %s, що працює зараз."
+
+#. Set up
+#: app.js
+msgid "These settings belong to the firmware that runs now."
+msgstr "Ці налаштування належать до прошивки, що працює зараз."
+
+#. Set up · Set up: a step or a message
+#: app.js setup.c
+msgid "The module's settings could not be read."
+msgstr "Не вдалося прочитати налаштування модуля."
+
+#. Set up
+#: app.js
+msgid "The passwords match"
+msgstr "Паролі збігаються"
+
+#. Set up
+#: app.js
+msgid "The passwords do not match"
+msgstr "Паролі не збігаються"
+
+#. Set up
+#: app.js
+msgid "Nothing to change: fill in what should change."
+msgstr "Змінювати нічого: заповніть те, що потрібно змінити."
+
+#. Set up
+#: app.js
+msgid "The program has stopped: this tab can be closed."
+msgstr "Програму зупинено: цю вкладку можна закрити."
+
+#. About, and the notice of a board not tested yet
+#: about.c
+msgid "This program has not yet been tested on a real %s."
+msgstr "Цю програму ще не випробувано на справжньому %s."
+
+#. About, and the notice of a board not tested yet
+#: about.c
+msgid "The installation itself is done by the release's script, as when it is run by hand."
+msgstr "Саме встановлення виконує скрипт випуску, як і під час запуску вручну."
+
+#. the backup: a message
+#: backup.c
+msgid "The module's flash layout could not be read."
+msgstr "Не вдалося прочитати розмітку флеш-памʼяті модуля."
+
+#. the backup: a message
+#: backup.c
+msgid "Nothing was read."
+msgstr "Нічого не прочитано."
+
+#. the backup: a message
+#: backup.c
+msgid "The partition %s has no flash partition entry."
+msgstr "Розділ %s не має запису в таблиці розділів флеш-памʼяті."
+
+#. the backup: a message
+#: backup.c
+msgid "The connection was lost while %s was hashed."
+msgstr "Зʼєднання втрачено, поки обчислювався хеш %s."
+
+#. the backup: a message
+#: backup.c
+msgid "%s could not be hashed on the module."
+msgstr "Не вдалося обчислити хеш %s на модулі."
+
+#. the backup: a message
+#: backup.c
+msgid "%s could not be written on this computer."
+msgstr "Не вдалося записати %s на цьому компʼютері."
+
+#. the backup: a message
+#: backup.c
+msgid "The connection was lost while %s was read."
+msgstr "Зʼєднання втрачено, поки читався %s."
+
+#. the backup: a message
+#: backup.c
+msgid "The copy of %s could not be written on this computer."
+msgstr "Не вдалося записати копію %s на цьому компʼютері."
+
+#. the backup: a message
+#: backup.c
+msgid "The copy of %s (%d bytes, md5 %s) is not what the module sent (%d bytes expected, md5 %s)."
+msgstr "Копія %s (байтів: %d, md5 %s) — не те, що надіслав модуль (очікувалося байтів: %d, md5 %s)."
+
+#. the backup: a message
+#: backup.c
+msgid "%s kept changing while it was read (three reads)."
+msgstr "%s змінювався під час читання (три читання)."
+
+#. the backup: a message
+#: backup.c
+msgid "The firmware writes it while it runs."
+msgstr "Прошивка записує його під час роботи."
+
+#. the backup: a message
+#: backup.c
+msgid "The module was only read, and nothing on it changed."
+msgstr "Модуль лише читали, на ньому нічого не змінено."
+
+#. the backup: a message
+#: backup.c
+msgid "%s is not a complete backup: run it again."
+msgstr "%s — неповна резервна копія: створіть її ще раз."
+
+#. the backup: a message
+#: backup.c
+msgid "%s cannot be used to keep backups."
+msgstr "%s не можна використовувати для резервних копій."
+
+#. the backup: a message
+#: backup.c
+msgid "It is not a folder and could not be made one."
+msgstr "Це не папка, і створити її не вдалося."
+
+#. the backup: a message
+#: backup.c
+msgid "A folder for this backup could not be made in %s."
+msgstr "Не вдалося створити папку для цієї резервної копії в %s."
+
+#. the backup: a message
+#: backup.c
+msgid "Copying %s"
+msgstr "Копіюється %s"
+
+#. the backup: a message
+#: backup.c
+msgid "The checksum files could not be written in %s."
+msgstr "Не вдалося записати файли контрольних сум у %s."
+
+#. the backup: a message
+#: backup.c
+msgid "The copies are there: run the backup again."
+msgstr "Самі копії є: створіть резервну копію ще раз."
+
+#. the backup: a message
+#: backup.c
+msgid "it did not finish in time"
+msgstr "вчасно не завершено"
+
+#. the backup: a message
+#: backup.c
+msgid "It ended with code %d."
+msgstr "Завершено з кодом %d."
+
+#. the backup: a message
+#: backup.c
+msgid "%s could not be read on this computer."
+msgstr "Не вдалося прочитати %s на цьому компʼютері."
+
+#. the backup: a message
+#: backup.c
+msgid "Reading what the flash holds"
+msgstr "Зчитується вміст флеш-памʼяті"
+
+#. the backup: a message
+#: backup.c
+msgid "The release's backup steps could not be sent to the module."
+msgstr "Не вдалося надіслати на модуль кроки резервного копіювання з випуску."
+
+#. the backup: a message
+#: backup.c
+msgid "The connection was lost."
+msgstr "Зʼєднання втрачено."
+
+#. the backup: a message
+#: backup.c
+msgid "The release's conversion refused the backup."
+msgstr "Засіб перетворення з випуску відхилив резервну копію."
+
+#. the backup: a message
+#: backup.c
+msgid "The release's backup steps stopped."
+msgstr "Кроки резервного копіювання з випуску зупинилися."
+
+#. the backup: a message
+#: backup.c
+msgid "The release is too old for this program: the oldest release it installs is %s."
+msgstr "Випуск застарий для цієї програми: найстаріший випуск, який вона встановлює, — %s."
+
+#. the backup: a message
+#: backup.c
+msgid "The release's backup names a partition this program cannot take (%s)."
+msgstr "Резервне копіювання з випуску називає розділ, який ця програма не може скопіювати (%s)."
+
+#. the backup: a message
+#: backup.c
+msgid "The release's backup names no partition."
+msgstr "Резервне копіювання з випуску не називає жодного розділу."
+
+#. the backup: a message
+#: backup.c
+msgid "Checking the copy of %s"
+msgstr "Перевіряється копія %s"
+
+#. the backup: a message
+#: backup.c
+msgid "The copy of %s (md5 %s) is not what the module sent (md5 %s)."
+msgstr "Копія %s (md5 %s) — не те, що надіслав модуль (md5 %s)."
+
+#. the backup: a message
+#: backup.c
+msgid "The copy of %s (md5 %s) is not what the module read a moment ago (md5 %s)."
+msgstr "Копія %s (md5 %s) — не те, що модуль щойно прочитав (md5 %s)."
+
+#. the backup: a message
+#: backup.c
+msgid "The copy of %s could not be checked."
+msgstr "Не вдалося перевірити копію %s."
+
+#. the backup: a message
+#: backup.c
+msgid "The connection was lost while %s was checked."
+msgstr "Зʼєднання втрачено, поки перевірявся %s."
+
+#. the backup: a message
+#: backup.c
+msgid "The module does not say that the copy of %s equals its flash."
+msgstr "Модуль не підтверджує, що копія %s збігається з його флеш-памʼяттю."
+
+#. the backup: a message · the progress box · the installation: a step or a message · the plan: a line, or a message
+#: backup.c bar.c install.c seq.c
+msgid "Nothing was written to the flash."
+msgstr "У флеш-памʼять нічого не записано."
+
+#. the progress box
+#: bar.c
+msgid "%s of %s MB"
+msgstr "%s із %s МБ"
+
+#. the progress box
+#: bar.c
+msgid "%d of %d KB"
+msgstr "%d із %d КБ"
+
+#. the progress box
+#: bar.c
+msgid "If the module does not answer in the next %s, the program stops waiting and says how to check it."
+msgstr "Якщо модуль не відповість за %s, програма припинить чекати й підкаже, як його перевірити."
+
+#. the progress box
+#: bar.c
+msgid "Do not unplug it."
+msgstr "Не відʼєднуйте його."
+
+#. the progress box
+#: bar.c
+msgid "If nothing moves in the next %s, this stops."
+msgstr "Якщо за %s нічого не зміниться, це зупиниться."
+
+#. the progress box
+#: bar.c
+msgid "If nothing moves in the next %s, this stops and says what to do."
+msgstr "Якщо за %s нічого не зміниться, це зупиниться, і програма підкаже, що робити."
+
+#. the progress box
+#: bar.c
+msgid "If the module has not finished in the next %s, the program stops waiting and writes nothing more."
+msgstr "Якщо модуль не завершить за %s, програма припинить чекати й більше нічого не записуватиме."
+
+#. the progress box
+#: bar.c
+msgid "The module may still be working: do not unplug it."
+msgstr "Можливо, модуль ще працює: не відʼєднуйте його."
+
+#. the progress box
+#: bar.c
+msgid "If the module has not finished in the next %s, this stops."
+msgstr "Якщо модуль не завершить за %s, це зупиниться."
+
+#. the progress box
+#: bar.c
+msgid "If the module has not finished in the next %s, this stops and says what to do."
+msgstr "Якщо модуль не завершить за %s, це зупиниться, і програма підкаже, що робити."
+
+#. the progress box
+#. The last part is one of the steps' texts.
+#: bar.c
+msgid "Step %d of %d · %s"
+msgstr "Крок %d із %d · %s"
+
+#. the progress box
+#: bar.c
+msgid "Ended here"
+msgstr "Завершилося тут"
+
+#. the progress box
+#: bar.c
+msgid "Stopping"
+msgstr "Зупиняється"
+
+#. the progress box
+#: bar.c
+msgid "Only reading."
+msgstr "Лише читання."
+
+#. the progress box
+#: bar.c
+msgid "You can stop at any time."
+msgstr "Зупинити можна будь-коли."
+
+#. the progress box
+#: bar.c
+msgid "Writing to the module's flash."
+msgstr "Запис у флеш-памʼять модуля."
+
+#. the progress box
+#: bar.c
+msgid "Do not restart or unplug it."
+msgstr "Не перезавантажуйте й не відʼєднуйте його."
+
+#. the progress box
+#: bar.c
+msgid "The module is restarting."
+msgstr "Модуль перезавантажується."
+
+#. the progress box
+#: bar.c
+msgid "No module is changed."
+msgstr "Жоден модуль не змінюється."
+
+#. the progress box
+#: bar.c
+msgid "%s of at most %s"
+msgstr "%s, щонайбільше %s"
+
+#. the progress box
+#: bar.c
+msgid "usually about %d s"
+msgstr "зазвичай близько %d с"
+
+#. the progress box
+#: bar.c
+msgid "%s in this step"
+msgstr "%s на цьому кроці"
+
+#. the progress box
+#: bar.c
+msgid "waiting for the module, %s"
+msgstr "очікується модуль, %s"
+
+#. the system's file dialog: a message
+#: dialog.c
+msgid "The system's dialog did not open (Windows error 0x%s)."
+msgstr "Системне вікно не відкрилося (помилка Windows 0x%s)."
+
+#. the system's file dialog: a message · a message at the button pressed
+#: dialog.c gui.c
+msgid "Type the path instead."
+msgstr "Натомість введіть шлях."
+
+#. the system's file dialog: a message
+#: dialog.c
+msgid "The system's dialog did not open."
+msgstr "Системне вікно не відкрилося."
+
+#. connecting: a message · a language built into the firmware file: a step or a message · the connection: a message
+#: engine.c langfw.c tr.c
+msgid "Stopped."
+msgstr "Зупинено."
+
+#. connecting: a message
+#: engine.c
+msgid "Nothing was written to the module's flash."
+msgstr "У флеш-памʼять модуля нічого не записано."
+
+#. connecting: a message
+#: engine.c
+msgid "The backup in %s is complete."
+msgstr "Резервна копія в %s повна."
+
+#. connecting: a message
+#: engine.c
+msgid "The backup folder %s is not a complete backup."
+msgstr "Папка %s не містить повної резервної копії."
+
+#. connecting: a message
+#: engine.c
+msgid "Could not reach the module."
+msgstr "Не вдалося дістатися до модуля."
+
+#. connecting: a message
+#: engine.c
+msgid "The connection to the module was lost while it was being read."
+msgstr "Зʼєднання з модулем втрачено під час читання."
+
+#. fw_apkdb.c
+#: fw_apkdb.c
+msgid "lib/apk/db/installed does not end like apk writes it."
+msgstr "lib/apk/db/installed закінчується не так, як записує apk."
+
+#. fw_apkdb.c
+#: fw_apkdb.c
+msgid "lib/apk/db/installed: an entry without its end."
+msgstr "lib/apk/db/installed: запис без завершення."
+
+#. fw_apkdb.c
+#: fw_apkdb.c
+msgid "lib/apk/db/installed: an entry without a package name."
+msgstr "lib/apk/db/installed: запис без назви пакета."
+
+#. fw_apkdb.c
+#: fw_apkdb.c
+msgid "lib/apk/db/installed is not in apk's order (%s, %s)."
+msgstr "lib/apk/db/installed не в порядку apk (%s, %s)."
+
+#. fw_apkdb.c
+#: fw_apkdb.c
+msgid "The release's database entry for %s is damaged."
+msgstr "Запис бази даних випуску для %s пошкоджено."
+
+#. fw_apkdb.c
+#: fw_apkdb.c
+msgid "The firmware already contains %s."
+msgstr "Прошивка вже містить %s."
+
+#. fw_apkdb.c
+#: fw_apkdb.c
+msgid "etc/apk/world does not end like apk writes it."
+msgstr "etc/apk/world закінчується не так, як записує apk."
+
+#. fw_apkdb.c
+#: fw_apkdb.c
+msgid "etc/apk/world already lists %s."
+msgstr "etc/apk/world уже містить %s."
+
+#. fw_apkdb.c
+#: fw_apkdb.c
+msgid "lib/apk/db/scripts.tar.gz is not the archive the build writes."
+msgstr "lib/apk/db/scripts.tar.gz — не той архів, який записує збірка."
+
+#. fw_apkdb.c
+#: fw_apkdb.c
+msgid "The release's scripts for %s are damaged."
+msgstr "Скрипти випуску для %s пошкоджено."
+
+#. fw_apkdb.c
+#: fw_apkdb.c
+msgid "/%s differs from what %s needs."
+msgstr "/%s відрізняється від того, що потрібно %s."
+
+#. fw_apkdb.c
+#: fw_apkdb.c
+msgid "/%s is already in the firmware (%s brings it too)."
+msgstr "/%s уже є в прошивці (%s теж його містить)."
+
+#. fw_apkdb.c
+#: fw_apkdb.c
+msgid "The firmware has no apk package database."
+msgstr "У прошивці немає бази даних пакетів apk."
+
+#. fw_apkdb.c
+#: fw_apkdb.c
+msgid "The firmware's package database is not in the form this program knows."
+msgstr "База даних пакетів прошивки має форму, якої ця програма не знає."
+
+#. fw_image.c
+#: fw_image.c
+msgid "This is not a firmware file of this kind (no uImage header)."
+msgstr "Це не файл прошивки такого виду (немає заголовка uImage)."
+
+#. fw_image.c
+#: fw_image.c
+msgid "The firmware file's kernel header is damaged (header checksum)."
+msgstr "Заголовок ядра у файлі прошивки пошкоджено (контрольна сума заголовка)."
+
+#. fw_image.c
+#: fw_image.c
+msgid "The firmware file is truncated (the kernel is cut short)."
+msgstr "Файл прошивки обрізано (ядро неповне)."
+
+#. fw_image.c
+#: fw_image.c
+msgid "The firmware file's kernel is damaged (data checksum)."
+msgstr "Ядро у файлі прошивки пошкоджено (контрольна сума даних)."
+
+#. fw_image.c
+#: fw_image.c
+msgid "The kernel does not end on a 64 KiB boundary (not a firmware file of this release)."
+msgstr "Ядро не закінчується на межі 64 КіБ (це не файл прошивки цього випуску)."
+
+#. fw_image.c
+#: fw_image.c
+msgid "No EROFS file system after the kernel (not a firmware file of this release)."
+msgstr "Після ядра немає файлової системи EROFS (це не файл прошивки цього випуску)."
+
+#. fw_image.c
+#: fw_image.c
+msgid "The file system's block size is not one this program knows."
+msgstr "Розмір блока файлової системи цій програмі невідомий."
+
+#. fw_image.c
+#: fw_image.c
+msgid "The firmware file is truncated (the file system is cut short)."
+msgstr "Файл прошивки обрізано (файлова система неповна)."
+
+#. fw_image.c
+#: fw_image.c
+msgid "The padding after the file system is not what the build writes (truncated or modified)."
+msgstr "Заповнення після файлової системи — не те, яке записує збірка (файл обрізано або змінено)."
+
+#. fw_image.c
+#: fw_image.c
+msgid "The firmware file has no metadata trailer (truncated or not a sysupgrade image)."
+msgstr "У файлі прошивки немає кінцівки метаданих (файл обрізано, або це не образ sysupgrade)."
+
+#. fw_image.c
+#: fw_image.c
+msgid "The firmware file does not end with its metadata (truncated or modified)."
+msgstr "Файл прошивки не закінчується своїми метаданими (обрізано або змінено)."
+
+#. fw_image.c
+#: fw_image.c
+msgid "The metadata trailer does not end the file where the build puts it (truncated or modified)."
+msgstr "Кінцівка метаданих стоїть не там, де її розміщує збірка (файл обрізано або змінено)."
+
+#. fw_image.c
+#: fw_image.c
+msgid "The metadata block is not fwtool's (version 0, JSON)."
+msgstr "Блок метаданих створено не fwtool (версія 0, JSON)."
+
+#. fw_image.c
+#: fw_image.c
+msgid "The firmware file is damaged (metadata checksum)."
+msgstr "Файл прошивки пошкоджено (контрольна сума метаданих)."
+
+#. fw_payload.c
+#: fw_payload.c
+msgid "The release's language data is damaged (%s)."
+msgstr "Мовні дані випуску пошкоджено (%s)."
+
+#. fw_spawn.c
+#: fw_spawn.c
+msgid "A helper process could not be started (Windows error %d)."
+msgstr "Не вдалося запустити допоміжний процес (помилка Windows %d)."
+
+#. fw_spawn.c
+#: fw_spawn.c
+msgid "A helper process could not be started (%s)."
+msgstr "Не вдалося запустити допоміжний процес (%s)."
+
+#. fw_spawn.c
+#: fw_spawn.c
+msgid "A helper process was ended (signal %d)."
+msgstr "Допоміжний процес завершено (сигнал %d)."
+
+#. fw_spawn.c
+#: fw_spawn.c
+msgid "This program's own file could not be found."
+msgstr "Не вдалося знайти власний файл цієї програми."
+
+#. fw_tar.c
+#: fw_tar.c
+msgid "/%s: a file type this program does not handle (mode %s)."
+msgstr "/%s: тип файлу, з яким ця програма не працює (режим %s)."
+
+#. fw_tar.c
+#: fw_tar.c
+msgid "/%s: a name or link target too long for the tar stream."
+msgstr "/%s: назва або ціль посилання задовга для потоку tar."
+
+#. fw_tar.c
+#: fw_tar.c
+msgid "A damaged tar header at offset %d."
+msgstr "Пошкоджений заголовок tar за зсувом %d."
+
+#. fw_tar.c
+#: fw_tar.c
+msgid "A damaged tar number field at offset %d."
+msgstr "Пошкоджене числове поле tar за зсувом %d."
+
+#. fw_tar.c
+#: fw_tar.c
+msgid "A truncated tar stream (/%s)."
+msgstr "Обрізаний потік tar (/%s)."
+
+#. fw_tar.c
+#: fw_tar.c
+msgid "/%s: tar entry type '%s' is not handled."
+msgstr "/%s: тип запису tar «%s» не підтримується."
+
+#. fw_tar.c
+#: fw_tar.c
+msgid "The tar stream has no end marker (truncated)."
+msgstr "Потік tar не має позначки кінця (обрізано)."
+
+#. fw_tar.c
+#: fw_tar.c
+msgid "/%s appears twice in the tar stream."
+msgstr "/%s двічі трапляється в потоці tar."
+
+#. fw_tree.c
+#: fw_tree.c
+msgid "The release's file order names %s, which is not a file of the firmware."
+msgstr "У порядку файлів випуску вказано %s, але такого файлу в прошивці немає."
+
+#. fw_tree.c
+#: fw_tree.c
+msgid "The release's file order names %s twice."
+msgstr "У порядку файлів випуску двічі вказано %s."
+
+#. fw_tree.c
+#: fw_tree.c
+msgid "The release's file order is damaged (%d @rest lines)."
+msgstr "Порядок файлів випуску пошкоджено (рядків @rest: %d)."
+
+#. a message at the button pressed
+#: gui.c
+msgid "Choose the release again."
+msgstr "Виберіть випуск ще раз."
+
+#. a message at the button pressed
+#: gui.c
+msgid "Another task is still running."
+msgstr "Ще виконується інше завдання."
+
+#. a message at the button pressed
+#: gui.c
+msgid "Wait for it to finish."
+msgstr "Зачекайте, доки воно завершиться."
+
+#. a message at the button pressed
+#: gui.c
+msgid "This plan can no longer be confirmed: another task came in between."
+msgstr "Цей план уже неможливо підтвердити: після нього запускалося інше завдання."
+
+#. a message at the button pressed
+#: gui.c
+msgid "Make the plan again."
+msgstr "Складіть план ще раз."
+
+#. a message at the button pressed
+#: gui.c
+msgid "A dialog is open already."
+msgstr "Вікно вже відкрито."
+
+#. a message at the button pressed
+#: gui.c
+msgid "Look for it behind the browser's window."
+msgstr "Пошукайте його за вікном браузера."
+
+#. a message at the button pressed
+#: gui.c
+msgid "This computer has no file dialog for this program."
+msgstr "На цьому компʼютері немає вікна вибору файлів для цієї програми."
+
+#. a message at the button pressed
+#: gui.c
+msgid "This file is larger than a release can be."
+msgstr "Цей файл більший, ніж може бути випуск."
+
+#. a message at the button pressed · a language built into the firmware file: a step or a message
+#: gui.c langfw.c
+msgid "No private folder could be made in the system's temporary folder."
+msgstr "Не вдалося створити приватну папку в системній тимчасовій папці."
+
+#. a message at the button pressed
+#: gui.c
+msgid "The release could not be kept in the system's temporary folder."
+msgstr "Не вдалося зберегти випуск у системній тимчасовій папці."
+
+#. a message at the button pressed
+#: gui.c
+msgid "Is there room on the disk?"
+msgstr "Чи є місце на диску?"
+
+#. a message at the button pressed
+#: gui.c
+msgid "The browser sent only %d of the release's %d bytes."
+msgstr "Браузер надіслав лише %d із %d байтів випуску."
+
+#. a message at the button pressed
+#: gui.c
+msgid "This task cannot be stopped now."
+msgstr "Зараз це завдання неможливо зупинити."
+
+#. the installation: a step or a message
+#: install.c
+msgid "The way back (on the module, over SSH):"
+msgstr "Шлях назад (на модулі, через SSH):"
+
+#. the installation: a step or a message
+#: install.c
+msgid "run this installation again: its plan says what is left"
+msgstr "запустіть це встановлення ще раз: у плані вказано, що залишилося"
+
+#. the installation: a step or a message
+#: install.c
+msgid "A module on the vendor's firmware restarts by itself every few minutes while no fibre is connected: wait until it answers again and run the installation again."
+msgstr "Модуль із прошивкою виробника сам перезавантажується кожні кілька хвилин, поки не підʼєднано волокно: зачекайте, доки він знову відповість, і запустіть встановлення ще раз."
+
+#. the installation: a step or a message
+#: install.c
+msgid "Peter-Pon %s is older than %s, the oldest release this program installs."
+msgstr "Peter-Pon %s старіший за %s — найстаріший випуск, який встановлює ця програма."
+
+#. the installation: a step or a message
+#: install.c
+msgid "%s did not finish in time."
+msgstr "%s вчасно не завершено."
+
+#. the installation: a step or a message
+#: install.c
+msgid "%s ended with code %d before it was complete."
+msgstr "%s зупинилося з кодом %d до завершення."
+
+#. the installation: a step or a message
+#: install.c
+msgid "reading the installation's status"
+msgstr "зчитування стану встановлення"
+
+#. the installation: a step or a message
+#: install.c
+msgid "The connection was lost while the installation's status was read."
+msgstr "Зʼєднання втрачено, поки зчитувався стан встановлення."
+
+#. the installation: a step or a message
+#: install.c
+msgid "This image's settings are carried through a backup folder: give --backup PLACE, where backups are kept (the saved settings hold this module's identity: keep them, and do not share them), or --no-carry."
+msgstr "Налаштування цього образу переносяться через папку резервної копії: вкажіть --backup PLACE, де зберігаються резервні копії (у збережених налаштуваннях — ідентифікаційні дані цього модуля: бережіть їх і не поширюйте), або --no-carry."
+
+#. the installation: a step or a message
+#: install.c
+msgid "Checking that the backup is complete"
+msgstr "Перевіряється, чи резервна копія повна"
+
+#. the installation: a step or a message
+#: install.c
+msgid "Sending Peter-Pon to the module's memory"
+msgstr "Peter-Pon надсилається в памʼять модуля"
+
+#. the installation: a step or a message
+#: install.c
+msgid "Making the plan"
+msgstr "Складається план"
+
+#. the installation: a step or a message
+#: install.c
+msgid "Saving the settings of %s"
+msgstr "Зберігаються налаштування %s"
+
+#. the installation: a step or a message · the progress box
+#: install.c jobs.c
+msgid "Reading the module"
+msgstr "Зчитується модуль"
+
+#. the installation: a step or a message
+#: install.c
+msgid "This program installs nothing on this module."
+msgstr "На цей модуль ця програма нічого не встановлює."
+
+#. the installation: a step or a message
+#: install.c
+msgid "A backup comes first on this module: give --backup PLACE, where backups are kept on this computer."
+msgstr "На цьому модулі спершу потрібна резервна копія: вкажіть --backup PLACE, де зберігаються резервні копії на цьому компʼютері."
+
+#. the installation: a step or a message
+#: install.c
+msgid "It is the only copy of this module's laser calibration and identity, and the way back to its firmware."
+msgstr "Це єдина копія калібрування лазера та ідентифікаційних даних цього модуля і шлях назад до його прошивки."
+
+#. the installation: a step or a message
+#: install.c
+msgid "The installation could not be sent to the module."
+msgstr "Не вдалося надіслати на модуль програму встановлення."
+
+#. the installation: a step or a message
+#: install.c
+msgid "A backup comes first, and the conversion verifies it on the module before it converts: give --backup PLACE, where backups are kept on this computer."
+msgstr "Спершу потрібна резервна копія, і перед перетворенням її перевіряють на модулі: вкажіть --backup PLACE, де зберігаються резервні копії на цьому компʼютері."
+
+#. the installation: a step or a message
+#: install.c
+msgid "It is the only copy of this module's calibration and identity, and the way back to its firmware."
+msgstr "Це єдина копія калібрування та ідентифікаційних даних цього модуля і шлях назад до його прошивки."
+
+#. the installation: a step or a message
+#: install.c
+msgid "The backup is in %s, but the conversion does not count it complete: it has verified %d of %d copies on the module."
+msgstr "Резервна копія — у %s, але засіб перетворення не вважає її повною: на модулі перевірено копій %d із %d."
+
+#. the installation: a step or a message
+#: install.c
+msgid "The firmware image could not be sent."
+msgstr "Не вдалося надіслати образ прошивки."
+
+#. the installation: a step or a message
+#: install.c
+msgid "the installation's dry run"
+msgstr "пробний прохід встановлення"
+
+#. the installation: a step or a message
+#: install.c
+msgid "The connection was lost during the dry run."
+msgstr "Зʼєднання втрачено під час пробного проходу."
+
+#. the installation: a step or a message
+#: install.c
+msgid "The installation gave no plan."
+msgstr "Програма встановлення не склала плану."
+
+#. the installation: a step or a message
+#: install.c
+msgid "Switching off the restart without fibre"
+msgstr "Вимикається перезавантаження без волокна"
+
+#. the installation: a step or a message
+#: install.c
+msgid "Writing the boot settings"
+msgstr "Записуються параметри запуску"
+
+#. the installation: a step or a message
+#: install.c
+msgid "Checking the boot settings"
+msgstr "Перевіряються параметри запуску"
+
+#. the installation: a step or a message
+#: install.c
+msgid "Changing how the boot loader chooses the image"
+msgstr "Змінюється спосіб вибору образу в завантажувачі"
+
+#. the installation: a step or a message
+#: install.c
+msgid "Starting the upgrade"
+msgstr "Починається оновлення"
+
+#. the installation: a step or a message
+#: install.c
+msgid "The firmware copies itself, with its settings"
+msgstr "Прошивка копіює себе разом із налаштуваннями"
+
+#. the installation: a step or a message
+#: install.c
+msgid "Recording the checked backup"
+msgstr "Записується, що резервну копію перевірено"
+
+#. the installation: a step or a message
+#: install.c
+msgid "Stopping the vendor firmware's logger"
+msgstr "Зупиняється журнал прошивки виробника"
+
+#. the installation: a step or a message
+#: install.c
+msgid "Writing the first part of Peter-Pon"
+msgstr "Записується перша частина Peter-Pon"
+
+#. the installation: a step or a message
+#: install.c
+msgid "Starting the rest from the module's memory"
+msgstr "Решта запускається з памʼяті модуля"
+
+#. the installation: a step or a message
+#: install.c
+msgid "Writing partition %s"
+msgstr "Записується розділ %s"
+
+#. the installation: a step or a message
+#: install.c
+msgid "Writing %s"
+msgstr "Записується %s"
+
+#. the installation: a step or a message
+#: install.c
+msgid "Starting the installation"
+msgstr "Починається встановлення"
+
+#. the installation: a step or a message
+#: install.c
+msgid "Checking the module once more"
+msgstr "Модуль перевіряється ще раз"
+
+#. the installation: a step or a message
+#: install.c
+msgid "the image"
+msgstr "образ"
+
+#. the installation: a step or a message
+#: install.c
+msgid "The module writes and restarts by itself."
+msgstr "Модуль записує й перезавантажується сам."
+
+#. the installation: a step or a message
+#: install.c
+msgid "Waiting for it at %s"
+msgstr "Очікується відповідь за адресою %s"
+
+#. the installation: a step or a message
+#: install.c
+msgid "The module restarts."
+msgstr "Модуль перезавантажується."
+
+#. the installation: a step or a message
+#: install.c
+msgid "Reading what the module runs now"
+msgstr "Зчитується, що зараз працює на модулі"
+
+#. the installation: a step or a message
+#: install.c
+msgid "the module took it over"
+msgstr "далі працює сам модуль"
+
+#. the installation: a step or a message
+#: install.c
+msgid "it may still be writing."
+msgstr "можливо, він ще записує."
+
+#. the installation: a step or a message
+#: install.c
+msgid "Do not power it off"
+msgstr "Не вимикайте його живлення"
+
+#. the installation: a step or a message
+#: install.c
+msgid "wait a few more minutes, then check it"
+msgstr "зачекайте ще кілька хвилин, потім перевірте його"
+
+#. the installation: a step or a message
+#: install.c
+msgid "The firmware's copy into %s did not finish (its exit code %d)."
+msgstr "Копіювання прошивки в %s не завершилося (код завершення %d)."
+
+#. the installation: a step or a message
+#: install.c
+msgid "%s is not marked bootable."
+msgstr "%s не позначено придатним для запуску."
+
+#. the installation: a step or a message
+#: install.c
+msgid "%s runs and starts next, as before."
+msgstr "%s працює й запускається наступним, як і раніше."
+
+#. the installation: a step or a message
+#: install.c
+msgid "The installation ended."
+msgstr "Встановлення закінчилося."
+
+#. the installation: a step or a message
+#: install.c
+msgid "The module still answers at %s and has not restarted within %d s."
+msgstr "Модуль досі відповідає за адресою %s і не перезавантажився за %d с."
+
+#. the installation: a step or a message · the plan: a line, or a message
+#: install.c seq.c
+msgid "To check it: ponfigurator detect %s."
+msgstr "Щоб перевірити його: ponfigurator detect %s."
+
+#. the installation: a step or a message
+#: install.c
+msgid "The module did not answer at %s within %d s."
+msgstr "Модуль не відповів за адресою %s протягом %d с."
+
+#. the installation: a step or a message
+#: install.c
+msgid "The module did not answer afterwards."
+msgstr "Після цього модуль не відповів."
+
+#. the installation: a step or a message
+#: install.c
+msgid "The steps after it were not made."
+msgstr "Кроків після цього не виконано."
+
+#. the installation: a step or a message
+#: install.c
+msgid "it runs the firmware it ran before"
+msgstr "на ньому працює та сама прошивка, що й раніше"
+
+#. the installation: a step or a message
+#: install.c
+msgid "The module answers from %s and does not run Peter-Pon %s, but %s %s."
+msgstr "Модуль відповідає з %s, але Peter-Pon %s на ньому не працює: %s %s."
+
+#. the progress box
+#: jobs.c
+msgid "Opening the release"
+msgstr "Відкривається випуск"
+
+#. the progress box
+#: jobs.c
+msgid "The job could not be started."
+msgstr "Не вдалося почати завдання."
+
+#. the pages' language: a message
+#: lang.c
+msgid "the firmware it runs does not have it"
+msgstr "у прошивці, що на ньому працює, її немає"
+
+#. the pages' language: a message
+#: lang.c
+msgid "the module did not store the setting"
+msgstr "модуль не зберіг налаштування"
+
+#. the pages' language: a message
+#: lang.c
+msgid "it could not be read back on the module"
+msgstr "не вдалося перечитати його на модулі"
+
+#. the pages' language: a message
+#: lang.c
+msgid "The language of the module's pages was not changed to %s."
+msgstr "Мову сторінок модуля не змінено на таку: %s."
+
+#. the pages' language: a message
+#: lang.c
+msgid "By hand: System > System > Language and Style on the module's pages."
+msgstr "Вручну: «Система» > «Система» > «Мова та стиль» на сторінках модуля."
+
+#. the pages' language: a message
+#: lang.c
+msgid "The module's pages are in %s"
+msgstr "Мова сторінок модуля: %s"
+
+#. a language built into the firmware file: a step or a message
+#: langfw.c
+msgid "A temporary file could not be written or read (is there room in the system's temporary folder?)."
+msgstr "Не вдалося записати або прочитати тимчасовий файл (чи є місце в системній тимчасовій папці?)."
+
+#. a language built into the firmware file: a step or a message
+#: langfw.c
+msgid "Peter-Pon %s has no language '%s'."
+msgstr "У Peter-Pon %s немає мови «%s»."
+
+#. a language built into the firmware file: a step or a message
+#: langfw.c
+msgid "The language %s is named twice."
+msgstr "Мову %s названо двічі."
+
+#. a language built into the firmware file: a step or a message
+#: langfw.c
+msgid "No language was named."
+msgstr "Не названо жодної мови."
+
+#. a language built into the firmware file: a step or a message
+#: langfw.c
+msgid "Peter-Pon %s has no language data for its firmware file."
+msgstr "У Peter-Pon %s немає мовних даних для його файлу прошивки."
+
+#. a language built into the firmware file: a step or a message
+#: langfw.c
+msgid "The release's language data belongs to another firmware file."
+msgstr "Мовні дані випуску належать до іншого файлу прошивки."
+
+#. a language built into the firmware file: a step or a message
+#: langfw.c
+msgid "Building %s into the firmware file"
+msgstr "%s вбудовується у файл прошивки"
+
+#. a language built into the firmware file: a step or a message
+#: langfw.c
+msgid "Checking that this computer rebuilds the release's firmware"
+msgstr "Перевіряється, чи цей компʼютер відтворює прошивку випуску"
+
+#. a language built into the firmware file: a step or a message
+#: langfw.c
+msgid "It does not rebuild the release's firmware byte for byte."
+msgstr "Він не відтворює прошивку випуску байт у байт."
+
+#. a language built into the firmware file: a step or a message
+#: langfw.c
+msgid "With %s the firmware is %d KB too large for this module."
+msgstr "Із %s прошивка на %d КБ завелика для цього модуля."
+
+#. a language built into the firmware file: a step or a message
+#: langfw.c
+msgid "Choose fewer languages."
+msgstr "Виберіть менше мов."
+
+#. a language built into the firmware file: a step or a message
+#: langfw.c
+msgid "Checking the new firmware file"
+msgstr "Перевіряється новий файл прошивки"
+
+#. a language built into the firmware file: a step or a message
+#: langfw.c
+msgid "The new file system does not read back as intended."
+msgstr "Нова файлова система читається не так, як задумано."
+
+#. a language built into the firmware file: a step or a message
+#: langfw.c
+msgid "The new firmware file is not laid out as intended."
+msgstr "Новий файл прошивки побудовано не так, як задумано."
+
+#. a language built into the firmware file: a step or a message
+#: langfw.c
+msgid "A language cannot be built into the firmware file on this computer."
+msgstr "На цьому компʼютері неможливо вбудувати мову у файл прошивки."
+
+#. a language built into the firmware file: a step or a message
+#: langfw.c
+msgid "%s is there already."
+msgstr "%s уже є там."
+
+#. a language built into the firmware file: a step or a message
+#: langfw.c
+msgid "Give another name."
+msgstr "Вкажіть іншу назву."
+
+#. a language built into the firmware file: a step or a message
+#: langfw.c
+msgid "The file's name is too long."
+msgstr "Назва файлу задовга."
+
+#. a language built into the firmware file: a step or a message
+#: langfw.c
+msgid "%s could not be written."
+msgstr "Не вдалося записати %s."
+
+#. a language built into the firmware file: a step or a message
+#: langfw.c
+msgid "%s could not be given its name."
+msgstr "Не вдалося дати %s його назву."
+
+#. a language built into the firmware file: a step or a message
+#: langfw.c
+msgid "Made on this computer from the signed release."
+msgstr "Створено на цьому компʼютері з підписаного випуску."
+
+#. a language built into the firmware file: a step or a message
+#: langfw.c
+msgid "The file itself is not signed."
+msgstr "Сам файл не підписано."
+
+#. a language built into the firmware file: a step or a message
+#: langfw.c
+msgid "Made on this computer from a release that is not signed."
+msgstr "Створено на цьому компʼютері з непідписаного випуску."
+
+#. a language built into the firmware file: a step or a message · Firmware file: what to do next
+#: langfw.c langfw.h
+msgid "Write it from System > Backup / Flash Firmware on the module's pages."
+msgstr "Запишіть його в «Система» > «Рез. копіювання / Перепрош» на сторінках модуля."
+
+#. a language built into the firmware file: a step or a message
+#: langfw.c
+msgid "No file was written."
+msgstr "Файл не записано."
+
+#. connecting: a message
+#: net.c
+msgid "%s port %s refused the connection."
+msgstr "%s відхилив зʼєднання на порту %s."
+
+#. connecting: a message
+#: net.c
+msgid "No route to %s: is the module powered and on this computer's network?"
+msgstr "Немає маршруту до %s: чи модуль увімкнено і чи він у мережі цього компʼютера?"
+
+#. connecting: a message
+#: net.c
+msgid "%s port %s cannot be reached."
+msgstr "%s, порт %s: недоступний."
+
+#. connecting: a message
+#: net.c
+msgid "The address %s cannot be resolved."
+msgstr "Не вдалося визначити адресу %s."
+
+#. connecting: a message
+#: net.c
+msgid "No answer from %s port %s."
+msgstr "Немає відповіді від %s, порт %s."
+
+#. connecting: a message
+#: net.c
+msgid "No answer from %s port %s within %d s."
+msgstr "Немає відповіді від %s, порт %s, протягом %d с."
+
+#. connecting: a message
+#: net.c
+msgid "Cannot open a socket."
+msgstr "Не вдалося відкрити сокет."
+
+#. connecting: a message
+#: net.c
+msgid "Cannot listen on 127.0.0.1 port %d."
+msgstr "Не вдалося прослуховувати 127.0.0.1, порт %d."
+
+#. the release cannot be read: the cause
+#: rel_7z.c
+msgid "%s: block %d is packed by coders this program does not decode (BCJ2 or encryption)."
+msgstr "%s: блок %d запаковано способом, який ця програма не розпаковує (BCJ2 або шифрування)."
+
+#. the release cannot be read: the cause
+#: rel_7z.c
+msgid "%s: block %d lies outside the archive (a cut download?)."
+msgstr "%s: блок %d лежить поза архівом (завантажено не повністю?)."
+
+#. the release cannot be read: the cause
+#: rel_7z.c
+msgid "%s: block %d's sizes disagree."
+msgstr "%s: розміри блока %d не узгоджуються."
+
+#. the release cannot be read: the cause
+#: rel_7z.c
+msgid "%s: block %d's coder properties are not valid."
+msgstr "%s: властивості розпакувальника блока %d неправильні."
+
+#. the release cannot be read: the cause
+#: rel_7z.c
+msgid "%s: block %d: the decoder did not start (%d)."
+msgstr "%s: блок %d: розпакувальник не запустився (%d)."
+
+#. the release cannot be read: the cause
+#: rel_7z.c
+msgid "%s: block %d does not decode to its size (a damaged archive)."
+msgstr "%s: блок %d розпаковується не у свій розмір (архів пошкоджено)."
+
+#. the release cannot be read: the cause
+#: rel_7z.c
+msgid "%s: block %d fails its CRC (a damaged archive)."
+msgstr "%s: блок %d не проходить перевірку CRC (архів пошкоджено)."
+
+#. the release cannot be read: the cause
+#: rel_7z.c
+msgid "%s: its list of files is damaged."
+msgstr "%s: список файлів пошкоджено."
+
+#. the release cannot be read: the cause
+#: rel_7z.c
+msgid "%s: it lists more files than its blocks hold."
+msgstr "%s: у списку більше файлів, ніж містять блоки."
+
+#. the release cannot be read: the cause
+#: rel_7z.c
+msgid "%s is not a 7z archive."
+msgstr "%s — не архів 7z."
+
+#. the release cannot be read: the cause
+#: rel_7z.c
+msgid "%s: its start header fails its CRC (a damaged archive)."
+msgstr "%s: початковий заголовок не проходить перевірку CRC (архів пошкоджено)."
+
+#. the release cannot be read: the cause
+#: rel_7z.c
+msgid "%s: its header lies outside the archive (a cut download?)."
+msgstr "%s: заголовок лежить поза архівом (завантажено не повністю?)."
+
+#. the release cannot be read: the cause
+#: rel_7z.c
+msgid "%s: its header fails its CRC (a damaged archive)."
+msgstr "%s: заголовок не проходить перевірку CRC (архів пошкоджено)."
+
+#. the release cannot be read: the cause
+#: rel_7z.c
+msgid "%s: its encoded header is damaged."
+msgstr "%s: закодований заголовок пошкоджено."
+
+#. the release cannot be read: the cause
+#: rel_7z.c
+msgid "%s: its header is not one this program reads."
+msgstr "%s: такого заголовка ця програма не читає."
+
+#. the release cannot be read: the cause
+#: rel_7z.c
+msgid "%s: its header is damaged."
+msgstr "%s: заголовок пошкоджено."
+
+#. the release cannot be read: the cause
+#: rel_7z.c
+msgid "%s: %s lies outside its block."
+msgstr "%s: %s лежить поза своїм блоком."
+
+#. the release cannot be read: the cause
+#: rel_7z.c
+msgid "%s: %s fails its CRC in the archive (a damaged archive)."
+msgstr "%s: %s не проходить перевірку CRC в архіві (архів пошкоджено)."
+
+#. the release cannot be read: the cause
+#: rel_zip.c
+msgid "%s is not a zip archive (too short)."
+msgstr "%s — не архів zip (закороткий)."
+
+#. the release cannot be read: the cause
+#: rel_zip.c
+msgid "%s is not a zip archive (no end record)."
+msgstr "%s — не архів zip (немає кінцевого запису)."
+
+#. the release cannot be read: the cause
+#: rel_zip.c
+msgid "%s: a ZIP64 or damaged archive (its central directory is not where it says)."
+msgstr "%s: архів ZIP64 або пошкоджений (центральний каталог не там, де вказано)."
+
+#. the release cannot be read: the cause
+#: rel_zip.c
+msgid "%s: entry %d of its central directory is damaged."
+msgstr "%s: запис %d центрального каталогу пошкоджено."
+
+#. the release cannot be read: the cause
+#: rel_zip.c
+msgid "%s: entry %d's name runs past the central directory."
+msgstr "%s: назва запису %d виходить за межі центрального каталогу."
+
+#. the release cannot be read: the cause
+#: rel_zip.c
+msgid "%s: %s is encrypted or packed by a method this program does not read."
+msgstr "%s: %s зашифровано або запаковано способом, якого ця програма не читає."
+
+#. the release cannot be read: the cause
+#: rel_zip.c
+msgid "%s: %s's local header is damaged."
+msgstr "%s: локальний заголовок %s пошкоджено."
+
+#. the release cannot be read: the cause
+#: rel_zip.c
+msgid "%s: %s runs past the end of the archive (a cut download?)."
+msgstr "%s: %s виходить за кінець архіву (завантажено не повністю?)."
+
+#. the release cannot be read: the cause
+#: rel_zip.c
+msgid "%s: %s's sizes disagree."
+msgstr "%s: розміри %s не узгоджуються."
+
+#. the release cannot be read: the cause
+#: rel_zip.c
+msgid "The deflate decoder did not start."
+msgstr "Розпакувальник deflate не запустився."
+
+#. the release cannot be read: the cause
+#: rel_zip.c
+msgid "%s: %s does not inflate to its size (a damaged archive)."
+msgstr "%s: %s розпаковується не у свій розмір (архів пошкоджено)."
+
+#. the release cannot be read: the cause
+#: rel_zip.c
+msgid "%s: %s fails its CRC-32 in the archive (a damaged archive)."
+msgstr "%s: %s не проходить перевірку CRC-32 в архіві (архів пошкоджено)."
+
+#. the release: a message
+#: release.c
+msgid "The release has no %s."
+msgstr "У випуску немає %s."
+
+#. the release: a message
+#: release.c
+msgid "%s/%s could not be read."
+msgstr "Не вдалося прочитати %s/%s."
+
+#. the release: a message
+#: release.c
+msgid "The release's SHA256SUMS does not list %s."
+msgstr "У SHA256SUMS випуску немає %s."
+
+#. the release: a message
+#: release.c
+msgid "It is not used."
+msgstr "Файл не використовується."
+
+#. the release: a message
+#: release.c
+msgid "%s is not the file the release's SHA256SUMS names (sha256 %s…, the list says %s…)."
+msgstr "%s — не той файл, який вказано в SHA256SUMS випуску (sha256 %s…, у списку %s…)."
+
+#. the release: a message
+#: release.c
+msgid "%s is not a complete Peter-Pon release."
+msgstr "%s — неповний випуск Peter-Pon."
+
+#. the release: a message
+#: release.c
+msgid "Download the release again."
+msgstr "Завантажте випуск ще раз."
+
+#. the release: a message
+#: release.c
+msgid "%s holds more than one release."
+msgstr "%s містить більше ніж один випуск."
+
+#. the release: a message
+#: release.c
+msgid "The firmware image in %s is damaged or incomplete."
+msgstr "Образ прошивки в %s пошкоджений або неповний."
+
+#. the release: a message
+#: release.c
+msgid "The release's image is not Peter-Pon's (its kernel is named '%s')."
+msgstr "Образ випуску — не Peter-Pon (його ядро називається «%s»)."
+
+#. the release: a message
+#: release.c
+msgid "The release's image is %s, its manifest says %s."
+msgstr "Образ випуску — %s, а в його маніфесті вказано %s."
+
+#. the release: a message
+#: release.c
+msgid "%s does not exist."
+msgstr "%s не існує."
+
+#. the release: a message
+#: release.c
+msgid "%s could not be read, or is larger than a release."
+msgstr "%s не вдалося прочитати, або файл більший за випуск."
+
+#. the release: a message
+#: release.c
+msgid "%s is a firmware file, not a release."
+msgstr "%s — це файл прошивки, а не випуск."
+
+#. the release: a message
+#: release.c
+msgid "On a module that runs Peter-Pon it is written from System > Backup / Flash Firmware."
+msgstr "На модулі, де працює Peter-Pon, його записують через «Система» > «Рез. копіювання / Перепрош»."
+
+#. the release: a message
+#: release.c
+msgid "Here, choose the release as you received it (.7z or .zip): its languages can be chosen on the Install page."
+msgstr "Тут виберіть випуск у тому вигляді, у якому ви його отримали (.7z або .zip): мови можна вибрати на сторінці «Встановлення»."
+
+#. the release: a message
+#: release.c
+msgid "%s is not a Peter-Pon release (a .7z or .zip as you received it)."
+msgstr "%s — не випуск Peter-Pon (.7z або .zip у тому вигляді, у якому ви його отримали)."
+
+#. the release: a message
+#: release.c
+msgid "IMAGES.manifest is not the file the release's SHA256SUMS names."
+msgstr "IMAGES.manifest — не той файл, який вказано в SHA256SUMS випуску."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "the firmware image"
+msgstr "образ прошивки"
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "Peter-Pon %s"
+msgstr "Peter-Pon %s"
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "(its release not named)"
+msgstr "(випуск не названо)"
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "the vendor's firmware or a community build"
+msgstr "прошивка виробника або збірка спільноти"
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "something this program could not read"
+msgstr "щось, чого ця програма не змогла прочитати"
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "its size not said"
+msgstr "розмір не вказано"
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "%s (holds no firmware image)"
+msgstr "%s (образу прошивки немає)"
+
+#. the plan: a line, or a message
+#. An image, and what it holds now.
+#: seq.c
+msgid "%s (now %s)"
+msgstr "%s (зараз %s)"
+
+#. the plan: a line, or a message
+#. An image, and what it holds now.
+#: seq.c
+msgid "%s (now %s, with its settings)"
+msgstr "%s (зараз %s, зі своїми налаштуваннями)"
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "To install without them, choose English alone."
+msgstr "Щоб встановити без них, виберіть лише англійську."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The module has %s now."
+msgstr "Зараз на модулі є %s."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "What %s holds now (%s) is replaced; afterwards it exists only in the backup folder."
+msgstr "Те, що зараз містить %s (%s), буде замінено; після цього воно існуватиме лише в папці резервної копії."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "What %s holds now (%s) is replaced, and no backup of it was made."
+msgstr "Те, що зараз містить %s (%s), буде замінено, а резервної копії не створено."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The firmware file of Peter-Pon %s with %s built in, %s, made on this computer from the signed release and read back (sha256 %s)."
+msgstr "Файл прошивки Peter-Pon %s із вбудованим: %s, %s, створено на цьому компʼютері з підписаного випуску й перечитано (sha256 %s)."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The firmware file of Peter-Pon %s with %s built in, %s, made on this computer and read back (sha256 %s)."
+msgstr "Файл прошивки Peter-Pon %s із вбудованим: %s, %s, створено на цьому компʼютері й перечитано (sha256 %s)."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "Save the settings of %s into the backup folder (%d files)."
+msgstr "Зберегти налаштування %s у папку резервної копії (файлів: %d)."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "Save the settings of %s into the backup folder."
+msgstr "Зберегти налаштування %s у папку резервної копії."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "Partition %s"
+msgstr "Розділ %s"
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "the new firmware"
+msgstr "нова прошивка"
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "its copy from the backup"
+msgstr "його копія з резервної копії"
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "the firmware's own copy of %s (%s) and its settings"
+msgstr "власна копія %s (%s) від прошивки та її налаштування"
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "read back before it is marked bootable"
+msgstr "перечитується, перш ніж її позначать придатною для запуску"
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "with this image's settings, read back before it is marked bootable; the module works on meanwhile"
+msgstr "з налаштуваннями цього образу, перечитується, перш ніж її позначать придатною для запуску; модуль тим часом працює"
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "read back before it is marked bootable; the module works on meanwhile"
+msgstr "перечитується, перш ніж її позначать придатною для запуску; модуль тим часом працює"
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "read back after writing"
+msgstr "перечитується після запису"
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "keeps the existing settings"
+msgstr "зберігає наявні налаштування"
+
+#. the plan: a line, or a message
+#. How a region is written: the name of a program.
+#: seq.c
+msgid "by %s"
+msgstr "через %s"
+
+#. the plan: a line, or a message
+#. A line of the plan: what is written to · what · its size · how. Only the punctuation is yours.
+#: seq.c
+msgid "%s — %s, %s, %s."
+msgstr "%s — %s, %s, %s."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "It holds this already and is not written again."
+msgstr "Там це вже є, вдруге не записується."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The module restarts into Peter-Pon %s from %s, with the settings of that moment."
+msgstr "Модуль перезавантажується в Peter-Pon %s з %s, з налаштуваннями на той момент."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The module restarts into Peter-Pon %s from %s."
+msgstr "Модуль перезавантажується в Peter-Pon %s з %s."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The module restarts into Peter-Pon %s."
+msgstr "Модуль перезавантажується в Peter-Pon %s."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "Restore the saved settings into %s, then restart."
+msgstr "Відновити збережені налаштування в %s, потім перезавантажити."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "Set the module's pages to %s."
+msgstr "Задати мову сторінок модуля: %s."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "%s — the firmware's own copy of %s and its settings; read back before it is marked bootable."
+msgstr "%s — власна копія %s від прошивки та її налаштування; перечитується, перш ніж її позначать придатною для запуску."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "Both images end up holding Peter-Pon."
+msgstr "У підсумку обидва образи містять Peter-Pon."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "Once step %d has started, going back to the firmware that runs now means restoring it from the backup folder."
+msgstr "Щойно почнеться крок %d, повернутися до прошивки, що працює зараз, можна буде лише відновленням із папки резервної копії."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "If the run stops before step %d, this still starts the firmware that ran before:"
+msgstr "Якщо виконання зупиниться до кроку %d, це ще запустить прошивку, що працювала раніше:"
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The way back above holds until the copy."
+msgstr "Шлях назад, указаний вище, діє до копіювання."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "Switch active image — %s starts on the next restart; %s runs until then."
+msgstr "Перемкнути активний образ — %s запускається під час наступного перезавантаження; доти працює %s."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "Peter-Pon starts with its own defaults and this module's factory identity."
+msgstr "Peter-Pon починає з власними типовими значеннями та заводськими ідентифікаційними даними цього модуля."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The firmware's copy carries them into the other image."
+msgstr "Копія прошивки переносить їх в інший образ."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "This image's settings go with the copy: the firmware's own copy writes them into %s with the firmware."
+msgstr "Налаштування цього образу йдуть із копією: прошивка записує їх у %s разом із собою."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "This image's settings go along into %s."
+msgstr "Налаштування цього образу переносяться в %s."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The module's Flash page can start it later with the settings of that moment."
+msgstr "Сторінка «Флеш-памʼять» модуля може запустити його пізніше з налаштуваннями на той момент."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "This image's settings are carried into the new one (OpenWrt's settings archive, kept in the backup folder)."
+msgstr "Налаштування цього образу переносяться в новий (архів налаштувань OpenWrt, зберігається в папці резервної копії)."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The new image starts with Peter-Pon's own defaults and this module's factory identity; %s keeps its own."
+msgstr "Новий образ починає з власними типовими значеннями Peter-Pon і заводськими ідентифікаційними даними цього модуля; %s зберігає свої."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The existing settings are kept, and copied into the other image."
+msgstr "Наявні налаштування зберігаються й копіюються в інший образ."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The existing settings are kept."
+msgstr "Наявні налаштування зберігаються."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "Choose %s on its pages once it runs: System > System > Language and Style."
+msgstr "Коли він запрацює, виберіть %s на його сторінках: «Система» > «Система» > «Мова та стиль»."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The new firmware is without %s, which the module has now."
+msgstr "У новій прошивці немає %s, що зараз є на модулі."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The new firmware is without %s, which this release does not have."
+msgstr "У новій прошивці немає %s: цей випуск їх не має."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "This release cannot take %s into its firmware."
+msgstr "Цей випуск не може вбудувати %s у свою прошивку."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "To add it once it runs: System > Software > Upload Package on the module's pages, with its file in images/lang from the release."
+msgstr "Щоб додати її, коли він запрацює: «Система» > «Програмне забезпечення» > «Вивантажити пакет» на сторінках модуля, файл — у images/lang випуску."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "This image's settings could not be saved."
+msgstr "Не вдалося зберегти налаштування цього образу."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "Without them: --no-carry."
+msgstr "Без них: --no-carry."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The saved settings could not be written to %s, or a file of that name is there."
+msgstr "Збережені налаштування не вдалося записати в %s, або там уже є файл із такою назвою."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "another flash task holds the images."
+msgstr "образи зайняті іншим завданням флеш-памʼяті."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "Wait for it to finish on the module, then run the installation again"
+msgstr "Зачекайте, доки воно завершиться на модулі, а потім запустіть встановлення ще раз"
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "Peter-Pon %s is installed and runs from %s."
+msgstr "Peter-Pon %s встановлено, він працює з %s."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The steps after this one were not done."
+msgstr "Кроків після цього не виконано."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "the saved settings could not be read on this computer"
+msgstr "не вдалося прочитати збережені налаштування на цьому компʼютері"
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "the saved settings could not be sent to the module"
+msgstr "не вдалося надіслати збережені налаштування на модуль"
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "the module could not restore the saved settings"
+msgstr "модуль не зміг відновити збережені налаштування"
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "%s Peter-Pon runs there with its own defaults."
+msgstr "%s Peter-Pon працює там із власними типовими значеннями."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The saved settings were not restored: they are in %s."
+msgstr "Збережені налаштування не відновлено: вони в %s."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The settings were restored in %s and the module restarted, but it did not answer at %s within %d s."
+msgstr "Налаштування відновлено в %s, модуль перезавантажився, але не відповів за адресою %s протягом %d с."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The module did not come back after the restart that applies the settings."
+msgstr "Модуль не повернувся після перезавантаження, яке застосовує налаштування."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "%d of %d files of settings arrived in %s."
+msgstr "Файлів налаштувань перенесено: %d із %d, у %s."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The identity values are set as in the image they came from"
+msgstr "Ідентифікаційні дані задано такими, як в образі, з якого вони походять"
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The identity values are NOT set as in the image they came from"
+msgstr "Ідентифікаційні дані НЕ такі, як в образі, з якого вони походять"
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "Peter-Pon %s runs from %s, but this image's settings did not all arrive."
+msgstr "Peter-Pon %s працює з %s, але не всі налаштування цього образу перенесено."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The saved settings are in %s."
+msgstr "Збережені налаштування — у %s."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The set-up can put the values in again."
+msgstr "Значення можна ввести знову під час налаштування."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "Peter-Pon %s runs from %s."
+msgstr "Peter-Pon %s працює з %s."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "%s is unchanged: it holds %s."
+msgstr "%s не змінено: у ньому %s."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The firmware gave no plan for its copy."
+msgstr "Прошивка не склала плану для своєї копії."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The firmware refuses its copy."
+msgstr "Прошивка відмовляється копіювати себе."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The firmware did not start its copy."
+msgstr "Прошивка не почала копіювати себе."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The firmware's copy could not be followed."
+msgstr "Не вдалося простежити за копіюванням прошивки."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The firmware's copy did not finish."
+msgstr "Копіювання прошивки не завершилося."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The firmware's copy did not finish (its state: %s)."
+msgstr "Копіювання прошивки не завершилося (його стан: %s)."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "%s is marked not bootable."
+msgstr "%s позначено непридатним для запуску."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The firmware's copy did not finish within %d s."
+msgstr "Копіювання прошивки не завершилося за %d с."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "%s now holds a copy of %s, with its settings, read back by the firmware"
+msgstr "Тепер %s містить копію %s з її налаштуваннями, перечитану прошивкою"
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The steps after this one were not made."
+msgstr "Кроків після цього не виконано."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "it gave no answer"
+msgstr "відповіді не надійшло"
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The image switch had no effect."
+msgstr "Перемикання образу не подіяло."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "Peter-Pon %s is installed and runs; it also starts next."
+msgstr "Peter-Pon %s встановлено, він працює; він же запускається наступним."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "Restoring the saved settings into %s"
+msgstr "Відновлюються збережені налаштування в %s"
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The module restarts so that the settings apply"
+msgstr "Модуль перезавантажується, щоб застосувати налаштування"
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "Checking the restored settings"
+msgstr "Перевіряються відновлені налаштування"
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "Setting the language of the module's pages"
+msgstr "Задається мова сторінок модуля"
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "Copying %s into %s"
+msgstr "%s копіюється в %s"
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "Making %s start next"
+msgstr "Наступним для запуску призначається %s"
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The image that starts is chosen here only on a module that runs Peter-Pon, and this one does not."
+msgstr "Тут вибирають образ для запуску лише на модулі, де працює Peter-Pon, а на цьому він не працює."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The firmware gave no image state."
+msgstr "Прошивка не повідомила стану образів."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "This module has a single firmware image."
+msgstr "Цей модуль має єдиний образ прошивки."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "%s starts already at the next restart."
+msgstr "%s і так запуститься під час наступного перезавантаження."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "The switch makes the other image (%s) start next; %s runs now."
+msgstr "Після перемикання наступним запускається інший образ (%s); зараз працює %s."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "%s is not an image the firmware would start (%s)."
+msgstr "%s — не той образ, який прошивка могла б запустити (%s)."
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "Switch active image — %s starts next"
+msgstr "Перемкнути активний образ — наступним запускається %s"
+
+#. the plan: a line, or a message
+#: seq.c
+msgid "each image keeps its own; the one that starts brings its own"
+msgstr "кожен образ зберігає власні; діють ті, що належать запущеному"
+
+#. Set up: a step or a message
+#: setup.c
+msgid "name servers"
+msgstr "сервери імен"
+
+#. Set up: a step or a message
+#: setup.c
+msgid "GPON serial number"
+msgstr "серійний номер GPON"
+
+#. Set up: a step or a message
+#: setup.c
+msgid "PLOAM password format (text or hex)"
+msgstr "формат пароля PLOAM (text або hex)"
+
+#. Set up: a step or a message
+#: setup.c
+msgid "MAC address (toward the OLT)"
+msgstr "MAC-адреса (у бік OLT)"
+
+#. Set up: a step or a message
+#: setup.c
+msgid "%s holds a quote, a backslash or a control character, which the module's settings cannot carry."
+msgstr "%s містить лапку, зворотну скісну риску або керівний символ, які налаштування модуля не можуть передати."
+
+#. Set up: a step or a message
+#: setup.c
+msgid "Give such a PLOAM password in its hex form."
+msgstr "Вкажіть такий пароль PLOAM у шістнадцятковому вигляді."
+
+#. Set up: a step or a message
+#: setup.c
+msgid "%s cannot be removed, only changed."
+msgstr "%s неможливо видалити, лише змінити."
+
+#. Set up: a step or a message
+#: setup.c
+msgid "The name server '%s' is not an IPv4 address."
+msgstr "Сервер імен «%s» — не адреса IPv4."
+
+#. Set up: a step or a message
+#: setup.c
+msgid "%s could not be read."
+msgstr "Не вдалося прочитати %s."
+
+#. Set up: a step or a message
+#: setup.c
+msgid "Nothing to change."
+msgstr "Змінювати нічого."
+
+#. Set up: a step or a message
+#: setup.c
+msgid "Checking the values"
+msgstr "Перевіряються значення"
+
+#. Set up: a step or a message
+#: setup.c
+msgid "Storing the settings"
+msgstr "Зберігаються налаштування"
+
+#. Set up: a step or a message
+#: setup.c
+msgid "Setting the module password"
+msgstr "Задається пароль модуля"
+
+#. Set up: a step or a message
+#: setup.c
+msgid "Applying the settings"
+msgstr "Застосовуються налаштування"
+
+#. Set up: a step or a message
+#: setup.c
+msgid "Reading the settings back"
+msgstr "Перечитуються налаштування"
+
+#. Set up: a step or a message
+#: setup.c
+msgid "Waiting for the module at %s"
+msgstr "Очікується модуль за адресою %s"
+
+#. Set up: a step or a message
+#: setup.c
+msgid "Reading what the module holds now"
+msgstr "Зчитується, що модуль містить зараз"
+
+#. Set up: a step or a message
+#: setup.c
+msgid "The module's check of the values did not run."
+msgstr "Перевірку значень модулем не виконано."
+
+#. Set up: a step or a message
+#: setup.c
+msgid "The module's own check of the values did not run: it ended with code %d and named no value."
+msgstr "Власну перевірку значень модулем не виконано: вона завершилася з кодом %d і не назвала жодного значення."
+
+#. Set up: a step or a message
+#: setup.c
+msgid "Storing the settings failed."
+msgstr "Не вдалося зберегти налаштування."
+
+#. Set up: a step or a message
+#: setup.c
+msgid "What the module holds is unknown: run set-up again to read its state."
+msgstr "Що містить модуль, невідомо: запустіть налаштування ще раз, щоб прочитати його стан."
+
+#. Set up: a step or a message
+#: setup.c
+msgid "The module password was not set."
+msgstr "Пароль модуля не задано."
+
+#. Set up: a step or a message
+#: setup.c
+msgid "The other settings are stored but not yet applied: run set-up again."
+msgstr "Інші налаштування збережено, але ще не застосовано: запустіть налаштування ще раз."
+
+#. Set up: a step or a message
+#: setup.c
+msgid "The settings are stored and applied, and the module moved to %s (netmask %s), where it did not answer within %d s."
+msgstr "Налаштування збережено й застосовано, і модуль перейшов на %s (маска %s), де не відповів протягом %d с."
+
+#. Set up: a step or a message
+#: setup.c
+msgid "Reach it from a computer on that network: give this computer an address in the same subnet, or connect it where the router serves that subnet."
+msgstr "Зверніться до нього з компʼютера в тій мережі: дайте цьому компʼютеру адресу в тій самій підмережі або підʼєднайте його там, де цю підмережу обслуговує маршрутизатор."
+
+#. Set up: a step or a message
+#: setup.c
+msgid "Then run: ponfigurator detect %s."
+msgstr "Потім запустіть: ponfigurator detect %s."
+
+#. Set up: a step or a message
+#: setup.c
+msgid "One or more settings did not read back as sent."
+msgstr "Одне або кілька перечитаних налаштувань відрізняються від надісланих."
+
+#. Set up: a step or a message
+#: setup.c
+msgid "Check the marked items and apply them again."
+msgstr "Перевірте позначене й застосуйте ще раз."
+
+#. Set up: a step or a message
+#: setup.c
+msgid "Set-up is for a module that runs Peter-Pon, and this one runs %s."
+msgstr "Налаштування призначене для модуля, де працює Peter-Pon, а на цьому працює %s."
+
+#. the connection: a message
+#: tr.c
+msgid "The address %s is not host, host:port or [v6]:port."
+msgstr "Адреса %s не має вигляду host, host:port або [v6]:port."
+
+#. the connection: a message
+#: tr.c
+msgid "The connection to the module is gone."
+msgstr "Зʼєднання з модулем зникло."
+
+#. the connection: a message
+#: tr.c
+msgid "Nothing moved for %d s."
+msgstr "Нічого не змінювалося протягом %d с."
+
+#. the connection: a message
+#: tr.c
+msgid "It does not fit in the module's memory: it needs %d KB, and %d KB are free."
+msgstr "Не вміщується в памʼять модуля: потрібно %d КБ, вільно %d КБ."
+
+#. the connection: a message
+#: tr.c
+msgid "Restart the module and run this again."
+msgstr "Перезавантажте модуль і запустіть це ще раз."
+
+#. the connection: a message
+#: tr.c
+msgid "Writing %s on the module failed."
+msgstr "Не вдалося записати %s на модуль."
+
+#. the connection: a message
+#: tr.c
+msgid "%s on the module (md5 %s) is not what was sent (md5 %s)."
+msgstr "%s на модулі (md5 %s) — не те, що надіслано (md5 %s)."
+
+#. the connection: a message
+#: tr.c
+msgid "Reading %s on the module failed."
+msgstr "Не вдалося прочитати %s на модулі."
+
+#. the connection: a message
+#: tr.c
+msgid "What arrived of %s (md5 %s) is not what the module read (md5 %s)."
+msgstr "Отримане з %s (md5 %s) — не те, що прочитав модуль (md5 %s)."
+
+#. the connection: a message
+#: tr.c
+msgid "it has no fifo in its /tmp"
+msgstr "у його /tmp немає fifo"
+
+#. the connection: a message
+#: tr.c
+msgid "Reading %s on the module was stopped here."
+msgstr "Читання %s на модулі зупинено тут."
+
+#. the connection: a message
+#: tr_menu.c
+msgid "The module's menu did not answer as this program knows it."
+msgstr "Меню модуля відповіло не так, як знає ця програма."
+
+#. the connection: a message
+#: tr_menu.c
+msgid "The module's own menu refused the login %s, and the one it is delivered with."
+msgstr "Власне меню модуля відхилило вхід %s і той, з яким модуль постачається."
+
+#. the connection: a message
+#: tr_menu.c
+msgid "Reading from the module failed: the session ended."
+msgstr "Не вдалося прочитати з модуля: сеанс завершився."
+
+#. the connection: a message
+#: tr_menu.c
+msgid "The command did not arrive whole on the module."
+msgstr "Команда дійшла до модуля не повністю."
+
+#. the connection: a message
+#: tr_menu.c
+msgid "What the module sent did not arrive whole."
+msgstr "Надіслане модулем надійшло не повністю."
+
+#. the connection: a message
+#: tr_menu.c tr_ssh.c
+msgid "The module did not start the command."
+msgstr "Модуль не запустив команду."
+
+#. the connection: a message
+#: tr_menu.c
+msgid "This computer's network could not be used."
+msgstr "Не вдалося використати мережу цього компʼютера."
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "The module did not open a channel."
+msgstr "Модуль не відкрив каналу."
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "Sending to the module failed."
+msgstr "Не вдалося надіслати на модуль."
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "The module's channel closed early."
+msgstr "Канал модуля закрився зарано."
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "Reading from the module failed."
+msgstr "Не вдалося прочитати з модуля."
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "The module did not open a terminal."
+msgstr "Модуль не відкрив термінала."
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "The module answers over SSH, but with no shell."
+msgstr "Модуль відповідає через SSH, але без оболонки."
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "If it has just started, wait a minute and try again."
+msgstr "Якщо він щойно запустився, зачекайте хвилину і спробуйте ще раз."
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "The SSH library could not start."
+msgstr "Бібліотека SSH не змогла запуститися."
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "The SSH library could not start a session."
+msgstr "Бібліотека SSH не змогла почати сеанс."
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "The SSH handshake did not finish in time."
+msgstr "Узгодження SSH не завершилося вчасно."
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "The SSH handshake with the module failed."
+msgstr "Узгодження SSH з модулем не вдалося."
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "The module did not say how to log in."
+msgstr "Модуль не повідомив, як увійти."
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "the key"
+msgstr "ключем"
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "the password"
+msgstr "паролем"
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "The module offers no login this program can use (it offers: %s)."
+msgstr "Модуль не пропонує способу входу, який може використати ця програма (він пропонує: %s)."
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "The module refused the login %s with %s."
+msgstr "Модуль відхилив вхід %s %s."
+
+#. the connection: a message
+#: tr_ssh.c
+msgid "the login failed (libssh2 error %d)"
+msgstr "вхід не вдався (помилка libssh2 %d)"
+
+#. The module: why it can or cannot be installed
+#: verdict.c
+msgid "Peter-Pon %s runs on this module."
+msgstr "На цьому модулі працює Peter-Pon %s."
+
+#. The module: why it can or cannot be installed
+#: verdict.c
+msgid "The board is %s (%s)."
+msgstr "Плата — %s (%s)."
+
+#. The module: why it can or cannot be installed
+#: verdict.c
+msgid "The module's partition table could not be read."
+msgstr "Не вдалося прочитати таблицю розділів модуля."
+
+#. The module: why it can or cannot be installed
+#: verdict.c
+msgid "This module's boot loader and flash layout are not recognised."
+msgstr "Завантажувач і розмітку флеш-памʼяті цього модуля не розпізнано."
+
+#. The module: why it can or cannot be installed
+#: verdict.c
+msgid "Its boot loader and its flash map name two different boards."
+msgstr "Його завантажувач і карта флеш-памʼяті називають дві різні плати."
+
+#. The module: why it can or cannot be installed
+#: verdict.c
+msgid "%s is not supported by this program."
+msgstr "%s не підтримується цією програмою."
+
+#. The module: why it can or cannot be installed
+#: verdict.c
+msgid "Its boot settings could not be read."
+msgstr "Не вдалося прочитати його параметри запуску."
+
+#. The module: why it can or cannot be installed
+#: verdict.c
+msgid "This module is not supported by this program."
+msgstr "Цей модуль не підтримується цією програмою."
+
+#. About
+#: README.md
+msgid "It puts Peter-Pon on a GPON SFP module and sets it up afterwards."
+msgstr "Встановлює Peter-Pon на модуль GPON SFP, а потім налаштовує його."
+
+#. About: what a library is for
+#: SOURCES.txt
+msgid "the SSH client"
+msgstr "клієнт SSH"
+
+#. About: what a library is for
+#: SOURCES.txt
+msgid "used here under GPL-2.0-or-later: libssh2's cryptography, MD5"
+msgstr "тут використовується на умовах GPL-2.0-or-later: криптографія libssh2, MD5"
+
+#. About: what a library is for
+#: SOURCES.txt
+msgid "libssh2's compression, the firmware's package records"
+msgstr "стиснення для libssh2, записи пакетів прошивки"
+
+#. About: what a library is for
+#: SOURCES.txt
+msgid "its liblzma: the release .7z's decoding, the compression of the firmware's file system"
+msgstr "її liblzma: розпакування .7z випуску, стиснення файлової системи прошивки"
+
+#. About: what a library is for
+#: SOURCES.txt
+msgid "its curve25519.c only, TweetNaCl as dropbear keeps it: Ed25519 and X25519 for libssh2"
+msgstr "лише її curve25519.c, TweetNaCl у версії dropbear: Ed25519 і X25519 для libssh2"
+
+#. About: what a library is for
+#: SOURCES.txt
+msgid "the compiler; its musl (MIT) and mingw-w64 C libraries and its runtime are linked into the programs"
+msgstr "компілятор; його бібліотеки C musl (MIT) і mingw-w64 та середовище виконання вбудовано в програми"
+
+#. About: beside the link
+#: about.js
+msgid "the project's chat: questions, help and news"
+msgstr "чат проєкту: запитання, допомога й новини"
+
+#. About: credits
+#: about.js
+msgid "for the firmwares he released for the MA5671A and its sister modules — among them 基于新版固件修改 (beta 2026.08.14), whose userland Peter-Pon started from — and his omci-utils, the base our omci-utils-ng grew from; and for testing Peter-Pon on his own fibre."
+msgstr "за прошивки, які він випустив для MA5671A та споріднених модулів, — серед них 基于新版固件修改 (beta 2026.08.14), з програм якої почався Peter-Pon, — і за його omci-utils, основу, з якої виросли наші omci-utils-ng; а також за випробування Peter-Pon на власному волокні."
+
+#. About: credits
+#: about.js
+msgid "for working out the complete instruction set of the chip's packet engine, writing a compiler for it and a fully working layer-3 acceleration firmware for that engine, with its tooling — to be included in Peter-Pon at a later time; and for testing Peter-Pon on his own fibre: his reports found real bugs."
+msgstr "за розкриття повного набору інструкцій пакетного процесора мікросхеми, за компілятор для нього і повністю робочу прошивку апаратного прискорення рівня 3 з інструментами до неї, які згодом увійдуть до Peter-Pon; а також за випробування Peter-Pon на власному волокні: його звіти виявили справжні помилки."
+
+#. About: credits
+#: about.js
+msgid "for his careful review of the first public release — two reports that made the firmware safer, and the project's first pull requests, six fixes, all merged; and for testing Peter-Pon on his own fibre."
+msgstr "за ретельну перевірку першого публічного випуску — два звіти, які зробили прошивку безпечнішою, і перші pull request проєкту: шість виправлень, усі прийнято; а також за випробування Peter-Pon на власному волокні."
+
+#. About: credits
+#: about.js
+msgid "for creating Claude, the AI that built this firmware together with us — this project would not have been possible without it."
+msgstr "за створення Claude — ШІ, який збудував цю прошивку разом із нами; без нього цей проєкт був би неможливий."
+
+#. About: credits
+#: about.js
+msgid "for creating Grok, and for the compute Claude runs on."
+msgstr "за створення Grok і за обчислювальні потужності, на яких працює Claude."
+
+#. About: credits
+#: about.js
+msgid "for creating Gemini: Gemini Carbon, along with Neon agents, reviewed the code and the release with us."
+msgstr "за створення Gemini: Gemini Carbon разом з агентами Neon перевіряв із нами код і випуск."
+
+#. About: credits
+#: about.js
+msgid "for creating Astra, which joined the party late but quickly made decisive contributions."
+msgstr "за створення Astra, яка приєдналася пізно, але швидко зробила вирішальний внесок."
+
+#. About: credits
+#: about.js
+msgid "The OpenWrt project"
+msgstr "Проєкт OpenWrt"
+
+#. About: credits
+#: about.js
+msgid "the operating system and the web interface (LuCI) this firmware is built on."
+msgstr "за операційну систему та вебінтерфейс (LuCI), на яких побудовано цю прошивку."
+
+#. About: credits
+#: about.js
+msgid "for his fixes and improvements to the Lantiq and Realtek GPON module firmwares, when agentic AI was not yet a thing."
+msgstr "за його виправлення та поліпшення прошивок модулів GPON Lantiq і Realtek ще тоді, коли агентного ШІ не існувало."
+
+#. About: credits
+#: about.js
+msgid "The people who published the sources"
+msgstr "Ті, хто оприлюднив вихідний код"
+
+#. About: credits
+#: about.js
+msgid "the Lantiq GPON 4.5.0 source our drivers were ported from, and the many firmwares we found along the way: 鲜牛奶 (Fresh Milk), 色铁 and 封印帝国, whose work Wacke Cao's firmware builds on, T-0's calibration recovery, Carlitoxx's V1 firmware, and more."
+msgstr "за вихідний код Lantiq GPON 4.5.0, з якого перенесено наші драйвери, і за багато прошивок, знайдених дорогою: 鲜牛奶 (Fresh Milk), 色铁 і 封印帝国, на чиїй роботі основана прошивка Wacke Cao, відновлення калібрування від T-0, прошивка V1 від Carlitoxx та інші."
+
+#. About: credits
+#: about.js
+msgid "the FALC ON chip and the GPON stack 7.5.1 whose drivers were ported here."
+msgstr "за мікросхему FALC ON і стек GPON 7.5.1, драйвери якого сюди перенесено."
+
+#. About: credits
+#: about.js
+msgid "hack-gpon.org"
+msgstr "hack-gpon.org"
+
+#. About: credits
+#: about.js
+msgid "and the OpenWrt forum — where most of what is known about these modules was first written down."
+msgstr "та форум OpenWrt, де вперше записано більшість того, що відомо про ці модулі."
+
+#. About: thanks
+#: about.js
+msgid "Contributors"
+msgstr "Учасники"
+
+#. About: thanks, before the names
+#: about.js
+msgid "for firmware dumps, OMCI recordings of their operators' own ONTs, beta testing and reports:"
+msgstr "за дампи прошивок, записи OMCI з власних ONT операторів, бета-тестування та звіти:"
+
+#. About: thanks
+#: about.js
+msgid "Beta testers"
+msgstr "Бета-тестувальники"
+
+#. About: thanks, before the names
+#: about.js
+msgid "for running the firmware on their own lines and sending reports:"
+msgstr "за роботу прошивки на власних лініях і надіслані звіти:"
+
+#. the plan: a step of install.sh
+#: install.sh
+msgid "The boot loader's way of choosing the image changed to Peter-Pon's, read back."
+msgstr "Спосіб вибору образу в завантажувачі змінюється на спосіб Peter-Pon, перечитується."
+
+#. the plan: a step of install.sh
+#: install.sh
+msgid "The boot setting max_kernel_size raised to %s, read back."
+msgstr "Параметр запуску max_kernel_size підвищується до %s, перечитується."
+
+#. the plan: a step of install.sh
+#: install.sh
+msgid "The upgrade (sysupgrade) writes %s, keeps the settings and restarts the module."
+msgstr "Оновлення (sysupgrade) записує %s, зберігає налаштування й перезавантажує модуль."
+
+#. the plan: a step of install.sh
+#: install.sh
+msgid "U-Boot, the boot settings and %s saved to %s."
+msgstr "U-Boot, параметри запуску та %s зберігаються в %s."
+
+#. the plan: a step of install.sh
+#: install.sh
+msgid "Peter-Pon written to %s with the settings, read back; the module works on meanwhile."
+msgstr "Peter-Pon записується в %s разом із налаштуваннями, перечитується; модуль тим часом працює."
+
+#. the plan: a step of install.sh
+#: install.sh
+msgid "Peter-Pon written to %s, read back; the module works on meanwhile."
+msgstr "Peter-Pon записується в %s, перечитується; модуль тим часом працює."
+
+#. the plan: part of a step of install.sh
+#: install.sh
+msgid "the settings of now"
+msgstr "поточні налаштування"
+
+#. the plan: part of a step of install.sh
+#: install.sh
+msgid "its own defaults"
+msgstr "власні типові значення"
+
+#. the plan: part of a step of install.sh
+#: install.sh
+msgid "%s (they use the ONT model %s, which it does not have)"
+msgstr "%s (у них модель ONT %s, якої в ньому немає)"
+
+#. the plan: a step of install.sh
+#: install.sh
+msgid "The restart into image %s with %s."
+msgstr "Перезавантаження в образ %s; налаштування: %s."
+
+#. the plan: a step of install.sh
+#: install.sh
+msgid "The flash engine copies the running firmware to %s, with the settings."
+msgstr "Рушій флеш-памʼяті копіює прошивку, що працює, у %s, разом із налаштуваннями."
+
+#. the plan: a step of install.sh
+#: install.sh
+msgid "The GPON driver's no-fibre restart off until the next restart."
+msgstr "Перезавантаження драйвера GPON без волокна вимикається до наступного перезавантаження."
+
+#. the plan: a step of install.sh
+#: install.sh
+msgid "Peter-Pon written to %s, read back."
+msgstr "Peter-Pon записується в %s, перечитується."
+
+#. the plan: a step of install.sh
+#: install.sh
+msgid "The boot settings written, each read back."
+msgstr "Параметри запуску записуються, кожен перечитується."
+
+#. the plan: a step of install.sh
+#: install.sh
+msgid "The stored boot settings checked: they start image %s."
+msgstr "Збережені параметри запуску перевіряються: вони запускають образ %s."
+
+#. the plan: a step of install.sh
+#: install.sh
+msgid "The restart."
+msgstr "Перезавантаження."
+
+#. install.sh refuses
+#: install.sh
+msgid "--backup needs a directory."
+msgstr "Для --backup потрібен каталог."
+
+#. install.sh refuses
+#: install.sh
+msgid "Must run as root."
+msgstr "Потрібно запускати від імені root."
+
+#. install.sh refuses
+#: install.sh
+msgid "This Nokia G-010S-A is converted, but its boot loader chooses the image in a way this script does not know."
+msgstr "Цей Nokia G-010S-A перетворено, але його завантажувач вибирає образ способом, якого цей скрипт не знає."
+
+#. install.sh refuses
+#: install.sh
+msgid "Send the maintainer: fw_printenv select_image committed_image."
+msgstr "Надішліть розробнику: fw_printenv select_image committed_image."
+
+#. install.sh refuses
+#: install.sh
+msgid "This Nokia G-010S-A's conversion is written but not started yet: reboot, then run install.sh again."
+msgstr "Перетворення цього Nokia G-010S-A записано, але ще не запущено: перезавантажте модуль, а потім запустіть install.sh ще раз."
+
+#. install.sh refuses
+#: install.sh
+msgid "--no-start, --no-settings and --replace-other go with --free-slot on a module that runs Peter-Pon r708 or newer."
+msgstr "--no-start, --no-settings і --replace-other діють разом із --free-slot на модулі, де працює Peter-Pon r708 або новіший."
+
+#. install.sh refuses
+#: install.sh
+msgid "This module has a single firmware image: there is no other image to install into, so --free-slot cannot be done here."
+msgstr "Цей модуль має єдиний образ прошивки: іншого образу для встановлення немає, тому --free-slot тут неможливо виконати."
+
+#. install.sh refuses
+#: install.sh
+msgid "Without --free-slot, install.sh upgrades the running firmware in place (it keeps the settings)."
+msgstr "Без --free-slot install.sh оновлює прошивку, що працює, на місці (налаштування зберігаються)."
+
+#. install.sh refuses
+#: install.sh
+msgid "This module has a single firmware image: there is no other image to install into."
+msgstr "Цей модуль має єдиний образ прошивки: іншого образу для встановлення немає."
+
+#. install.sh refuses
+#: install.sh
+msgid "To upgrade the firmware it runs: sysupgrade /tmp/<the .bin file> (it keeps the settings)."
+msgstr "Щоб оновити прошивку, яка на ньому працює: sysupgrade /tmp/<the .bin file> (налаштування зберігаються)."
+
+#. install.sh refuses
+#: install.sh
+msgid "The kernel command line names no booted image (mtdparts= without linux/image0/image1) — not a flash boot of the expected layout; refusing."
+msgstr "У командному рядку ядра не названо запущеного образу (mtdparts= без linux/image0/image1) — це не запуск із флеш-памʼяті з очікуваною розміткою; відмова."
+
+#. install.sh refuses
+#: install.sh
+msgid "/proc/mtd has no \"linux\" (the running image) — refusing."
+msgstr "У /proc/mtd немає «linux» (образу, що працює) — відмова."
+
+#. install.sh refuses
+#: install.sh
+msgid "mtd not found."
+msgstr "mtd не знайдено."
+
+#. install.sh refuses
+#: install.sh
+msgid "No firmware found: copy Peter-Pon's ...-erofs-sysupgrade.bin to the module as /tmp/fw.bin first (from your PC: scp -O <file>.bin root@<stick-ip>:/tmp/fw.bin)."
+msgstr "Прошивки не знайдено: спершу скопіюйте ...-erofs-sysupgrade.bin від Peter-Pon на модуль як /tmp/fw.bin (з вашого ПК: scp -O <file>.bin root@<stick-ip>:/tmp/fw.bin)."
+
+#. install.sh refuses
+#: install.sh
+msgid "This firmware has no /etc/fw_env.config: the U-Boot settings layout cannot be checked — refusing."
+msgstr "У цій прошивці немає /etc/fw_env.config: розмітку параметрів U-Boot неможливо перевірити — відмова."
+
+#. install.sh refuses
+#: install.sh
+msgid "Send the maintainer: cat /proc/mtd ; fw_printenv | cut -d= -f1."
+msgstr "Надішліть розробнику: cat /proc/mtd ; fw_printenv | cut -d= -f1."
+
+#. install.sh refuses
+#: install.sh
+msgid "This looks like the RAM/initramfs image — flash the ...-erofs-sysupgrade.bin."
+msgstr "Схоже, це образ для оперативної памʼяті (initramfs) — запишіть ...-erofs-sysupgrade.bin."
+
+#. install.sh refuses
+#: install.sh
+msgid "The image has no rootfs after the kernel — not a sysupgrade image."
+msgstr "В образі після ядра немає кореневої файлової системи — це не образ sysupgrade."
+
+#. install.sh refuses
+#: install.sh
+msgid "--backup belongs to the free-slot install — add --free-slot (an in-place upgrade keeps the other image as it is)."
+msgstr "--backup належить до встановлення у вільний слот — додайте --free-slot (оновлення на місці залишає інший образ як є)."
+
+#. install.sh refuses
+#: install.sh
+msgid "The running firmware did not answer (omng flash_map upgrade plan)."
+msgstr "Прошивка, що працює, не відповіла (omng flash_map upgrade plan)."
+
+#. install.sh refuses
+#: install.sh
+msgid "A flash job of the running firmware (a copy, a change of the image sizes or a flash test) is running."
+msgstr "Виконується завдання флеш-памʼяті прошивки, що працює (копіювання, зміна розмірів образів або тест флеш-памʼяті)."
+
+#. install.sh refuses
+#: install.sh
+msgid "Run this again when it has finished."
+msgstr "Запустіть це ще раз, коли воно завершиться."
+
+#. the plan: a step of g010sa.sh
+#: g010sa.sh
+msgid "The record of the nine verified copies and boot_fail 0, in the boot settings."
+msgstr "Запис про девʼять перевірених копій і boot_fail 0 — у параметри запуску."
+
+#. the plan: a step of g010sa.sh
+#: g010sa.sh
+msgid "The stock firmware's logger stopped and its mounts released."
+msgstr "Журнал заводської прошивки зупиняється, його точки монтування звільняються."
+
+#. the plan: a step of g010sa.sh
+#: g010sa.sh
+msgid "%s: its part of Peter-Pon, read back."
+msgstr "%s: своя частина Peter-Pon, перечитується."
+
+#. the plan: a step of g010sa.sh
+#: g010sa.sh
+msgid "The boot settings, one write: the two-image layout, Peter-Pon in image 1 starts."
+msgstr "Параметри запуску, один запис: розмітка на два образи, запускається Peter-Pon в образі 1."
+
+#. the plan: a step of g010sa.sh
+#: g010sa.sh
+msgid "Image 0: written back from its PC copy, read back."
+msgstr "Образ 0: записується з копії на ПК, перечитується."
+
+#. the plan: a step of g010sa.sh
+#: g010sa.sh
+msgid "The boot settings, one write: committed_image 0, image0_is_valid 1, Nokia's map."
+msgstr "Параметри запуску, один запис: committed_image 0, image0_is_valid 1, карта Nokia."
+
+#. the plan: a step of g010sa.sh
+#: g010sa.sh
+msgid "%s: written back from its PC copy, read back."
+msgstr "%s: записується з копії на ПК, перечитується."
+
+#. the plan: a step of g010sa.sh
+#: g010sa.sh
+msgid "Partition uboot_env: the backup's copy written back (512 KiB), read back."
+msgstr "Розділ uboot_env: записується копія з резервної копії (512 КіБ), перечитується."
+
+#. the plan: what g010sa.sh writes
+#: g010sa.sh
+msgid "Peter-Pon's part of the new image 1"
+msgstr "Частина Peter-Pon у новому образі 1"
+
+#. g010sa.sh refuses · pmg3000.sh refuses
+#: g010sa.sh pmg3000.sh
+msgid "Run it as root — nothing was written."
+msgstr "Запустіть це від імені root — нічого не записано."
+
+#. g010sa.sh refuses
+#: g010sa.sh
+msgid "/proc/mtd has no uboot_env — nothing was written."
+msgstr "У /proc/mtd немає uboot_env — нічого не записано."
+
+#. g010sa.sh refuses
+#: g010sa.sh
+msgid "uboot_env is not 512 KiB — nothing was written."
+msgstr "uboot_env має розмір не 512 КіБ — нічого не записано."
+
+#. g010sa.sh refuses
+#: g010sa.sh
+msgid "This firmware has no /etc/fw_env.config — nothing was written."
+msgstr "У цій прошивці немає /etc/fw_env.config — нічого не записано."
+
+#. g010sa.sh refuses
+#: g010sa.sh
+msgid "/etc/fw_env.config does not hold the two copies at 0x0 and 0x40000 — nothing was written."
+msgstr "У /etc/fw_env.config немає двох копій за адресами 0x0 і 0x40000 — нічого не записано."
+
+#. g010sa.sh refuses
+#: g010sa.sh
+msgid "Convert takes one argument: Peter-Pon's firmware image (…-sysupgrade.bin) copied to /tmp."
+msgstr "Команда convert приймає один аргумент: образ прошивки Peter-Pon (…-sysupgrade.bin), скопійований у /tmp."
+
+#. g010sa.sh refuses
+#: g010sa.sh
+msgid "This firmware's fw_setenv has no script mode (-s): the conversion needs one env write for all its settings — nothing was written."
+msgstr "fw_setenv цієї прошивки не має режиму скрипта (-s): для перетворення всі параметри потрібно записати в env одним записом — нічого не записано."
+
+#. g010sa.sh refuses
+#: g010sa.sh
+msgid "This module has no laser calibration (goi_config) in its U-Boot settings: refusing — nothing was written."
+msgstr "У параметрах U-Boot цього модуля немає калібрування лазера (goi_config): відмова — нічого не записано."
+
+#. g010sa.sh refuses
+#: g010sa.sh
+msgid "This firmware's fw_setenv has no script mode (-s) — nothing was written."
+msgstr "fw_setenv цієї прошивки не має режиму скрипта (-s) — нічого не записано."
+
+#. g010sa.sh refuses
+#: g010sa.sh
+msgid "This start runs image 0 on the converted layout; stage 1 runs from image 1."
+msgstr "Цього разу працює образ 0 у перетвореній розмітці; етап 1 виконується з образу 1."
+
+#. g010sa.sh refuses
+#: g010sa.sh
+msgid "Start image 1 first: fw_setenv committed_image 1 ; reboot — nothing was written."
+msgstr "Спершу запустіть образ 1: fw_setenv committed_image 1 ; reboot — нічого не записано."
+
+#. the plan: a step of pmg3000.sh
+#: pmg3000.sh
+msgid "The rest of Peter-Pon, read back whole."
+msgstr "Решта Peter-Pon, перечитується повністю."
+
+#. the plan: a step of pmg3000.sh
+#: pmg3000.sh
+msgid "The boot chain in the boot loader settings, read back."
+msgstr "Ланцюжок запуску в параметрах завантажувача, перечитується."
+
+#. the plan: a step of pmg3000.sh
+#: pmg3000.sh
+msgid "Config: the backup's copy, read back."
+msgstr "Config: копія з резервної копії, перечитується."
+
+#. the plan: a step of pmg3000.sh
+#: pmg3000.sh
+msgid "The boot loader settings: the backup's copy, read back."
+msgstr "Параметри завантажувача: копія з резервної копії, перечитується."
+
+#. the plan: a step of pmg3000.sh
+#: pmg3000.sh
+msgid "ImageB: the backup's copy, read back."
+msgstr "ImageB: копія з резервної копії, перечитується."
+
+#. the plan: a step of pmg3000.sh
+#: pmg3000.sh
+msgid "ImageA: the backup's copy, read back."
+msgstr "ImageA: копія з резервної копії, перечитується."
+
+#. the plan: a step of pmg3000.sh
+#: pmg3000.sh
+msgid "From memory: what the last part of convert begins with, the flash read, then the restart."
+msgstr "З памʼяті: те, з чого починається остання частина convert, читання флеш-памʼяті, потім перезавантаження."
+
+#. the plan: a step of pmg3000.sh
+#: pmg3000.sh
+msgid "The record of the six verified backup copies, in the boot loader settings."
+msgstr "Запис про шість перевірених копій — у параметри завантажувача."
+
+#. the plan: a step of pmg3000.sh
+#: pmg3000.sh
+msgid "Peter-Pon's first part in Image%s, read back."
+msgstr "Перша частина Peter-Pon в Image%s, перечитується."
+
+#. the plan: a step of pmg3000.sh
+#: pmg3000.sh
+msgid "From memory: the rest of Peter-Pon over Image%s, then the boot chain, then the restart."
+msgstr "З памʼяті: решта Peter-Pon поверх Image%s, потім ланцюжок запуску, потім перезавантаження."
+
+#. the plan: a step of pmg3000.sh
+#: pmg3000.sh
+msgid "The way back, from memory: Config, the boot loader settings, ImageB, ImageA, then the restart."
+msgstr "Шлях назад, із памʼяті: Config, параметри завантажувача, ImageB, ImageA, потім перезавантаження."
+
+#. the plan: a step of pmg3000.sh
+#: pmg3000.sh
+msgid "From memory: %s written from the backup, then the restart."
+msgstr "З памʼяті: %s записується з резервної копії, потім перезавантаження."
+
+#. the plan: what pmg3000.sh writes
+#: pmg3000.sh
+msgid "Peter-Pon's first part"
+msgstr "Перша частина Peter-Pon"
+
+#. the plan: what pmg3000.sh writes
+#: pmg3000.sh
+msgid "Peter-Pon's second part"
+msgstr "Друга частина Peter-Pon"
+
+#. the plan: what pmg3000.sh writes
+#: pmg3000.sh
+msgid "the boot loader settings with the record of the six verified backup copies"
+msgstr "параметри завантажувача із записом про шість перевірених копій"
+
+#. the plan: what pmg3000.sh writes
+#: pmg3000.sh
+msgid "the rest of Peter-Pon"
+msgstr "решта Peter-Pon"
+
+#. the plan: what pmg3000.sh writes
+#: pmg3000.sh
+msgid "the end of Peter-Pon"
+msgstr "кінець Peter-Pon"
+
+#. the plan: what pmg3000.sh writes
+#: pmg3000.sh
+msgid "the boot loader settings with the boot chain"
+msgstr "параметри завантажувача з ланцюжком запуску"
+
+#. pmg3000.sh refuses
+#: pmg3000.sh
+msgid "A file name with a quote in it — nothing was written in this step."
+msgstr "У назві файлу є лапка — на цьому кроці нічого не записано."
+
+#. pmg3000.sh refuses
+#: pmg3000.sh
+msgid "This step runs from memory: copy this tool to /tmp and run it from there (sh /tmp/pmg3000.sh …) — nothing was written in this step."
+msgstr "Цей крок виконується з памʼяті: скопіюйте цей інструмент у /tmp і запустіть його звідти (sh /tmp/pmg3000.sh …) — на цьому кроці нічого не записано."
+
+#. pmg3000.sh refuses
+#: pmg3000.sh
+msgid "On Peter-Pon recovery takes no argument (it reads the kernel on the flash)."
+msgstr "На Peter-Pon команда recovery не приймає аргументів (вона читає ядро з флеш-памʼяті)."
+
+#. pmg3000.sh refuses
+#: pmg3000.sh
+msgid "The partition linux does not start with a kernel: nothing to print."
+msgstr "Розділ linux не починається з ядра: виводити нічого."
+
+#. pmg3000.sh refuses
+#: pmg3000.sh
+msgid "A firmware and layout this tool does not know."
+msgstr "Прошивка й розмітка, яких цей інструмент не знає."
+
+#. pmg3000.sh refuses
+#: pmg3000.sh
+msgid "Rehearse takes no argument."
+msgstr "Команда rehearse не приймає аргументів."
+
+#. pmg3000.sh refuses
+#: pmg3000.sh
+msgid "Convert takes one argument: Peter-Pon's firmware image (…-erofs-sysupgrade.bin) copied to /tmp."
+msgstr "Команда convert приймає один аргумент: образ прошивки Peter-Pon (…-erofs-sysupgrade.bin), скопійований у /tmp."
+
+#. pmg3000.sh refuses
+#: pmg3000.sh
+msgid "Convert needs Peter-Pon's firmware image on the module, in /tmp (the installer sends it there) — nothing was written."
+msgstr "Для convert образ прошивки Peter-Pon має бути на модулі, у /tmp (туди його надсилає програма встановлення) — нічого не записано."
+
+#. pmg3000.sh refuses
+#: pmg3000.sh
+msgid "The kernel's command line does not say which image runs (no ACTIVE=): not started by tw_boot — nothing was written."
+msgstr "Командний рядок ядра не вказує, який образ працює (немає ACTIVE=): запуск не через tw_boot — нічого не записано."
+
+#. pmg3000.sh refuses
+#: pmg3000.sh
+msgid "The boot loader partition changed since its copy was verified — nothing was written."
+msgstr "Розділ завантажувача змінився після перевірки його копії — нічого не записано."
+
+#. pmg3000.sh refuses
+#: pmg3000.sh
+msgid "Send the maintainer this output."
+msgstr "Надішліть розробнику цей вивід."
+
+#. pmg3000.sh refuses
+#: pmg3000.sh
+msgid "The module's calibration record (SECTION_EGIS) changed since its copy was verified — nothing was written."
+msgstr "Запис калібрування модуля (SECTION_EGIS) змінився після перевірки його копії — нічого не записано."
+
+#. pmg3000.sh refuses
+#: pmg3000.sh
+msgid "Neither imagea.bin nor imageb.bin is an image the boot loader would start: the way back would leave the module without firmware — nothing was written."
+msgstr "Ні imagea.bin, ні imageb.bin не є образом, який завантажувач запустив би: шлях назад залишив би модуль без прошивки — нічого не записано."
+
+#. pmg3000.sh refuses
+#: pmg3000.sh
+msgid "imageb.bin is not an image the boot loader would start (the way back makes ImageB startable first) — nothing was written."
+msgstr "imageb.bin не є образом, який завантажувач запустив би (шлях назад спершу робить придатним для запуску ImageB) — нічого не записано."
+
+#. pmg3000.sh refuses
+#: pmg3000.sh
+msgid "Send the maintainer this line."
+msgstr "Надішліть розробнику цей рядок."
+
+#. pmg3000.sh: what it says of itself, above the plan
+#: pmg3000.sh
+msgid "EXPERIMENTAL."
+msgstr "ЕКСПЕРИМЕНТАЛЬНО."
+
+#. pmg3000.sh: what it says of itself, above the plan
+#: pmg3000.sh
+msgid "Peter-Pon runs on real modules in this single-image layout; the conversion steps are tested on a simulated module only."
+msgstr "Peter-Pon працює на справжніх модулях у цій розмітці з одним образом; кроки перетворення випробувано лише на імітованому модулі."
+
+#. pmg3000.sh: what it says of itself, above the plan
+#: pmg3000.sh
+msgid "Before you start, connect a serial adapter (3.3 V TTL, 115200 8N1) to the module's UART pins and have a terminal program that can send a file with YMODEM: it is the only way back from a power cut at the wrong moment."
+msgstr "Перш ніж почати, підʼєднайте послідовний адаптер (3.3 В TTL, 115200 8N1) до контактів UART модуля і підготуйте програму термінала, яка вміє надсилати файл через YMODEM: це єдиний шлях назад, якщо живлення зникне в невдалий момент."

@@ -6,7 +6,7 @@ musl** — the memory and string functions, `getenv`, the formatter (`snprintf` 
 `posix_spawn`. What is left is here, one library per job, each with the reason no library serves it.
 
 `#include "<name>/<name>.h"` (the build passes `-Ilib`); one archive, `build/mips/libng.a`. PURE libraries also compile for
-the x86_64 host; SYS libraries are MIPS only.
+the x86_64 host; SYS libraries are for programs (`NG_SYS`), the module's and the PC's.
 
 | library | tier | what | why ours |
 |---|---|---|---|

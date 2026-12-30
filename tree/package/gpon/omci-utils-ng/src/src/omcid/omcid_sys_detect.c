@@ -9,7 +9,7 @@
 #include "str/str.h"
 #include "mono/mono.h"
 
-#if defined(__mips__)
+#if defined(NG_SYS)
 
 static struct pol_det D;
 static bool D_init, D_seeded;

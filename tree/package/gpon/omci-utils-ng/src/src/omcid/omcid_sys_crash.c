@@ -3,8 +3,6 @@
 #include "omcid_hook.h"
 #include "base/base.h"
 #include "str/str.h"
-#include "gpon/gpon.h"
-#include "../common/omng_line.h"   /* the cycle's off half is the one leave of the line */
 #include <string.h>
 #include <stdio.h>
 #include <errno.h>
@@ -13,10 +11,8 @@
 #include <signal.h>
 #include <time.h>
 #include <sys/mman.h>
-#include <sys/ioctl.h>
 #include <sys/syscall.h>
 
-#define CLI_IOCTL ioctl          /* in-process: the driver (cli() tests the sign only) */
 
 /* ---- the kernel's context (MIPS o32), from the kernel's arch/mips/include/uapi/asm/ — offsets as the cross gcc lays out
  * those headers: struct ucontext {uc_mcontext 24}, struct sigcontext {sc_pc 8 (u64), sc_regs 16 (u64 ×
@@ -37,7 +33,6 @@
  * procd's SIGTERM, its SIGKILL 5 s later, a margin): a crash within this many seconds AFTER that marker is a dying omcid's */
 #define OMIO_RESTART_MARKER "/var/run/omci-ng/omcid_restart"
 #define OMIO_CRASH_RESTART_SLACK_S 20
-#define OMIO_REREG_GAP_MS 200      /* config_onu.c: "the OLT misses the ONU's bursts (LOSi takes < 1 ms)" */
 #define OMIO_START_DOC "/var/run/omci-ng/omcid.json"   /* omcid's status document: an omcid ran in this boot */
 
 /* the crash set */
@@ -349,96 +344,23 @@ static bool mono_of(const char *path, u32 *out)       /* "mono_s=<n>" at the sta
 	return true;
 }
 
-/* one driver CLI command, exactly as gpon_cli / config_onu's co_onu_cli: 1 = "errorcode=0", 0 = another reply, -1 = no reply */
-static int cli(int fd, char *buf, const char *cmd)
-{
-	u32 n = (u32)strlen(cmd);
-	struct gpon_exchange x;
-	memcpy(buf, cmd, n + 1);
-	x.error = -1;
-	x.length = n;
-	x.p_data = buf;
-	if (CLI_IOCTL(fd, GPON_FIO_ONU_CLI, &x) < 0 || x.error != 0 || x.length == 0 || x.length > GPON_CLI_BUF) return -1;
-	buf[x.length - 1] = 0;
-	buf[GPON_CLI_BUF - 1] = 0;
-	return str_startswith(buf, "errorcode=0") && !(buf[11] >= '0' && buf[11] <= '9') ? 1 : 0;
-}
-
-/* config_onu.c line_state: "onuleg " -> enable=1 / 0, -1 unknown */
-static int line_state(int fd, char *buf)
-{
-	const char *e;
-	if (cli(fd, buf, "onuleg ") != 1) return -1;
-	e = strstr(buf, "enable=");
-	if (!e || e[7] < '0' || e[7] > '9') return -1;
-	return e[7] != '0';
-}
-
-static int lc_ioctl(void *user, u32 req, void *data, u32 len)
-{
-	struct gpon_exchange x = { 0, len, data };
-	if (CLI_IOCTL(*(int *)user, req, &x) < 0) return -errno;
-	return x.error;
-}
-
-
-/* the line cycle itself: OMIO_LC_* */
-enum { OMIO_LC_CYCLED = 1, OMIO_LC_NOT_ENABLED, OMIO_LC_UNREADABLE, OMIO_LC_NOT_OFF, OMIO_LC_NOT_ON, OMIO_LC_NO_DEV,
-       OMIO_LC_NO_MEM };
-static int line_cycle(void)
-{
-	int fd, rc;
-	char *buf;
-	struct timespec gap = { 0, OMIO_REREG_GAP_MS * 1000 * 1000 };
-	fd = open(GPON_ONU_DEV, O_RDWR | O_CLOEXEC, 0);
-	if (fd < 0) fd = -errno;
-	if (fd < 0) return OMIO_LC_NO_DEV;
-	buf = mmap(NULL, GPON_CLI_BUF, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
-	if (buf == MAP_FAILED) {
-		close(fd);
-		return OMIO_LC_NO_MEM;
-	}
-	int st = line_state(fd, buf);
-	if (st != 1) {
-		rc = st == 0 ? OMIO_LC_NOT_ENABLED : OMIO_LC_UNREADABLE;
-	} else {
-		const struct omng_line_ops lo = { lc_ioctl, &fd };
-		struct omng_line_res lr;
-		(void)omng_line_leave(&lo, &lr);
-		bool down = lr.line_asked && lr.line_off, up;
-		if (down) nanosleep(&gap, NULL);
-		up = cli(fd, buf, "onules 1") == 1;
-		if (!up || line_state(fd, buf) != 1) {         /* never leave the ONU off the PON */
-			nanosleep(&gap, NULL);
-			up = cli(fd, buf, "onules 1") == 1 && line_state(fd, buf) == 1;
-		}
-		rc = !up ? OMIO_LC_NOT_ON : !down ? OMIO_LC_NOT_OFF : OMIO_LC_CYCLED;
-	}
-	munmap(buf, GPON_CLI_BUF);
-	close(fd);
-	return rc;
-}
-
-static void say_crash(int rc)
+static void say_crash(enum plat_cycle rc)
 {
 	switch (rc) {
-	case OMIO_LC_NO_DEV:
-		say("the previous omcid died by a fatal signal; " GPON_ONU_DEV " cannot be opened: ",
+	case PLAT_CYCLE_NO_CHIP:
+		say("the previous omcid died by a fatal signal; /dev/onu0 cannot be opened: ",
 		    "the ONU does not re-register (the OLT may not set this omcid up)");
 		break;
-	case OMIO_LC_NO_MEM:
-		say("the previous omcid died by a fatal signal; no memory for the driver CLI: ", "the ONU does not re-register");
-		break;
-	case OMIO_LC_NOT_ENABLED:
+	case PLAT_CYCLE_WAS_OFF:
 		say("the previous omcid died by a fatal signal; ", "the PON line is not enabled: left alone");
 		break;
-	case OMIO_LC_UNREADABLE:
+	case PLAT_CYCLE_UNREADABLE:
 		say("the previous omcid died by a fatal signal; ", "the PON line's state cannot be read: left alone");
 		break;
-	case OMIO_LC_NOT_ON:
+	case PLAT_CYCLE_LEFT_OFF:
 		say("the previous omcid died by a fatal signal; switching the PON line back on FAILED: ", "the ONU is off the PON");
 		break;
-	case OMIO_LC_NOT_OFF:
+	case PLAT_CYCLE_STAYED_ON:
 		say("the previous omcid died by a fatal signal; the PON line could not be switched off: ",
 		    "the ONU does not re-register (the OLT may not set this omcid up)");
 		break;
@@ -471,9 +393,9 @@ int omio_start_cycle(bool *crashed)
 	if (crashed) *crashed = c != 0;
 	if (c < 0) return OMIO_START_MARKER_STUCK;
 	if (c == 0 && access(OMIO_START_DOC, F_OK) != 0) return OMIO_START_FIRST;
-	int rc = line_cycle();
+	enum plat_cycle rc = plat_line_cycle();
 	if (c == 1) say_crash(rc);
-	return rc;
+	return (int)rc;
 }
 
 void omio_crash_init(void);

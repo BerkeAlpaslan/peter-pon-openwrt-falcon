@@ -16,6 +16,7 @@ u32 omcid_tv_channels(struct mib *mib);
 
 /* once, after omcid_svc_init (the ctx whose MIB the document reads; the state starts over) */
 void omcid_tv_init(struct omci_ctx *ctx);
+void omcid_tv_doc_again(void);       /* what the chip took of the plan changed */
 /* every main-loop pass, after omcid_svc_tick (now = mono ms, truncated: compared by unsigned difference) */
 void omcid_tv_tick(struct omci_ctx *ctx, u32 now_ms);
 /* the ubus method `tv`: the members into the caller's open table; marks a reader (the counters are then read every 10 s) */

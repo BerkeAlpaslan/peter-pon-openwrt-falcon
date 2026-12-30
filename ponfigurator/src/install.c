@@ -915,14 +915,18 @@ void inst_boot_id(struct inst *in)
 	tr_res_free(&r);
 }
 
-static void moved_to(const char *old, const char *host, char *out, size_t cap)
+/* where the module answers once it has restarted. A port the user gave is kept where Peter-Pon already ran, with its settings; of
+ * another firmware it was that firmware's (its telnet menu, say): Peter-Pon's SSH is at the usual one. An address of this computer is
+ * a forward the user has set up, the one way to the module there is */
+static void moved_to(const struct inst *in, const char *host, char *out, size_t cap)
 {
-	if (!strncmp(old, "sim:", 4) || !host || !host[0]) {
+	const char *old = in->address;
+	if (!strncmp(old, "sim:", 4) || !strncmp(old, "127.", 4) || !strncmp(old, "localhost:", 10) || !host || !host[0]) {
 		snprintf(out, cap, "%s", old);
 		return;
 	}
 	const char *c = strrchr(old, ':');
-	if (c && old[0] != '[' && strchr(old, ':') == c)
+	if (!in->other_fw && c && old[0] != '[' && strchr(old, ':') == c)
 		snprintf(out, cap, "%s%s", host, c);
 	else
 		snprintf(out, cap, "%s", host);
@@ -1011,7 +1015,7 @@ void install_bar(const struct inst *in)
 	if (!strcmp(in->restart_by, "user") || !strcmp(in->restart_by, "script")) {
 		char addr[64] = "", at[400];
 		get_str(&in->plan, "address", addr, sizeof addr);
-		moved_to(in->address, addr, at, sizeof at);
+		moved_to(in, addr, at, sizeof at);
 		bool sim = !strncmp(at, "sim:", 4);
 		if (writes_by_itself(in))
 			bar_add("wait", 1, sim ? "The module writes and restarts by itself" : "The module writes and restarts by itself. "
@@ -1176,7 +1180,7 @@ int install_run(struct inst *in, const struct progress *p, struct buf *doc, char
 	if (restart) {
 		char addr[64] = "";
 		get_str(&in->plan, "address", addr, sizeof addr);
-		moved_to(in->address, addr, newaddr, sizeof newaddr);
+		moved_to(in, addr, newaddr, sizeof newaddr);
 		waited = true;
 		bool itself = writes_by_itself(in);
 		bar_step("wait");

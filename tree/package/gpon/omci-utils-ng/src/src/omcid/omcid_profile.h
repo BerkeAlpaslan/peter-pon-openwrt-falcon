@@ -159,9 +159,6 @@ struct omcid_profile {
  *   omcid_profile_finish    once c's shape and identity are resolved: the three keys */
 void omcid_profile_resolve(struct omcid_cfg *c, const struct omcid_cfg_io *io);
 void omcid_profile_finish(struct omcid_cfg *c);
-/* R4: the port type of the base d's OWN shape — the `uni_type` it states beside a module template it names; NULL = d has no
- * shape of its own, or states no port type for it */
-const char *omcid_prof_shape_uni(const struct omcid_persona *d);
 const char *omcid_prof_model_uni(const struct omcid_persona *d, u8 *from);
 bool omcid_prof_family_kind(u8 kind);
 struct omcid_prof_opts {

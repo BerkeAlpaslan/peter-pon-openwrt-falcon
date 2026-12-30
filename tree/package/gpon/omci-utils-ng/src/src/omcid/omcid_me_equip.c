@@ -15,6 +15,43 @@
 #include <errno.h>
 #include <unistd.h>
 
+/* ---- the daemon's services and the module's uptime ---- */
+static struct omcid_equip_hooks g_hooks;
+static u64  g_start_us;
+static bool g_started;
+static u64  g_shown_us;      /* the origin the OLT is shown: moved by a re-registration that stands for a restart */
+
+void omcid_equip_hooks_set(const struct omcid_equip_hooks *h)
+{
+	if (h)
+		g_hooks = *h;
+	else
+		memset(&g_hooks, 0, sizeof g_hooks);
+	g_started = g_hooks.clock_us != NULL;
+	g_start_us = g_shown_us = g_started ? g_hooks.clock_us(g_hooks.user) : 0;
+}
+
+bool omcid_equip_uptime_us(u64 *us)
+{
+	if (!g_started)
+		return false;
+	*us = g_hooks.clock_us(g_hooks.user) - g_start_us;
+	return true;
+}
+
+void omcid_equip_restarted(void)
+{
+	if (g_started)
+		g_shown_us = g_hooks.clock_us(g_hooks.user);
+}
+
+u32 omcid_equip_sysuptime(void)
+{
+	return g_started ? (u32)((g_hooks.clock_us(g_hooks.user) - g_shown_us) / 10000u) : 0u;
+}
+
+const struct omcid_equip_hooks *omcid_equip_hooks_get(void) { return &g_hooks; }
+
 static u8  g_omcc_version = OMCID_OMCC_DEFAULT;
 static u32 g_omcc_bit = 0x80u;          /* 0xA0 -> 1 << 7 */
 static u8  g_traff_mgmt_opt;
@@ -131,6 +168,7 @@ static enum omci_result equip_set(struct omci_ctx *ctx, struct mib *mib, struct 
 }
 
 static u16 onu_g_logical_get(u8 *data, u16 mask);
+static u16 g_not_read;                                  /* the attributes omcid_equip_volatile_read has had no value for */
 static enum omci_result equip_get(struct omci_ctx *ctx, struct mib *mib, struct me *me,
 				  const struct omci_msg *req, struct omci_rsp *rsp)
 {
@@ -140,6 +178,7 @@ static enum omci_result equip_get(struct omci_ctx *ctx, struct mib *mib, struct 
 		return omci_generic_get(ctx, mib, me, req, rsp);
 	mask = get_be16(req->content);
 	tmp = *me;
+	g_not_read = 0;
 	for (u32 i = omcid_get_read_count(me, mask, req->extended); i > 0; i--)
 		if (omcid_equip_volatile_read(ctx, me, tmp.data, 0xFFFFu, false) != OMCI_MR_OK) {
 			omci_rsp_put_u8(rsp, (u8)OMCI_MR_PROC_ERR);
@@ -148,6 +187,7 @@ static enum omci_result equip_get(struct omci_ctx *ctx, struct mib *mib, struct 
 		}
 	if (me->class_id == 256)
 		failed = onu_g_logical_get(tmp.data, mask);
+	failed |= g_not_read & mask;
 	return omci_generic_get_failed(ctx, mib, &tmp, req, rsp, failed);
 }
 
@@ -172,13 +212,31 @@ static enum omci_result uni_walk(struct omci_ctx *ctx, struct mib *mib, u16 clas
 }
 
 /* =============================================================================== volatile attributes */
+/* the serial number the chip signs in with; failed: out is left as it is */
+static int serial_read(struct omci_ctx *ctx, u8 out[8])
+{
+	struct plat_id id;
+	int rc = plat_id_get(omcid_plat(ctx), PLAT_ID_SERIAL, &id);
+	if (rc == 0)
+		memcpy(out, id.serial, 8);
+	return rc;
+}
+
+/* a reading that cannot be had: that attribute alone is not answered, the others are. true: the platform's module refuses the whole Get, and
+ * nothing more is read for it */
+static bool not_read(const struct omci_ctx *ctx, u16 bit)
+{
+	g_not_read |= bit;
+	return omcid_reading_fails_get(ctx);
+}
+
 enum omci_result omcid_equip_volatile_read(struct omci_ctx *ctx, const struct me *me, u8 *data, u16 mask, bool upload)
 {
 	u16 v;
 	switch (me->class_id) {
 	case 256:   /* ONU-G */
-		if ((mask & 0x2000u) && omci_api_onu_g_serial_number_get(ctx, me->instance, data + 18) != 0)
-			return OMCI_MR_PROC_ERR;               /* -13 */
+		if ((mask & 0x2000u) && serial_read(ctx, data + 18) != 0 && not_read(ctx, 0x2000u))
+			return OMCI_MR_PROC_ERR;                     /* -13 */
 		if ((mask & 0x0008u) && omcid_omcc_isset(ctx, 0x200u))
 			set_be16(data + 69, 3);
 		break;
@@ -190,27 +248,23 @@ enum omci_result omcid_equip_volatile_read(struct omci_ctx *ctx, const struct me
 		}
 		break;
 	case 263:   /* ANI-G */
-		if (mask & 0x8000u) {
-			u8 sr;
-			if (omci_api_ani_g_sr_indication_get(ctx, me->instance, &sr) != 0)
-				return OMCI_MR_PROC_ERR;
-			data[0] = sr;
-		}
+		if (mask & 0x8000u)
+			data[0] = 1;
 		if (mask & 0x0040u) {                      /* upload -> 0 without a driver read */
 			v = 0;
-			if (!upload && omci_api_ani_g_optical_signal_level_get(ctx, me->instance, &v) != 0)
+			if (!upload && plat_light_get(omcid_plat(ctx), PLAT_L_RX, &v) != 0 && not_read(ctx, 0x0040u))
 				return OMCI_MR_PROC_ERR;
 			set_be16(data + 11, v);
 		}
 		if (mask & 0x0008u) {
-			v = 0;
-			if (omci_api_ani_g_response_time_get(ctx, me->instance, &v) != 0)
+			struct plat_ranging r = { 0, 0 };
+			if (plat_ranging_get(omcid_plat(ctx), &r) != 0 && not_read(ctx, 0x0008u))
 				return OMCI_MR_PROC_ERR;
-			set_be16(data + 15, v);
+			set_be16(data + 15, r.response_ns);
 		}
 		if (mask & 0x0004u) {                      /* upload -> 0 */
 			v = 0;
-			if (!upload && omci_api_ani_g_tx_optical_level_get(ctx, me->instance, &v) != 0)
+			if (!upload && plat_light_get(omcid_plat(ctx), PLAT_L_TX, &v) != 0 && not_read(ctx, 0x0004u))
 				return OMCI_MR_PROC_ERR;
 			set_be16(data + 17, v);
 		}
@@ -220,7 +274,7 @@ enum omci_result omcid_equip_volatile_read(struct omci_ctx *ctx, const struct me
 			memcpy(data + 2, omcid_ident_get()->card_val[gk_ucell_kind_of(6, 3)], 8);
 			break;
 		}
-		if ((mask & 0x2000u) && omci_api_onu_g_serial_number_get(ctx, me->instance, data + 2) != 0)
+		if ((mask & 0x2000u) && serial_read(ctx, data + 2) != 0 && not_read(ctx, 0x2000u))
 			return OMCI_MR_PROC_ERR;
 		break;
 	default:
@@ -231,9 +285,10 @@ enum omci_result omcid_equip_volatile_read(struct omci_ctx *ctx, const struct me
 
 static void eeprom_id(u8 *dst, u16 offset, u16 len, const char *dflt, u16 dlen)
 {
-	if (!omcid_equip_hooks_get()->sfp_ioctl)
+	const struct omcid_equip_hooks *h = omcid_equip_hooks_get();
+	if (!h->eeprom_get)
 		return;
-	if (omci_api_sfp_eeprom_get(1, offset, dst, len) != 0)
+	if (h->eeprom_get(h->user, 1, offset, dst, len) != 0)
 		memset(dst, 0, len);
 	if (dst[0] == 0) {
 		memcpy(dst, dflt, dlen);
@@ -263,7 +318,7 @@ bool omcid_equip_id_now(u32 which, u8 *out)
 {
 	const struct omcid_ident *id = omcid_ident_get();
 	bool cfg = id && (which == 0 ? id->vendor_src == OMCID_ID_CONFIG : (id->equip_src == OMCID_ID_CONFIG || id->equip_pad));
-	if (!cfg && !omcid_equip_hooks_get()->sfp_ioctl)
+	if (!cfg && !omcid_equip_hooks_get()->eeprom_get)
 		return false;
 	if (which == 0)
 		ident_vendor(out);
@@ -373,8 +428,6 @@ enum omci_result omcid_onu_g_update(struct omci_ctx *ctx, struct mib *mib, struc
 		if (r != OMCI_MR_OK)
 			return r;
 	}
-	if (omci_api_onu_g_update(ctx, me->instance, me->data[28], g_traff_mgmt_opt) != 0)
-		return OMCI_MR_PROC_ERR;
 	return OMCI_MR_OK;
 }
 
@@ -419,7 +472,7 @@ enum omci_result omcid_onu_g_sync_time(struct omci_ctx *ctx, struct mib *mib, st
 	int rc;
 	(void)me; (void)req;
 	omcid_pm_sync_reset(ctx, mib);
-	rc = omci_api_sync_time(ctx);
+	rc = plat_took(plat_quarter_restart(omcid_plat(ctx)));
 	put_result(rsp, rc ? (u8)OMCI_MR_PROC_ERR : (u8)OMCI_MR_OK);
 	return OMCI_MR_OK;
 }
@@ -673,8 +726,8 @@ static enum omci_result olt_g_update(struct omci_ctx *ctx, struct mib *mib, stru
 	omcid_olt_set(mib);   /* the kept OLT and its mode (nothing without a persona stating modes) */
 	if (omcid_omcc_supports(0x3fcu)) {
 		const u8 *t = d + 38;
-		if (omci_api_olt_g_update(ctx, me->instance, get_be32(t), get_be16(t + 4), get_be32(t + 6),
-					  get_be32(t + 10)) != 0)
+		const struct plat_tod w = { get_be32(t), (u64)get_be16(t + 4) << 32 | get_be32(t + 6), get_be32(t + 10) };
+		if (plat_took(plat_tod_set(omcid_plat(ctx), &w)) != 0)
 			return OMCI_MR_PROC_ERR;
 	}
 	return OMCI_MR_OK;
@@ -767,8 +820,9 @@ static enum omci_result ani_g_validate(struct mib *mib, const struct me *me, con
 static enum omci_result ani_g_update(struct omci_ctx *ctx, struct mib *mib, struct me *me)
 {
 	const u8 *d = me->data;
+	const struct plat_light_limits l = { d[13], d[14], d[19], d[20], d[7], d[8], get_be16(d + 3) };
 	(void)mib;
-	if (omci_api_ani_g_update(ctx, me->instance, get_be16(d + 3), d[7], d[8], d[13], d[14], d[19], d[20]) != 0)
+	if (plat_took(plat_light_limits_set(omcid_plat(ctx), &l)) != 0)
 		return OMCI_MR_PROC_ERR;
 	if (g_set_mask & 0x0180u)
 		return omcid_arc_interval_set(ctx, me, d[10]) < 0 ? OMCI_MR_PROC_ERR : OMCI_MR_OK;
@@ -856,15 +910,15 @@ static enum omci_result dyn_pwr_hand(struct omci_ctx *ctx, struct me *me, bool l
 {
 	const u8 *d = me->data;
 	u8 mode = g_ps_olt ? d[1] : 0u;   /* power-saving:the rule */
+	struct plat_sleep w;
 	int rc;
 	if ((u8)(~d[0] & d[1]))
 		return OMCI_MR_PARAM_ERR;
 	if (later)
-		rc = omci_api_onu_dyn_pwr_mngmt_ctrl_update(ctx, me->instance, mode, get_be32(d + 6), get_be32(d + 10),
-							    get_be32(d + 14), get_be16(d + 18), get_be32(d + 20), get_be32(d + 24));
+		w = (struct plat_sleep){ mode, get_be32(d + 6), get_be32(d + 10), get_be32(d + 14), get_be16(d + 18), { get_be32(d + 20), get_be32(d + 24) } };
 	else
-		rc = omci_api_onu_dyn_pwr_mngmt_ctrl_update(ctx, me->instance, mode, get_be32(d + 6), 0, get_be32(d + 10),
-							    get_be16(d + 14), get_be32(d + 16), get_be32(d + 20));
+		w = (struct plat_sleep){ mode, get_be32(d + 6), 0, get_be32(d + 10), get_be16(d + 14), { get_be32(d + 16), get_be32(d + 20) } };
+	rc = plat_took(plat_sleep_set(omcid_plat(ctx), &w));
 	if (rc != 0)
 		return OMCI_MR_PROC_ERR;
 	if (g_dp_in_set) {
@@ -990,15 +1044,12 @@ int omcid_equip_test_result(struct omci_ctx *ctx, u16 class_id, u16 instance, u1
 	} else if (class_id == 263) {
 		/* {1, voltage} {3, rx} {5, tx} {9, bias} {12, temperature}, each value BE16, 0 when its read fails */
 		static const u8 type[5] = { 1, 3, 5, 9, 12 };
-		int (*const get[5])(struct omci_ctx *, u16, u16 *) = {
-			omci_api_ani_g_test_voltage_get, omci_api_ani_g_test_rx_power_get, omci_api_ani_g_test_tx_power_get,
-			omci_api_ani_g_test_bias_get, omci_api_ani_g_test_temperature_get,
-		};
+		static const u8 what[5] = { PLAT_L_VOLT, PLAT_L_RX_UW, PLAT_L_TX_UW, PLAT_L_BIAS, PLAT_L_TEMP };
 		const struct omcid_persona_reading *xr;
 		u32 nx = omcid_persona_readings(&xr);
 		for (u32 i = 0; i < 5; i++) {
 			u16 v = 0;
-			if (get[i](ctx, instance, &v) != 0)
+			if (plat_light_get(omcid_plat(ctx), (enum plat_light)what[i], &v) != 0)
 				v = 0;
 			omci_rsp_put_u8(&r, type[i]);
 			omci_rsp_put_be16(&r, v);

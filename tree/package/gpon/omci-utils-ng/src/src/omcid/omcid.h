@@ -4,152 +4,13 @@
 
 #include "base/base.h"
 #include "str/str.h"
+#include "omcid_plat.h"   /* what the chip gives omcid */
 #include <sys/socket.h>
 
-#define OMCID_IOC_OMCI_SEND    0x87c00424u
-#define OMCID_IOC_EVENT_FIFO   0x400802c8u
-#define OMCID_IOC_EVENT_ENABLE 0x800402c9u
-#define OMCID_IOC_EVENT_GETEN  0x400402cau
-#define OMCID_EV_OMCI          4u
-#define OMCID_DEV_ONU   "/dev/onu0"
-#define OMCID_DEV_OPTIC "/dev/optic0"
-
-#define OMCID_IOC_GPE_CFG_SET      0x80200401u
-#define OMCID_IOC_GPE_CFG_GET      0x40200402u
-#define OMCID_IOC_GPE_TCONT_CREATE 0x8008041bu
-#define OMCID_IOC_GPE_TCONT_SET    0x8010041cu
-#define OMCID_IOC_GPE_TCONT_GET    0xc010041du
-#define OMCID_IOC_GPE_TCONT_DELETE 0x8004041eu  /* DATA: abi751 GPE nr 0x1e, IOW, tcont_idx 4 B */
-#define OMCID_IOC_GPE_GEM_PORT_ADD    0xc01c0404u
-#define OMCID_IOC_GPE_GEM_PORT_DELETE 0x80040405u
-#define OMCID_IOC_GPE_GEM_PORT_GET    0xc01c0406u /* DATA: abi751 GPE nr 0x06, IOWR, gpe_gem_port 28 B */
-#define OMCID_IOC_GPE_GEM_PORT_SET    0x801c045cu
-
-#define OMCID_IOC_GPE_TABLE_ENTRY_SET 0x80540500u
-#define OMCID_IOC_GPE_TABLE_ENTRY_GET 0xc0540501u
-#define OMCID_IOC_GPE_AGING_TIME_SET  0x8004051bu
-
-#define OMCID_GPE_PE_TABLE_MIN          64u
-#define OMCID_GPE_TBL_LEARNING_LIMIT    11u
-#define OMCID_GPE_TBL_DS_GEM_PORT       25u
-#define OMCID_GPE_TBL_US_GEM_PORT       33u
-#define OMCID_GPE_TBL_BRIDGE_PORT       65u
-#define OMCID_GPE_TBL_PMAPPER           66u
-#define OMCID_GPE_TBL_DSCP_DECODING     70u
-#define OMCID_GPE_TBL_BRIDGE            76u
-#define OMCID_GPE_SZ_LEARNING_LIMIT  4u
-#define OMCID_GPE_SZ_DS_GEM_PORT    16u
-#define OMCID_GPE_SZ_US_GEM_PORT     8u
-#define OMCID_GPE_SZ_BRIDGE_PORT    16u
-#define OMCID_GPE_SZ_PMAPPER        12u
-#define OMCID_GPE_SZ_DSCP_DECODING   1u
-#define OMCID_GPE_SZ_BRIDGE         32u
 #define OMCID_GPE_MAX_BRIDGES        8u
 #define OMCID_GPE_PMAPPER_TABLE_SIZE 32u
 #define OMCID_BRIDGE_FLOOD_SLOTS    16u  /* OMCI_API_MAX_BRIDGE_PORT: egress_bridge_port_index0..15 */
 #define OMCID_GPE_MAX_UNI            4u
-
-struct gpe_tcont_cfg {
-	u32 epn;
-	u32 policy;
-};
-struct gpe_tcont {       /* 16 B — GPE_TCONT_SET/GET (DATA: DWARF gpe_tcont byte_size=16) */
-	u32 tcont_idx;        /* 0x00 T-CONT index == the related T-CONT ME id (DATA: DWARF comment) */
-	u32 alloc_id;         /* 0x04 allocation ID */
-	u32 reg_egress_port;
-	u32 pre_egress_port;  /* 0x0c preempting egress port */
-};
-struct gpe_gem_port {    /* 28 B — GPE_GEM_PORT_ADD/GET/SET (DATA: DWARF gpe_gem_port byte_size=28) */
-	u32 gem_port_id;      /* 0x00 */
-	u32 gem_port_index;   /* 0x04 gpix (driver-assigned) */
-	u32 gem_port_is_omci; /* 0x08 */
-	u32 gem_port_is_mc;   /* 0x0c */
-	u32 data_direction;   /* 0x10 1=US, 2=DS, 3=both (enum gpe_direction; bitmask per 4.5.0) */
-	u32 gem_port_enable;  /* 0x14 */
-	u32 encryption_enable;/* 0x18 */
-};
-struct gpe_cfg {         /* 32 B — GPE_CFG_GET/SET (DATA: DWARF gpe_cfg byte_size=32) */
-	u32 gem_blk_len;          /* 0x00 */
-	u32 gem_payload_size_max; /* 0x04 the sole attribute GAL-Ethernet-profile drives */
-	u32 pdu_size_max_eth;     /* 0x08 */
-	u32 pdu_size_max_omci;    /* 0x0c */
-	u32 pdu_size_max_ip;      /* 0x10 */
-	u32 pdu_size_max_mpls;    /* 0x14 */
-	u32 dbru_dbg_mode;        /* 0x18 */
-	u32 aging_time;           /* 0x1c */
-};
-#define OMCID_GEM_PAYLOAD_SIZE_MAX 4095u  /* DATA: 4.5.0 gal_ethernet_profile gn_gem_payload_size_max cap */
-
-struct gpe_table_entry {
-	u32 id;
-	u32 instance;
-	u32 index;
-	u32 nil;
-	u32 data[8];
-	u32 hashdata[8];
-	u32 result;
-};
-#define BP_VALID              0, 31, 0x1u
-#define BP_TP_TYPE            0,  8, 0x3u
-#define BP_TP_POINTER         0,  0, 0xffu
-#define BP_METER_ID_EGRESS    1,  7, 0x1ffu
-#define BP_METER_ID_INGRESS   2, 23, 0x1ffu
-#define BP_EGRESS_COLOR       3, 28, 0x7u
-#define BP_INGRESS_COLOR      3, 25, 0x7u
-#define BP_BRIDGE_INDEX       3, 16, 0x7u
-#define BP_FORWARDING_METHOD  3, 12, 0xfu
-#define BP_UMC_FLOOD_DIS_IPV6 3, 10, 0x1u
-#define BP_METER_EGRESS_EN    3,  9, 0x1u
-#define BP_LOCAL_SWITCHING    3,  8, 0x1u
-#define BP_METER_INGRESS_EN   3,  5, 0x1u
-#define BP_UMC_FLOOD_DIS      3,  4, 0x1u
-#define BP_UUC_FLOOD_DIS      3,  3, 0x1u
-#define BP_LEARNING_EN        3,  0, 0x1u
-/* gpe_bridge_table (32 B): egress_bridge_port_index<i> = word 5 - i/4, shift (i%4)*8, 7 bits (gte_bridge_egress_*) */
-#define BR_FLOODING_EN        6, 16, 0xffffu
-/* gpe_learning_limitation_table (4 B) */
-#define LL_LEARNING_LIMIT     0, 16, 0xffffu
-/* gpe_ds_gem_port_table (16 B): bridge_port_index<i>, i<4: word 0, shift i*8; 4<=i<8: word 1, shift (i-4)*8; 7 bits */
-#define DSG_INGRESS_COLOR     2, 26, 0x7u
-#define DSG_VALID             3, 31, 0x1u
-#define DSG_GEM_PORT_TYPE     3, 20, 0x1u
-#define DSG_LAN_PORT_INDEX    3, 17, 0x7u
-#define DSG_MAX_BRIDGE_INDEX  3, 12, 0x7u
-#define DSG_INTERWORKING_OPT  3,  0, 0x7u
-/* gpe_us_gem_port_table (8 B) */
-#define USG_QUEUE_MARKING     0, 22, 0x7u
-#define USG_VALID             1, 31, 0x1u
-/* gpe_pmapper_table (12 B): itp_id<i>, i<4: word 2, shift i*8; 4<=i<8: word 1, shift (i-4)*8; 8 bits */
-#define PM_VALID              0, 31, 0x1u
-#define PM_UNMARKED_OPT       0, 30, 0x1u
-#define PM_DEFAULT_PCP        0,  3, 0x7u
-#define PM_DSCP_TABLE_PTR     0,  0, 0x7u
-/* gpe_dscp_decoding_table (1 B, u8 bitfields: the byte is the top byte of data word 0) */
-#define DSCP_COLOR            0, 28, 0x3u
-#define DSCP_DE               0, 27, 0x1u
-#define DSCP_PCP              0, 24, 0x7u
-
-static inline u32 gte_get(const struct gpe_table_entry *e, u32 w, u32 shift, u32 mask)
-{
-	return (e->data[w] >> shift) & mask;
-}
-static inline void gte_set(struct gpe_table_entry *e, u32 w, u32 shift, u32 mask, u32 v)
-{
-	e->data[w] = (e->data[w] & ~(mask << shift)) | ((v & mask) << shift);
-}
-/* indexed fields: entry i of an array of 7- or 8-bit fields packed four to a table word, as the driver lays it out */
-static inline u32 gte_bridge_egress_get(const struct gpe_table_entry *e, u32 i)
-{ return gte_get(e, 5 - i / 4u, (i % 4u) * 8u, 0x7fu); }
-static inline void gte_bridge_egress_set(struct gpe_table_entry *e, u32 i, u32 v)
-{ gte_set(e, 5 - i / 4u, (i % 4u) * 8u, 0x7fu, v); }
-static inline u32 gte_dsg_bp_get(const struct gpe_table_entry *e, u32 i)
-{ return gte_get(e, i / 4u, (i % 4u) * 8u, 0x7fu); }
-static inline void gte_dsg_bp_set(struct gpe_table_entry *e, u32 i, u32 v)
-{ gte_set(e, i / 4u, (i % 4u) * 8u, 0x7fu, v); }
-static inline u32 gte_pm_itp_get(const struct gpe_table_entry *e, u32 i)
-{ return gte_get(e, 2 - i / 4u, (i % 4u) * 8u, 0xffu); }
-static inline void gte_pm_itp_set(struct gpe_table_entry *e, u32 i, u32 v)
-{ gte_set(e, 2 - i / 4u, (i % 4u) * 8u, 0xffu, v); }
 
 #define OMCI_API_SUCCESS     0
 #define OMCI_API_ERROR     (-1)   /* DATA: 4.5.0 include/omci_api.h enum omci_api_return */
@@ -464,11 +325,9 @@ struct mib {
 struct omcid_run {
 	/* (the OMCC version / its bit, the IOP mask and the port map are NOT here: ONE store each — the OMCC version + bit
 	 * in the equipment group (omcid_omcc_version_set / omcid_omcc_version / omcid_omcc_bit, omcid_equip.h) mirrored
-	 * into ctx->omcc_mask by omcid_omcc_set, ctx->iop_mask and ctx->portmap (the QoS members below)) */
+	 * into ctx->omcc_mask by omcid_omcc_set, and ctx->iop_mask (the QoS members below); the port map is the platform's) */
 	u8  lct_port;
-	u8  emerg_stop;
-	u32 cap[7];
-#define OMCID_CAP_MAX_BRIDGE_PORT 4u
+	u8  emerg_stop;       /* the OLT's emergency stop holds: plat_begin's, then the sign-in events' */
 	u32 mic_bad;
 	int (*tmpl_load)(struct omci_ctx *ctx, struct mib *mib);
 	const char *tmpl_path;
@@ -476,35 +335,20 @@ struct omcid_run {
 	void (*hook)(struct omci_ctx *ctx, const char *what, u16 class_id, u16 instance);
 	/* monotonic milliseconds (the MIB-upload snapshot timeout); NULL = no timeout armed */
 	u64 (*now_ms)(void);
-	/* called right before a start enables the PON line, never for a line that is up already (omcid_laser.h); NULL = nothing */
-	void (*before_line)(struct omci_ctx *ctx);
-	u64 line_ms;                     /* when omci_api_start had enabled the line (now_ms); 0 = it was up already */
 };
 
-/* ============================================================== the omci_api context (4 fds)
- * /dev/onu0 + /dev/optic0, each blocking (ioctls) and non-blocking (the event thread select()s the _nfc copies). */
+/* ============================================================== the context every handler gets */
 struct omci_ctx {
-	int onu_fd;        /* /dev/onu0, blocking — provisioning ioctls + OMCI TX */
-	int onu_fd_nfc;    /* /dev/onu0, non-blocking — the event FIFO wait/read */
-	int optic_fd;      /* /dev/optic0, blocking */
-	int optic_fd_nfc;  /* /dev/optic0, non-blocking */
+	struct plat *plat;  /* the chip (omcid_plat.h); NULL = none: a test, a tool */
 	struct mib *mib;   /* the live MIB this daemon serves */
-	/* The driver-ioctl seam (PURE): every omci_api_* body issues its driver ioctls through omci_api_issue, which
-	 * routes HERE when dev_issue is set. The daemon wires it to the real dev_ctl on /dev/onu0 at omci_ctx_open
-	 * (MIPS); the unit test wires a capture shim (no device, brief item 2a); NULL = a no-op (returns 0). */
-	int  (*dev_issue)(struct omci_ctx *ctx, u32 cmd, void *data, u32 size);
-	/* the same seam for /dev/optic0 (omci_api_issue_optic): ANI-G's optical levels/thresholds are mod_optic ioctls.
-	 * Its magics overlap /dev/onu0's numerically, so the DEVICE is chosen by the call site, never by the ioctl id. */
-	int  (*dev_issue_optic)(struct omci_ctx *ctx, u32 cmd, void *data, u32 size);
-	void  *dev_user;   /* opaque for dev_issue / dev_issue_optic (the test's capture buffer) */
 	struct omci_api_state api;
 	u32 iop_mask;
 	u32 omcc_mask;
-	struct omcid_portmap { u8 cnt_lport; u8 map[11]; } portmap;
 	u8  iop_by;   /* enum { OMCID_IOP_BY_NONE, OMCID_IOP_BY_MODEL, OMCID_IOP_BY_OWNER } below */
-	int  (*dev_issue_fd)(struct omci_ctx *ctx, int fd, u32 cmd, void *data, u32 size);
 	struct omcid_run run;
 };
+/* the chip of a context that may be none */
+static inline struct plat *omcid_plat(const struct omci_ctx *ctx) { return ctx ? ctx->plat : NULL; }
 #define OMCID_CTX_IOP_BY 1
 enum { OMCID_IOP_BY_NONE = 0, OMCID_IOP_BY_MODEL = 1, OMCID_IOP_BY_OWNER = 2 };
 
@@ -573,6 +417,7 @@ bool omcid_class_is_capability(u16 class_id);            /* a persona_gated grou
 void omcid_groups_reset(struct omci_ctx *ctx);            /* every group's reset hook (ctx NULL at MIB build) */
 enum omci_result omci_generic_get(struct omci_ctx *ctx, struct mib *mib, struct me *me,
 				  const struct omci_msg *req, struct omci_rsp *rsp);
+bool omcid_reading_fails_get(const struct omci_ctx *ctx);   /* the platform's (struct plat_caps); omcid_core.c */
 enum omci_result omci_generic_get_failed(struct omci_ctx *ctx, struct mib *mib, struct me *me,
 					 const struct omci_msg *req, struct omci_rsp *rsp, u16 failed);
 bool omcid_set_perm(struct mib *mib, const struct me *me, const struct omci_msg *req, struct omci_rsp *rsp,
@@ -607,11 +452,9 @@ enum omci_result dp_delete_common(struct mib *mib, struct me *me, struct omci_rs
 
 /* =========================================================== omcid_api_gem.c — the datapath omci_api layer (PURE)
  * One struct-build + driver ioctl per hardware action. The ioctl id/size and struct layout are the DATA pinned in
- * the ioctl-ABI block near the top. These compile on host AND mips: the actual ioctl is reached only through
+ * plat/falcon/falcon.h. These compile on host AND mips: the actual ioctl is reached only through
  * ctx->dev_issue (omci_api_issue), so the pure test build needs no device code. Return 0 on success, <0 (-errno)
  * on an ioctl error. me_id is the OMCI instance id. */
-int omci_api_issue(struct omci_ctx *ctx, u32 cmd, void *data, u32 size);
-int omci_api_issue_optic(struct omci_ctx *ctx, u32 cmd, void *data, u32 size);   /* /dev/optic0 (ANI-G) */
 /* how many /dev/onu0 requests have failed so far, the last one's id in *cmd (NULL: not wanted) */
 u32 omci_api_issue_failed(u32 *cmd);
 /* T-CONT (262) — create(policy); ME 262's update dispatches set vs delete on alloc_id 0xff/0xffff itself */
@@ -650,33 +493,59 @@ typedef void (*omci_map_visit_fn)(void *user, u32 stock_type, u32 id, u32 idx);
 void omci_api_maps_visit(struct omci_ctx *ctx, omci_map_visit_fn fn, void *user);
 void omcid_uni_maps_visit(omci_map_visit_fn fn, void *user);
 void omci_mcast_maps_visit(omci_map_visit_fn fn, void *user);
-int omci_api_table_read(struct omci_ctx *ctx, u32 id, u32 idx, u32 size, struct gpe_table_entry *e);
-int omci_api_table_write(struct omci_ctx *ctx, u32 size, struct gpe_table_entry *e);
-/* MAC bridge service profile (45) */
-int omci_api_mac_bridge_service_profile_init(struct omci_ctx *ctx, u16 me_id);
-int omci_api_mac_bridge_service_profile_update(struct omci_ctx *ctx, u16 me_id, u8 learning_ind, u8 port_bridging_ind,
-					       u8 unknown_mac_discard, u8 mac_learning_depth, u32 mac_aging_time);
-int omci_api_mac_bridge_service_profile_destroy(struct omci_ctx *ctx, u16 me_id);
-#define OMCID_MBP_REFRESH_PORTS 16u
-struct omci_mbp_port { u16 me_id; u8 tp_type; u16 tp_ptr; u8 mac_learning_depth; };
-struct omci_mbp_list { u16 bridge_me_id; u16 count; struct omci_mbp_port port[OMCID_MBP_REFRESH_PORTS]; };
-int omci_api_refresh_mbp_mac_learning_depth(struct omci_ctx *ctx, const struct omci_mbp_list *l);
-/* MAC bridge configuration data (46) */
-int omci_api_bridge_port_count_get(struct omci_ctx *ctx, u16 bridge_me_id, u8 *count);
-/* MAC bridge port configuration data (47) */
-int omci_api_mac_bridge_port_config_data_update(struct omci_ctx *ctx, u16 me_id, u16 bridge_id_ptr, u8 port_num,
-						u8 tp_type, u16 tp_ptr, u16 outbound_td_ptr, u16 inbound_td_ptr,
-						u8 mac_learning_depth, u8 mcc_ipv4_enabled, u8 mcc_ipv6_enabled);
-int omci_api_mac_bridge_port_config_data_destroy(struct omci_ctx *ctx, u16 me_id, u8 tp_type, u16 tp_ptr);
-int omci_api_mac_bridge_port_config_data_pmapper(struct omci_ctx *ctx, u16 bridge_me_id, u16 bridge_port_me_id,
-						 u16 pmapper_me_id);
-int omci_api_mac_bridge_port_config_data_uni(struct omci_ctx *ctx, u16 bridge_me_id, u16 bridge_port_me_id,
-					     u16 tp_ptr);   /* the PPTP-UNI map miss only, until the UNI group */
-/* IEEE 802.1p mapper service profile (130) */
-int omci_api_8021p_mapper_service_profile_update(struct omci_ctx *ctx, u16 me_id, u16 tp_ptr, const u16 gem_port_id[8],
-						 u8 unmarked_frame_opt, const u8 dscp_prio_map[24],
-						 u8 default_priority_marking, u8 tp_type);
-int omci_api_8021p_mapper_service_profile_destroy(struct omci_ctx *ctx, u16 me_id, u16 tp_ptr, u8 tp_type);
+/* What omcid_me_bridge.c has decided, for the chip that has bridges of its own (a platform that takes the plan has nothing to do in any of
+ * them). bridge, bp, mapper, gem: the indices of the maps above. What says nothing of a result is not asked for one */
+/* a bridge begins (45): nothing floods in it. internal: the vendor's own */
+void omci_api_bridge_begin(struct omci_ctx *ctx, u32 bridge, bool internal);
+/* its settings, to the ports it has; the ageing time in s, 0 = the chip's own. not 0: it failed. omci_api_bridge_learning ends it */
+int  omci_api_bridge_set(struct omci_ctx *ctx, u32 bridge, const struct omci_bridge_data *b, u32 ageing);
+/* how many ports it has there (46) */
+u8   omci_api_bridge_ports_count(struct omci_ctx *ctx, u32 bridge);
+/* these ports (n may be 0) with a learning limit of their own; the bridge's settings are complete with it. gem: the port is this one GEM port, which says whether it learns (-1: `learn` does) */
+struct omci_port_learn { u32 bp; s32 gem; u8 learn, depth; };
+void omci_api_bridge_learning(struct omci_ctx *ctx, const struct omci_port_learn *l, u32 n);
+/* a bridge port (47), and what stands behind it */
+enum omci_bp_kind {
+	OMCI_BP_NOTHING,           /* what its TP pointer names is not there (yet) */
+	OMCI_BP_UNI,               /* lan. owner: the router's own port, and no other port takes that LAN. coloured: with colour_* */
+	OMCI_BP_HOST,              /* the module's own interface */
+	OMCI_BP_MAPPER,            /* mapper, colour_* */
+	OMCI_BP_GEM,               /* gem */
+	OMCI_BP_MC_GEM,            /* gem, gem_port: its GEM port id */
+	OMCI_BP_INTERNAL,
+};
+struct omci_bp_side {
+	enum omci_bp_kind kind;
+	u32 lan, mapper, gem, gem_port;
+	bool owner, coloured;
+	bool both_ways;            /* the bridge has GEM ports up and down by now: the LAN port may be bound to it */
+	u8 colour_us, colour_ds;
+};
+struct omci_bp {
+	u16 me_id;                 /* its meters go by it */
+	u32 bridge, bp;
+	bool again;                /* it is there already: other entities' settings of it stay */
+	u16 td_in, td_out;         /* ME 280 */
+	struct omci_bp_side side;
+	const struct omci_bridge_data *of;   /* its bridge's settings, NULL: the bridge has none */
+	u8 depth;                  /* the addresses it may learn */
+	bool joined_only4, joined_only6;     /* MC_GEM: groups nobody has joined stay out */
+};
+void omci_api_bridge_port_set(struct omci_ctx *ctx, const struct omci_bp *p);
+void omci_api_bridge_port_side(struct omci_ctx *ctx, u32 bridge, u32 bp, const struct omci_bp_side *s);   /* that part alone, again */
+/* own_tv: the TV port the module made by itself. joined: the module had moved it to the router's bridge */
+void omci_api_bridge_port_clear(struct omci_ctx *ctx, u16 me_id, u32 bp, bool own_tv, bool joined);
+/* where a bridge port leads, as the chip has it: 0, and the index of what it leads to. The core could know it (ME 47's TP type and pointer) and asks
+ * all the same: the vendor's program reads the chip's row here, and a row whose write failed says something else than the MIB */
+enum omci_leads { OMCI_LEADS_LAN, OMCI_LEADS_GEM, OMCI_LEADS_MAPPER, OMCI_LEADS_NOWHERE };
+int  omci_api_bridge_port_leads(struct omci_ctx *ctx, u32 bp, enum omci_leads *to, u32 *idx);
+/* an 802.1p mapper (130). gem[p]: the GEM port of priority p, 0xffff = none */
+void omci_api_pmapper_set(struct omci_ctx *ctx, u32 mapper, const u32 gem[8], u8 unmarked_option, const u8 dscp_map[24], u8 default_pcp);
+bool omci_api_pmapper_has(struct omci_ctx *ctx, u32 mapper, const u32 gem[8]);
+void omci_api_pmapper_clear(struct omci_ctx *ctx, u32 mapper);
+
+/* ME 47's update, for the tests: the attributes as the ME has them, and whether the groups nobody joined stay out of a TV port */
+int  omcid_bridge_port_update(struct omci_ctx *ctx, u16 me_id, const u8 *d, bool joined_only4, bool joined_only6);
 
 enum omci_result omcid_misc_bp_children_create(struct omci_ctx *ctx, struct mib *mib, u16 bp_me_id);
 void omcid_misc_bp_children_teardown(struct omci_ctx *ctx, struct mib *mib, u16 bp_me_id);
@@ -707,19 +576,18 @@ void omcid_core_failsafe_set(bool on);
 bool omcid_core_failsafe(void);
 void omcid_core_reset(void);
 
-/* ================================================================================ omcid_api.c (MIPS only) */
-#if defined(__mips__)
-int dev_ctl(u8 remote, int fd, u32 cmd, void *p_data, u32 data_sz);
-int omci_ctx_open(struct omci_ctx *ctx, struct mib *mib);   /* open the 4 fds, enable the OMCI event */
-void omci_ctx_close(struct omci_ctx *ctx);
-/* RX: pop one event-FIFO element, any id: 4 = an OMCI frame, the others' payload for their subsystem (PM 14, alarm
- * 13/18/20/21) — see omcid_api.c; and the optic FIFO's (FIO_OPTIC_EVENT_FIFO, 16-B elements, id 4 = an alarm) */
-int omci_rx_event(struct omci_ctx *ctx, u32 *id, u8 *out, u32 cap, u32 *out_len);
-#define OMCID_IOC_OPTIC_EVENT_FIFO 0x4010dc00u
-int omci_rx_optic_event(struct omci_ctx *ctx, u32 *id, u8 out[8], u32 *out_len);
-/* TX: send one built OMCI frame (msg,len) down FIO_GPE_OMCI_SEND. Returns 0 or -errno. */
+/* a context for a new process: everything empty, no port for the local craft terminal */
+void omcid_ctx_init(struct omci_ctx *ctx, struct mib *mib);
+/* before every MIB build: plat_begin, the emergency stop it found, and who keeps the sections of a firmware download. 0 or -1 */
+int  omcid_begin(struct omci_ctx *ctx);
+
+/* ================================================================================ omcid_hook.c: the OMCI channel (daemon only) */
+/* one built message (msg, len: its check value included or not) to the OLT, counted and recorded. 0, or < 0 = it did not go */
 int omci_tx(struct omci_ctx *ctx, const u8 *msg, u32 len);
-#endif
+/* the same for a message as it stands, whole and without a check value (the command line's rms) */
+int omci_tx_wire(struct omci_ctx *ctx, const u8 *wire, u32 n);
+/* a message plat_event brought: counted and recorded. false = longer than any omcid takes: it is not handled */
+bool omci_rx(const u8 *msg, u32 len);
 
 
 #define OMCID_FMT_PTR  1u
@@ -899,48 +767,19 @@ int omcid_opts_parse(struct omcid_opts *o, int argc, char *const argv[], strbuf 
  * and hands it in before the parse; NULL (or never called) = none found. The pointer is kept. */
 void omcid_opts_build_record(const char *rec);
 
-/* ---- startup (omcid_startup.c): omci_init / omci_api_init / omci_api_start ---- */
-#define OMCID_FD_ONU      0
-#define OMCID_FD_OPTIC    1
-#define OMCID_FD_ONU_EV   2
-#define OMCID_FD_OPTIC_EV 3
-int  omci_api_issue_fd(struct omci_ctx *ctx, int fd, u32 cmd, void *data, u32 size);
-void omcid_run_defaults(struct omci_ctx *ctx);     /* lct 0xFF, notify dev 0x0A (the OMCC is omcid_omcc_set's) */
+/* ---- startup ---- */
 void omcid_omcc_set(struct omci_ctx *ctx, u32 omcc);
-int  omci_api_init_seq(struct omci_ctx *ctx);      /* CAPABILITY, PORTMAP, GTC_CFG, then the event start */
-int  omci_api_event_start(struct omci_ctx *ctx);   /* event mask, OMCI MT mask, optic event, test mode */
-int  omci_api_start(struct omci_ctx *ctx);         /* the GPE bring-up */
-int  omci_api_start_resume(struct omci_ctx *ctx);  /* its arm when the line is already up: the meter record + SCE */
 int  omci_api_mib_destroy_tail(struct omci_ctx *ctx);   /* mib_destroy's api part (FWD cleanup, the two meter resets) */
-#define OMCID_IOC_GPE_CAPABILITY_GET      0x401c0461u
-#define OMCID_IOC_ONU_PORTMAP_GET         0x400c0111u
-#define OMCID_IOC_GTC_CFG_GET             0x403a0302u
-#define OMCID_IOC_GTC_CFG_SET             0x803a0301u
-#define OMCID_IOC_GPE_OMCI_MT_ENABLE_SET  0x80040478u
-#define OMCID_IOC_OPTIC_EVENT_SET         0x8004dc01u
-#define OMCID_IOC_ONU_TEST_MODE_SET       0x8020010bu
-#define OMCID_IOC_GPE_FWD_TABLES_CLEANUP  0x20000531u
-#define OMCID_IOC_GPE_SCE_VERSION_GET     0xc008054fu
-#define OMCID_IOC_ONU_LINE_ENABLE_GET     0x40040108u
-#define OMCID_IOC_ONU_LINE_ENABLE_SET     0x80040107u
-#define OMCID_IOC_GPE_LL_MODULES_ENABLE   0x80340445u
-#define OMCID_IOC_GPE_EXC_QUEUE_CFG_SET   0x80140543u
-#define OMCID_IOC_GPE_EGRESS_QUEUE_CFG_GET 0xc040040au
-#define OMCID_IOC_GPE_EGRESS_QUEUE_CFG_SET 0x80400409u
-#define OMCID_IOC_GPE_EGRESS_PORT_CFG_GET 0xc018042cu
-#define OMCID_IOC_GPE_EGRESS_PORT_CFG_SET 0x8018042bu
-#define OMCID_IOC_GPE_METER_CREATE        0x40040410u
-#define OMCID_IOC_GPE_METER_DELETE        0x80040411u
-#define OMCID_IOC_GPE_METER_CFG_SET       0x801c0412u
-#define OMCID_IOC_GPE_METER_CFG_GET       0xc01c0413u
-#define OMCID_IOC_GPE_SCE_CONSTANTS_GET   0x40b00524u
-#define OMCID_IOC_GPE_SCE_CONSTANTS_SET   0x80b00525u
-#define OMCID_EVENT_MASK                  0x00346018u
-#define OMCID_SCE_CONSTANTS_SIZE          176u
 
 /* ---- transport helpers (omcid_omci.c) ---- */
 u32  omci_tx_wire_len(const u8 *frame, u32 len);
 bool omci_rsp_wants_reply(const u8 *frame, u32 len);
 #define OMCI_ME_F_ALARM 0x80000000u
+
+/* THE BORDER: the driver is called in plat/falcon/ alone. falcon.h opens this header for the files there (and for the tests' fake driver);
+ * in any other file these names do not compile: what it needs of the driver gets a function there, named for what it does. */
+#ifndef OMCID_DRIVER_DOOR
+#pragma GCC poison omci_api_issue omci_api_issue_optic omci_api_issue_fd dev_issue dev_issue_optic dev_issue_fd dev_ctl
+#endif
 
 #endif /* OMCID_H */

@@ -431,9 +431,9 @@ struct omcid_persona {
 	bool card_stated;
 	bool iop_set;                          /* DEVICE `iop_mask` stated */
 	u32 iop_mask;
-	const char *module_mib;                /* DEVICE `module_mib`: a template of /etc/mibs (exclusive with mib) */
-	const char *uni_type, *veip_layout, *pon_slot, *ip_hosts;   /* DEVICE: the module template's options, each the option's
-									 * own value (refused beside mib); NULL = not stated */
+	const char *uni_type, *veip_layout, *pon_slot, *ip_hosts;   /* DEVICE: the options of the module's own MIB, each the option's
+									 * own value; NULL = not stated */
+	bool gone;                             /* a profile document that still names a template (omcid_library.c MODEL_GONE) */
 	bool local;                            /* DEVICE: a local profile (/etc/omci-ng/models/x_<name>.json) */
 	const char *oem_id, *oem_label;
 	u8 oem_sha[32];

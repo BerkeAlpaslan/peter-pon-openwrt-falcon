@@ -4,60 +4,6 @@
 #include "omcid.h"
 #include "omcid_misc.h"
 
-#define OMCID_IOC_LAN_PORT_CFG_SET   0x80340703u
-#define OMCID_IOC_LAN_PORT_CFG_GET   0xc0340704u
-#define OMCID_IOC_LAN_PORT_ENABLE    0x80040705u
-#define OMCID_IOC_LAN_PORT_DISABLE   0x80040706u
-#define OMCID_IOC_LAN_LOOP_CFG_SET   0x80200707u
-#define OMCID_IOC_LAN_LOOP_CFG_GET   0xc0200708u
-#define OMCID_IOC_LAN_PORT_STATUS_GET 0xc0140709u
-#define OMCID_IOC_LAN_PORT_CAP_SET   0x80240719u
-#define OMCID_IOC_LAN_PORT_CAP_GET   0xc024071au
-#define OMCID_IOC_LAN_802_1X_AUTH_SET 0x80080725u
-#define OMCID_IOC_ONU_PORTMAP_GET    0x400c0111u
-
-struct lan_port_cfg_751 {        /* 52 B */
-	u32 index;
-	u32 uni_port_en;
-	s32 mdio_dev_addr;
-	u32 gmux_mode;
-	u32 mode;                    /* 0x10 enum lan_mode_interface: 0 OFF, 14 TBI_MAC, 15 TBI_PHY */
-	u32 duplex_mode;             /* 0x14 enum lan_mode_duplex: 0 AUTO, 1 FULL, 2 HALF */
-	u32 flow_control_mode;
-	u32 speed_mode;              /* 0x1c enum lan_mode_speed: 0 AUTO 1 10 2 100 3 200 4 1000 5 2500 */
-	u8  tx_clk_dly;
-	u8  rx_clk_dly;
-	u16 max_frame_size;          /* 0x22 */
-	u32 lpi_enable;
-	u32 autoneg_mode;            /* 0x28 */
-	u32 invtx;
-	u32 invrx;
-};
-struct lan_port_capability_cfg { /* 36 B */
-	u32 index, full_duplex, half_duplex, mbit_10, mbit_100, mbit_1000, sym_pause, asym_pause, eee;
-};
-struct lan_loop_cfg {            /* 32 B */
-	u32 index, mac_egress_loop_en, mii_ingress_loop_en, sgmii_ingress_loop_en, phy_ingress_loop_en,
-	    phy_egress_loop_en, lan_port_ingress_loop_en, mac_swap_en;
-};
-struct lan_port_status {         /* 20 B */
-	u32 index, mode, uni_port_en, link_status, phy_duplex;
-};
-struct lan_port_index { u32 index; };
-/* struct lan_port_802_1x_auth_cfg {u32 lport; u32 state;} (8 B) and the dot1x update live in omcid_misc.h (one copy) */
-struct onu_portmap { u8 cnt_lport; u8 map[11]; };           /* 12 B */
-
-#define OMCID_GPE_TBL_LAN_PORT   67u
-#define OMCID_GPE_SZ_LAN_PORT    32u
-#define LP_VALID           0, 31, 0x1u
-#define LP_QUEUE_MARKING   2,  0, 0x7u
-#define LP_DOT1X_STATE     4, 28, 0x1u
-#define LP_PPPOE_FILTER    4, 26, 0x1u
-#define LP_BASE_QUEUE      4,  8, 0xffu
-#define LP_IW_OPTION       4,  7, 0x1u
-#define LP_IW_INDEX        4,  0, 0x7fu
-#define LP_W5_B27          5, 27, 0x1u
-
 enum omcid_uni_map { OMCID_UNI_MAP_LCT = 0, OMCID_UNI_MAP_VEIP, OMCID_UNI_MAP_XDSL,
 		    OMCID_UNI_MAP_LCT_METER,
 		    OMCID_UNI_MAPS };
@@ -105,33 +51,16 @@ int omci_api_lan_port_dot1x_state_set(struct omci_ctx *ctx, u16 lan, u8 v);
 int omci_api_lan_port_pppoe_modify(struct omci_ctx *ctx, u16 lan, u8 enable);
 int omci_api_lan_port_queue_marking_modify(struct omci_ctx *ctx, u16 lan, u8 cm);
 int omci_api_lan_port_interworking_modify(struct omci_ctx *ctx, u16 lan, u8 base_queue, u8 option, u8 index);
-/* PPTP Ethernet UNI (11) */
-int omci_api_pptp_ethernet_uni_lan_is_available(struct omci_ctx *ctx, u16 me_id);
-int omci_api_pptp_ethernet_uni_create(struct omci_ctx *ctx, u16 me_id);
-int omci_api_pptp_ethernet_uni_destroy(struct omci_ctx *ctx, u16 me_id);
-int omci_api_pptp_ethernet_uni_update(struct omci_ctx *ctx, u16 me_id, u8 expected_type, u8 auto_detect_cfg,
-				      u8 ethernet_loopback, u16 max_frame_size, u8 dte_dce_ind, u16 pause_time,
-				      u8 bridged_ip_ind, u8 pppoe_filter, u8 power_control);
 #define OMCID_OUTER_TAG_BYTES 4u
 int omci_api_lan_frame_extra_set(struct omci_ctx *ctx, u32 lan, u32 extra);
-int omci_api_pptp_ethernet_uni_enabled(struct omci_ctx *ctx, u16 me_id);
-int omci_api_pptp_ethernet_uni_disabled(struct omci_ctx *ctx, u16 me_id);
+int omci_api_lan_port_cfg_check(struct omci_ctx *ctx, u8 port);   /* 0: the driver knows the port (a link event's first question) */
+int omcid_uni_lock(struct omci_ctx *ctx, u16 me_id);     /* an ME 11's port locked (omcid_equip_hooks uni_lock) */
 /* the router's port follows the lock of the port the OLT's services are on (omcid_me_uni.c): after a compile, and after an OLT's Set
  * of a port the model shows */
 void omcid_uni_lane_follow(struct omci_ctx *ctx, struct mib *mib);
-int omci_api_uni_host_link_keep(struct omci_ctx *ctx);   /* LAN_PORT_ENABLE of the host link's port at exit */
-int omci_api_pptp_ethernet_uni_oper_state_get(struct omci_ctx *ctx, u16 me_id, u8 *oper);
-int omci_api_pptp_ethernet_uni_sensed_type_get(struct omci_ctx *ctx, u16 me_id, u8 *sensed);
 /* VEIP (329) */
 int omci_api_veip_create(struct omci_ctx *ctx, u16 me_id);
 int omci_api_veip_destroy(struct omci_ctx *ctx, u16 me_id);
-
-/* ===================================== the MAC-bridge-port legs this group fills (bodies in omcid_api_bridge.c) */
-int omci_api_mac_bridge_port_config_data_ip_host(struct omci_ctx *ctx, u16 bridge_me_id, u16 bp_me_id);
-int omci_api_mac_bridge_port_config_data_xdsl(struct omci_ctx *ctx, u16 bridge_me_id, u16 bp_me_id,
-					      u16 tp_ptr);
-int omci_api_mac_bridge_port_config_data_veip(struct omci_ctx *ctx, u16 bridge_me_id, u16 bp_me_id,
-					      u16 tp_ptr);
 
 void omcid_uni_refresh(struct omci_ctx *ctx, struct mib *mib);
 void omcid_uni_refresh_me(struct omci_ctx *ctx, struct mib *mib, struct me *me);

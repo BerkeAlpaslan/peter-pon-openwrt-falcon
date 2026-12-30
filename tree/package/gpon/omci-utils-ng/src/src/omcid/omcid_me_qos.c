@@ -329,7 +329,7 @@ static bool pq_longer_at(struct omci_ctx *ctx, const struct me *me, u8 ports)
 {
 	u8 lport = 0, port = 0;
 	return ports && !(me->instance & 0x8000u) && !(*pq_olt(me) & pq_bit(me)) &&
-	       omci_api_uni2lan(ctx, get_be16(me->data + 9), &lport) == 0 && omci_api_lport2port(ctx, lport, &port) == 0 &&
+	       omci_api_uni2lan(ctx, get_be16(me->data + 9), &lport) == 0 && plat_port_of(omcid_plat(ctx), lport, &port) == 0 &&
 	       (ports >> (port & 7u) & 1u);
 }
 
@@ -354,6 +354,42 @@ static void pq_params(const u8 *d, struct omci_pq_params *p)
 	p->prob_yellow = d[35];
 	p->avg_coef = d[36];
 	p->dpcm = d[37];
+}
+
+void omcid_pq_params_now(struct omci_ctx *ctx, const struct me *q, struct omci_pq_params *p)
+{
+	pq_params(q->data, p);
+	p->longer = pq_longer(ctx, q);
+	p->early = pq_early(q);
+}
+
+/* ---- the drop precedence colours of the LAN ports, as the queues ask for them; the bridge ports take them ---- */
+int omci_api_priority_queue_drop_precedence_color_marking_set(struct omci_ctx *ctx, u8 dir, u8 lan, u8 cm)
+{
+	if (!ctx || lan >= ARRAY_LEN(ctx->api.color_marking_us))
+		return -3;
+	if (cm >= 8)
+		return OMCI_API_ERROR;
+	if (dir == 1)
+		ctx->api.color_marking_us[lan] = cm;
+	else if (dir == 2)
+		ctx->api.color_marking_ds[lan] = cm;
+	else
+		return -3;
+	return OMCI_API_SUCCESS;
+}
+
+int omcid_color_marking_get(struct omci_ctx *ctx, u8 dir, u8 lan, u8 *cm)
+{
+	if (!ctx || lan >= ARRAY_LEN(ctx->api.color_marking_us))
+		return -3;
+	if (dir == 1)
+		*cm = ctx->api.color_marking_us[lan];
+	else if (dir == 2)
+		*cm = ctx->api.color_marking_ds[lan];
+	else
+		return -3;
+	return OMCI_API_SUCCESS;
 }
 
 static void pq_dpcm_refresh(struct omci_ctx *ctx, struct mib *mib, u16 me_id, u32 related_port, u8 dpcm)
@@ -413,12 +449,12 @@ static void pq_again(struct omci_ctx *ctx, const struct me *me)
 	(void)omci_api_priority_queue_update(ctx, me->instance, &p);
 }
 
-void omcid_qos_port_speed(struct omci_ctx *ctx, u8 port, u32 speed)
+void omcid_qos_port_speed(struct omci_ctx *ctx, u8 port, u32 mbps)
 {
 	u8 bit = (u8)(1u << (port & 7u)), was = g_port_1g;
 	if (port > 7u)
 		return;
-	g_port_1g = speed == 4u ? (u8)(was | bit) : (u8)(was & ~bit);
+	g_port_1g = mbps == 1000u ? (u8)(was | bit) : (u8)(was & ~bit);
 	if (g_port_1g == was || !ctx->mib)
 		return;
 	for (struct me *m = mib_me_next(ctx->mib, 277, NULL); m; m = mib_me_next(ctx->mib, 277, m))

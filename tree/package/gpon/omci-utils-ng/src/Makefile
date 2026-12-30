@@ -19,8 +19,7 @@ export STAGING_DIR := $(OMNG_OPENWRT)/staging_dir
 QEMU       ?= qemu-mips-static
 HOSTCC     ?= gcc
 # the vendor's MIB templates, as the OpenWrt tree's scripts/fetch-vendor-files.py supplies them (this tree carries none):
-# tools/vendor_mibs.py finds them beside this tree; VENDOR_MIBS=DIR names them (the package build passes its own). The persona
-# library's compiler reads two
+# tools/vendor_mibs.py finds them beside this tree; VENDOR_MIBS=DIR names them. The tests alone read them
 VENDOR_MIBS ?=
 export OMNG_VENDOR_MIBS := $(VENDOR_MIBS)
 # the vendor's default EEPROM images (sfp_default_a0.bin, sfp_default_a2.bin), supplied the same way into the OpenWrt tree's
@@ -33,14 +32,14 @@ BM         := $(B)/mips
 BH         := $(B)/host
 SCRATCH    := $(B)/scratch
 
-GCCINC     := $(shell $(CC) -print-file-name=include)
-
 ARCHFLAGS  := -mips32r2 -mtune=34kc -mno-branch-likely -mno-mips16 -msoft-float -mdsp -EB -mabi=32
 # qemu-mips 8.x's default CPU traps on DSP instructions (lwx) — musl itself is -mdsp: every qemu run needs a 34K model
 export QEMU_CPU ?= 34Kf
 WARN       := -Wall -Wextra -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wno-unused-parameter -Wno-format-truncation -Werror
+# NG_SYS: a program that runs by itself, linked with lib/'s system tier (io, mono, proc …) and with the parts of a source that open
+# devices, files and sockets. The host's unit tests are compiled without it: the pure tier alone.
 STATICFL   := -std=gnu11 -Os -fno-caller-saves -fno-plt -fno-common -fvisibility=hidden -fno-asynchronous-unwind-tables \
-              -fno-unwind-tables -ffunction-sections -fdata-sections $(ARCHFLAGS) $(WARN) -Ilib
+              -fno-unwind-tables -ffunction-sections -fdata-sections $(ARCHFLAGS) $(WARN) -DNG_SYS -Ilib
 LDSTATIC   := -static -static-libgcc -Wl,--gc-sections -Wl,-z,noexecstack -Wl,--build-id=none
 LTO_FL     := -flto=auto -flto-partition=one
 BL         := $(BM)/lto
@@ -82,9 +81,11 @@ LIB_LTO_OBJS := $(patsubst $(BM)/%,$(BL)/%,$(LIB_OBJS))
 
 .PHONY: all release clean
 .DEFAULT_GOAL := all
+# 1: nothing but a platform on its own is built (plat/plat.mk, PORTING.md): what only the first module's build needs is left alone then
+PLAT_ONLY  := $(if $(filter-out omcid kit kit-build build/host/plan_soft,$(or $(MAKECMDGOALS),all)),,1)
 -include $(filter-out src/omng/tool.mk,$(sort $(wildcard src/*/tool.mk))) src/omng/tool.mk
 # Further fragments (tests, development goals), read where this tree has them.
--include $(wildcard tests/*.mk)
+-include $(wildcard plat/plat.mk plat/soft/soft.mk) $(wildcard tests/*.mk)
 
 RELEASE_BINS := $(BM)/omng $(BM)/omcid.stripped $(BM)/gh_issue.stripped $(BM)/boot_readahead.stripped
 .PHONY: release

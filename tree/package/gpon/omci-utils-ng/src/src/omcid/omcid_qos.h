@@ -4,105 +4,6 @@
 #include "omcid.h"
 #include "base/base.h"
 
-/* ================================================================================ ioctl ids (DATA) ========== */
-#define OMCID_IOC_GPE_STATUS_GET           0x40140403u /* GE nr 0x03, gpe_status 20 B */
-#define OMCID_IOC_GPE_EQUEUE_CREATE        0x800c0407u
-#define OMCID_IOC_GPE_EQUEUE_DELETE        0x80040408u /* GE nr 0x08, gpe_equeue 4 B */
-#define OMCID_IOC_GPE_EQUEUE_CFG_SET       0x80400409u /* GE nr 0x09, gpe_equeue_cfg 64 B: issued only once per priority-queue create / update, after a CFG_GET of the same queue, as the vendor's daemon does */
-#define OMCID_IOC_GPE_EQUEUE_CFG_GET       0xc040040au /* GE nr 0x0a, in 4 / out 64 */
-#define OMCID_IOC_GPE_SCHED_CFG_SET        0x800c040eu /* GE nr 0x0e, gpe_scheduler_cfg 12 B */
-#define OMCID_IOC_GPE_SCHED_CFG_GET        0xc00c040fu /* GE nr 0x0f, in 4 / out 12 */
-#define OMCID_IOC_GPE_METER_CREATE         0x40040410u /* GE nr 0x10, gpe_meter 4 B out */
-#define OMCID_IOC_GPE_METER_DELETE         0x80040411u /* GE nr 0x11, gpe_meter 4 B */
-#define OMCID_IOC_GPE_METER_CFG_SET        0x801c0412u /* GE nr 0x12, gpe_meter_cfg 28 B */
-#define OMCID_IOC_GPE_SCHED_CREATE         0x8024041fu /* GE nr 0x1f, gpe_sched_create 36 B */
-#define OMCID_IOC_GPE_SCHED_DELETE         0x80040420u /* GE nr 0x20, gpe_scheduler_idx 4 B */
-#define OMCID_IOC_GPE_TBS_CFG_SET          0x801c0422u /* GE nr 0x22, gpe_token_bucket_shaper_cfg 28 B */
-#define OMCID_IOC_GPE_TBS_CREATE           0x80080446u /* GE nr 0x46, gpe_token_bucket_shaper 8 B */
-#define OMCID_IOC_GPE_TBS_DELETE           0x80080447u /* GE nr 0x47, gpe_token_bucket_shaper 8 B */
-#define OMCID_IOC_GPE_EQUEUE_GET           0xc00c044au /* GE nr 0x4a, in 4 / out gpe_equeue_create 12 */
-#define OMCID_IOC_GPE_SCHED_GET            0xc024044bu /* GE nr 0x4b, in 4 / out gpe_sched_create 36 */
-#define OMCID_IOC_GPE_EQUEUE_PATH_GET      0xc1380455u /* GE nr 0x55, in 4 / out gpe_equeue_path 312 */
-#define OMCID_IOC_GPE_EGRESS_PORT_ENABLE   0x80040462u /* GE nr 0x62, gpe_epn 4 B */
-#define OMCID_IOC_GPE_SCE_CONSTANTS_GET    0x40b00524u /* GE TABLE nr 0x24, gpe_sce_constants 176 B */
-#define OMCID_IOC_GPE_SCE_CONSTANTS_SET    0x80b00525u /* GE TABLE nr 0x25, 176 B */
-#define OMCID_IOC_GPE_ANI_EXC_CFG_SET      0x800c0545u /* GE TABLE nr 0x45, gpe_ani_exception_cfg 12 B */
-#define OMCID_IOC_GPE_ANI_EXC_CFG_GET      0xc00c0546u /* GE TABLE nr 0x46, in 4 / out 12 */
-#define OMCID_IOC_GPE_EXC_PROFILE_CFG_SET  0x800c0549u /* GE TABLE nr 0x49, gpe_exception_profile_cfg 12 B */
-#define OMCID_IOC_GPE_EXC_PROFILE_CFG_GET  0xc00c054au /* GE TABLE nr 0x4a, in 4 / out 12 */
-
-#define OMCID_GPE_TBL_US_GEM_PORT_ID 33u
-
-/* constants (DATA) */
-#define OMCID_SCHED_INDEX_TCONT      93u
-#define OMCID_SCHED_DS_TBS           67u
-#define OMCID_SCHED_DS_TBS_ID        128u
-#define OMCID_TBS_DS_INPUT           0x218u
-#define OMCID_TBS_DRIVER_FIRST       64u
-#define OMCID_TBS_DRIVER_LAST        66u
-#define OMCID_UNI3_EGRESS_PORT       67u
-#define OMCID_EQ_RESERVATION_THR     40u
-#define OMCID_TD_RATE_MAX            312500000u /* CIR/PIR bound — 2.5 Gbit/s in bytes/s */
-#define OMCID_TD_BURST_MAX           0x000fffffu/* CBS/PBS bound */
-#define OMCID_TBS_CLEAN_RATE         312500000u /* shaper_clean cir/pir */
-#define OMCID_TBS_CLEAN_BURST        16000000u  /* shaper_clean cbs/pbs */
-#define OMCID_EXC_PROFILE_GEM        5u         /* the GEM ports' exception profile, both directions */
-#define OMCID_EXC_IGMP_MLD           0x00800000u/* the mcc exception bit */
-#define OMCID_API_NOT_AVAIL          (-3)       /* DATA: the `-3` the colour-marking / port-map helpers return */
-
-/* ============================================================================= driver structs (DATA: DWARF) == */
-struct gpe_equeue_create {     /* 12 B (also FIO_GPE_EGRESS_QUEUE_GET's output) */
-	u32 index;
-	u32 egress_port_number;
-	u32 scheduler_input;
-};
-struct gpe_equeue_cfg {        /* 64 B */
-	u32 index, enable, sbin_enable, weight, wred_enable, avg_weight, size, reservation_threshold;
-	u32 drop_threshold_red, drop_threshold_green_max, drop_threshold_green_min;
-	u32 drop_threshold_yellow_max, drop_threshold_yellow_min;
-	u32 drop_probability_green, drop_probability_yellow, coloring_mode;
-};
-struct gpe_equeue_path_level { /* 32 B */
-	u32 sbid, leaf, sie, sit, iwgt, qsid, soe, lvl;
-};
-struct gpe_equeue_path {       /* 312 B */
-	u32 lvl, sbid, qe, epn, omid, epe;
-	struct gpe_equeue_path_level info[9];
-};
-struct gpe_sched_create {      /* 36 B (also FIO_GPE_SCHEDULER_GET's output) */
-	u32 index, use_tcont, level, scheduler_id, port_idx, connected_scheduler_index, use_regular;
-	u32 scheduler_policy, priority_weight;
-};
-struct gpe_scheduler_cfg {     /* 12 B */
-	u32 index, output_enable, weight;
-};
-struct gpe_meter_cfg {         /* 28 B */
-	u32 index, cir, pir, cbs, pbs, color_aware, mode;
-};
-struct gpe_token_bucket_shaper_cfg { /* 28 B */
-	u32 index, enable, mode, cir, pir, cbs, pbs;
-};
-struct gpe_token_bucket_shaper {     /* 8 B */
-	u32 index, tbs_scheduler_block_input;
-};
-struct gpe_exception_profile_cfg {   /* 12 B */
-	u32 exception_profile, ingress_exception_mask, egress_exception_mask;
-};
-struct gpe_ani_exception_cfg {       /* 12 B */
-	u32 gem_port_index, ds_exception_profile, us_exception_profile;
-};
-#define OMCID_SCE_CONSTANTS_WORDS   44u  /* gpe_sce_constants, 176 B */
-#define OMCID_SCE_ANI_PCP_EN_WORD   28u
-
-/* table-entry fields this group adds ({data word, shift, mask} from OUR DWARF, as omcid.h) */
-#define USG_EGRESS_QUEUE_INDEX  0,  0, 0xffu
-#define USG_METER_EN            0, 31, 0x1u
-#define USG_METER_ID            1,  0, 0x1ffu
-#define DSG_METER_EN            2,  9, 0x1u
-#define DSG_METER_ID            2,  0, 0x1ffu
-#define DSG_QUEUE_SEL_MODE      3, 21, 0x1u
-#define DSG_EGRESS_QUEUE_OFF    3,  3, 0x7u
-
 /* ================================================================================= the group's maps ========== */
 enum omci_qos_map { QOS_MAP_TCONT, QOS_MAP_GEMCTP, QOS_MAP_DS_METER, QOS_MAP_US_METER, QOS_MAP_PQ_TBS };
 int  omci_qos_map_index_get(struct omci_ctx *ctx, enum omci_qos_map t, u32 id, u32 *idx);
@@ -153,6 +54,8 @@ const char *omcid_td_unit_why_name(u8 why);            /* the word of a why */
 void omcid_td_unit_text(const struct omcid_td_unit *u, char *out, u32 cap);
 struct omcid_rb_ops;
 void omcid_td_unit_render(const struct omcid_rb_ops *rb, const char *name);   /* the `td_unit` table; null before a decision */
+struct omci_pq_params;
+void omcid_pq_params_now(struct omci_ctx *ctx, const struct me *q, struct omci_pq_params *p);   /* ME 277 q as it is run now */
 
 /* ================================================================================== omci_api: TD (280) ====== */
 int omci_api_traffic_descriptor_update(struct omci_ctx *ctx, u16 me_id, u32 cir, u32 pir, u32 cbs, u32 pbs,
@@ -194,8 +97,9 @@ struct omci_pq_params {
 };
 /* AN UPLOAD QUEUE DROPS EARLY. mod_onu holds the router back while its packet memory fills (drv_onu_fsqm_pause.h), so nothing was ever
  * dropped here, no sender slowed down, and what waited did so in the router: some hundred ms in one whose hardware queues it. Single
- * packets go from a filling of _FROM units of 512 bytes on (never more than two fifths of the queue), 1 % of them at its full
- * length. The filling is averaged over 2^_AVG looks: a burst passes, a backlog that stays is answered */
+ * packets go from a filling of _FROM units of 512 bytes on (never more than two fifths of the queue). The filling is averaged over
+ * 2^_AVG looks: a burst passes, a backlog that stays is answered. _PROB is what is asked for, not what is dropped: the driver's
+ * slope (as 7.5.1 computes it) is a whole number and 0 for it, and the hardware drops at slope 0 too: 0.7 to 2.5 % were measured */
 #define OMCID_PQ_EARLY_FROM 512u
 #define OMCID_PQ_EARLY_PROB 41u         /* of 4096 */
 #define OMCID_PQ_EARLY_AVG 9u
@@ -204,7 +108,7 @@ struct omci_pq_params {
 #define OMCID_PQ_LONG 1024u
 /* the driver says a LAN port's link is up at `speed` (its status words: 4 = 1 Gbit/s, 5 = 2.5): that port's download queues get the
  * length that goes with it. The speed is kept over MIB builds; queues made later take it */
-void omcid_qos_port_speed(struct omci_ctx *ctx, u8 port, u32 speed);
+void omcid_qos_port_speed(struct omci_ctx *ctx, u8 port, u32 mbps);
 int omci_api_priority_queue_create(struct omci_ctx *ctx, u16 me_id, u32 related_port, u16 sched_ptr,
 				   const struct omci_pq_params *p);
 int omci_api_priority_queue_update(struct omci_ctx *ctx, u16 me_id, const struct omci_pq_params *p);
@@ -212,9 +116,9 @@ int omci_api_priority_queue_destroy(struct omci_ctx *ctx, u16 me_id);
 /* own = NULL: the size as the driver holds it; else the size these thresholds make (a queue made longer than they say) */
 int omci_api_priority_queue_alloc_size_get(struct omci_ctx *ctx, u16 me_id, const struct omci_pq_params *own, u16 *size);
 int omci_api_priority_scale_get(struct omci_ctx *ctx, u32 *scale);
-int omci_api_priority_queue_drop_precedence_color_marking_set(struct omci_ctx *ctx, u8 dir, u8 lan, u8 cm);
+int omci_api_priority_queue_drop_precedence_color_marking_set(struct omci_ctx *ctx, u8 dir, u8 lan, u8 cm);   /* omcid_me_qos.c, with its twin */
+int omcid_color_marking_get(struct omci_ctx *ctx, u8 dir, u8 lan, u8 *cm);
 int omci_api_uni2lan(struct omci_ctx *ctx, u16 uni_me_id, u8 *lport);
-int omci_api_lport2port(struct omci_ctx *ctx, u8 lport, u8 *pport);
 
 /* ======================================================== omci_api: T-CONT legs (group 1 deferred) ========== */
 int omci_api_tcont_set(struct omci_ctx *ctx, u16 me_id, u16 alloc_id);

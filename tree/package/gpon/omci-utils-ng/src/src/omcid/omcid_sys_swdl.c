@@ -22,14 +22,13 @@
 #include <sys/un.h>
 #include <poll.h>
 
-#if defined(__mips__)
+#if defined(NG_SYS)
 #include <sys/vfs.h>          /* statfs: the capture directory must be tmpfs */
 
 #pragma GCC poison system popen execl execlp execle execv execvp execve fork vfork posix_spawn posix_spawnp ioctl
 #pragma GCC poison proc_spawn omci_api_issue omci_api_issue_optic omci_api_issue_fd dev_ctl
 #pragma GCC poison env_set reboot
 
-#define DL_WINDOW_PROC "/proc/driver/onu/gpe_omci_dl_data"
 #define TMPFS_MAGIC_ 0x01021994u
 
 /* ================================================================================ the one write gate */
@@ -140,19 +139,6 @@ static long hk_mem_yield(void *user, u32 kb)
 		slog(LOG_DAEMON | LOG_NOTICE, "[omcid] asked the logger for %u kB before an OLT image capture: no answer in %u ms (%d)",
 		     kb, a.waited_ms, r);
 	return r == 0 ? a.freed_kb : r;
-}
-
-static long hk_dl_window(void *user, u8 *buf, u32 cap)
-{
-	int fd;
-	long n;
-	(void)user;
-	fd = open(DL_WINDOW_PROC, O_RDONLY | O_CLOEXEC, 0);
-	if (fd < 0)
-		return -errno;
-	n = io_read_full(fd, buf, cap);           /* a seq file: records of <= 0x200 bytes until EOF */
-	(void)close(fd);
-	return n;
 }
 
 static int g_cap_fd = -1;
@@ -296,7 +282,6 @@ void omcid_sys_swdl_hooks(struct omcid_swimage_hooks *h, s32 pid)
 	oh.mono_s = hk_mono;
 	oh.pid = pid;
 	omcid_oltreq_hooks_set(&oh);
-	h->dl_window = hk_dl_window;
 	h->mem_kb = hk_mem_kb;
 	h->mem_yield = hk_mem_yield;
 	h->cap_begin = hk_cap_begin;

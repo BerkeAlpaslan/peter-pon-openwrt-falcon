@@ -39,8 +39,9 @@ u32  omcid_swimage_mode(void);
 struct omcid_swimage_hooks {
 	void *user;
 	long (*proc_mtd)(void *user, char *buf, u32 cap);
-	int  (*test_mode)(void *user, bool on);
-	long (*dl_window)(void *user, u8 *buf, u32 cap);       /* the bytes of /proc/driver/onu/gpe_omci_dl_data, < 0 = error */
+	int  (*images)(void *user, struct plat_image img[2]);  /* plat_images; NULL: as its PLAT_FAILED */
+	int  (*test_mode)(void *user, bool on);                /* plat_sections_keep */
+	long (*dl_window)(void *user, u8 *buf, u32 cap);       /* plat_sections_read */
 	long (*mem_kb)(void *user);                            /* MemAvailable in kB, < 0 unknown */
 	long (*mem_yield)(void *user, u32 kb);                 /* ask the logger to give back kb kB of its history
 	                                                          first (omng_yield.h; bounded: OMNG_YIELD_WAIT_MS): the kB it gave
@@ -87,7 +88,7 @@ void omcid_swimage_owner_version(struct mib *mib, const u8 *v, u32 n);
 /* tests: drop the snapshot, the hooks, the download state and the pretence; the mode back to PRETEND */
 void omcid_swimage_config_reset(void);
 
-/* the daemon's file seams + the OLT-requests record's hooks (omcid_sys_swdl.c, MIPS only): fills h's dl_window, mem_kb,
+/* the daemon's file seams + the OLT-requests record's hooks (omcid_sys_swdl.c, NG_SYS only): fills h's dl_window, mem_kb,
  * cap_*, pretend_* and sets the record's log / publish / wall-clock hooks */
 void omcid_sys_swdl_hooks(struct omcid_swimage_hooks *h, s32 pid);
 /* the last write of olt_requests.json failed: the daemon's document tick publishes it again (omcid_oltreq_publish) */

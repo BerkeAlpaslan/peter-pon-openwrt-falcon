@@ -2,8 +2,10 @@
 .DEFAULT_GOAL := all
 
 OMCID_DIR      := src/omcid
-OMCID_INC      := -I$(OMCID_DIR)
-OMCID_SYS_SRC  := $(OMCID_DIR)/omcid_api.c $(sort $(wildcard $(OMCID_DIR)/omcid_sys_*.c))
+OMCID_INC      := -I$(OMCID_DIR) -I.
+# the chip's side of the daemon: the driver's requests, its tables' rows and every file that writes them (plat/falcon/falcon.h), at the top of the tree
+OMCID_PLAT     := plat/falcon
+OMCID_SYS_SRC  := $(OMCID_PLAT)/omcid_api.c $(sort $(wildcard $(OMCID_DIR)/omcid_sys_*.c $(OMCID_PLAT)/omcid_sys_*.c))
 OMCID_SYS_SRC  += src/common/omng_yield.c
 OMCID_SYS_SRC  += src/common/omng_env.c
 OMCID_HOOK_SRC := $(OMCID_DIR)/omcid_hook.c
@@ -14,7 +16,7 @@ OMCID_INC      += -Isrc/omci_ngd -Isrc/common
 OMCID_INC      += -DGK_NO_TEXTS
 OMCID_MAIN_SRC := $(OMCID_DIR)/omcid_main.c
 OMCID_SVC_SRC  := $(OMCID_DIR)/omcid_svc.c $(OMCID_DIR)/omcid_place.c $(OMCID_DIR)/omcid_overlay.c src/common/omng_intent.c
-OMCID_PURE_SRC := $(sort $(filter-out $(OMCID_SYS_SRC) $(OMCID_MAIN_SRC) $(OMCID_SVC_SRC),$(wildcard $(OMCID_DIR)/omcid_*.c)))
+OMCID_PURE_SRC := $(sort $(filter-out $(OMCID_SYS_SRC) $(OMCID_MAIN_SRC) $(OMCID_SVC_SRC),$(wildcard $(OMCID_DIR)/omcid_*.c $(OMCID_PLAT)/omcid_*.c)))
 OMCID_PURE_SRC += $(OMCID_SVC_SRC)
 OMCID_PURE_SRC += src/common/omng_status.c
 OMCID_PURE_SRC += src/common/omng_soe.c

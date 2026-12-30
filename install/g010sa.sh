@@ -720,14 +720,14 @@ MARK=$(getenv g010sa_backup)
 # select_image run by bootcmd, or bootcmd starting image0 directly whatever select_image holds · switching: image0 runs, and the
 # community firmware's select_image will not start it again · converted: the conversion's select_image and the 7424k map in
 # addmtdparts0 · restoring: the way back's stage 1 has run (the conversion's select_image with Nokia's map) · ma: the converted
-# map with another select_image (the community firmware's, or an MA5671A one without the counter's reset; install.sh puts it right)
+# map with another select_image (the community firmware's, Nokia's, or an MA5671A one without the counter's reset; install.sh puts it right)
 # · other: a state this tool does not know
 case "$SCHEME" in
 	converted) case "$(getenv addmtdparts0)" in "setenv mtdparts $MA_MAP0") PHASE=converted ;; *"(configfs)"*) PHASE=restoring ;; *) PHASE=other ;; esac ;;
 	*) case "$MAP:$BOOT:$SCHEME" in
 		nokia:select:nokia|nokia:image0:*) PHASE=original ;;
 		nokia:select:community) if [ "$RUN:$SWITCH" = 0:1 ]; then PHASE=switching; else PHASE=original; fi ;;
-		ma:select:ma|ma:select:community) PHASE=ma ;;
+		ma:select:ma|ma:select:community|ma:select:nokia) PHASE=ma ;;
 		*) PHASE=other ;;
 	esac ;;
 esac
@@ -1493,6 +1493,8 @@ if [ "$CMD" = restore ]; then
 EOF
 		exit 0
 	fi
+	# (another select_image than the conversion's may not read committed_image at all: that is install.sh's to change first)
+	if [ "$MAP" = ma ] && [ "$RUN" = 0 ] && [ "$PHASE" = ma ]; then die 2 "the way back starts from Peter-Pon's image choice. $CHOICE_NEXT Then run restore again."; fi
 	if [ "$MAP" = ma ] && [ "$RUN" = 0 ]; then die 2 "this start runs image 0 on the converted layout; stage 1 runs from image 1. Start image 1 first: fw_setenv committed_image 1 ; reboot — nothing was written"; fi
 	die 2 "a state this tool does not restore from (layout $MAP, image ${RUN:-?}, image choice $SCHEME) — nothing was written. Send the maintainer: sh $0 status ; cat /proc/mtd"
 fi

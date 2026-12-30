@@ -1056,7 +1056,7 @@ msgstr "Anahtar ekle"
 
 #: protocols/luci-proto-yggdrasil/htdocs/luci-static/resources/protocol/yggdrasil.js:263
 msgid "Add listeners in order to accept incoming peerings from non-local nodes. Multicast peer discovery works regardless of listeners set here. URI Format: <code>tls://0.0.0.0:0</code> or <code>tls://[::]:0</code> to listen on all interfaces. Choose an acceptable URI <code>tls://</code>, <code>tcp://</code>, <code>unix://</code> or <code>quic://</code>"
-msgstr "Yerel olmayan düğümlerden gelen eşlemeleri kabul etmek için dinleyiciler ekleyin. Çok noktaya yayın eş bulma, burada ayarlanan dinleyicilerden bağımsız olarak çalışır. URI Formatı: Tüm arayüzlerde dinlemek için <code>tls://0.0.0.0:0</code> veya <code>tls://[::]:0</code>. Kabul edilebilir bir URI seçin <code>tls://</code>, <code>tcp://</code>, <code>unix://</code> veya <code>quic://</code >"
+msgstr "Yerel olmayan düğümlerden gelen eşlemeleri kabul etmek için dinleyiciler ekleyin. Çok noktaya yayın eş bulma, burada ayarlanan dinleyicilerden bağımsız olarak çalışır. URI Formatı: Tüm arayüzlerde dinlemek için <code>tls://0.0.0.0:0</code> veya <code>tls://[::]:0</code>. Kabul edilebilir bir URI seçin <code>tls://</code>, <code>tcp://</code>, <code>unix://</code> veya <code>quic://</code>"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/dns.js:219
 msgid "Add local domain suffix to names served from hosts files."

@@ -1119,7 +1119,7 @@ index 5ce0b3549cf68d523bab774e01841044fd558c19..7f44f5a592023638d8005d961fd3a581
  if [ -n "$IMAGE" ] && type 'platform_pre_upgrade' >/dev/null 2>/dev/null; then
  	platform_pre_upgrade "$IMAGE"
 diff --git a/package/base-files/files/sbin/sysupgrade b/package/base-files/files/sbin/sysupgrade
-index d435ad28917e1f216152c2e2e16f467bbafa7d62..a6c7dbbd6a97f29799eefa22aa078af5299b7a07 100755
+index d435ad28917e1f216152c2e2e16f467bbafa7d62..4e8a644d67ebf8bf32953c41518de704719e2e0a 100755
 --- a/package/base-files/files/sbin/sysupgrade
 +++ b/package/base-files/files/sbin/sysupgrade
 @@ -19,6 +19,7 @@ SAVE_INSTALLED_PKGS=0
@@ -1256,7 +1256,46 @@ index d435ad28917e1f216152c2e2e16f467bbafa7d62..a6c7dbbd6a97f29799eefa22aa078af5
  						busybox tar c -X - -C / "$dir" | head -c -1024 || exit 1
  				done || ret=1
  		fi
-@@ -457,6 +509,7 @@ if [ $TEST -eq 1 ]; then
+@@ -433,6 +485,23 @@ json_get_var forceable "forceable"
+ 	fi
+ }
+ 
++# the settings are packed and nothing has been stopped or written: does the platform say that the new firmware can unpack them?
++check_backup_room() {
++	local msg
++
++	type platform_check_backup >/dev/null 2>/dev/null || return 0
++	platform_check_backup "$1" >&2 && return 0
++	if [ $FORCE -eq 1 ]; then
++		echo "The settings do not fit the new firmware but --force given - they may be lost!" >&2
++		return 0
++	fi
++	rm -f "$1"
++	msg="Nothing was written: the settings would not fit. Remove files you added, or upgrade without the settings (-n)."
++	echo "$msg" >&2
++	[ $TEST -eq 1 ] || logger -t upgrade -p daemon.err "$msg"
++	exit 1
++}
++
+ if [ -n "$CONF_IMAGE" ]; then
+ 	case "$(get_magic_word "$CONF_IMAGE" cat)" in
+ 		# .gz files
+@@ -443,9 +512,13 @@ if [ -n "$CONF_IMAGE" ]; then
+ 		;;
+ 	esac
+ 	get_image "$CONF_IMAGE" "cat" > "$CONF_TAR"
++	check_backup_room "$CONF_TAR"
+ 	export SAVE_CONFIG=1
+ elif ask_bool $SAVE_CONFIG "Keep config files over reflash"; then
+-	[ $TEST -eq 1 ] || create_backup_archive "$CONF_TAR" || exit
++	# also with --test: a caller that asks first must hear it before it changes anything
++	create_backup_archive "$CONF_TAR" || exit
++	check_backup_room "$CONF_TAR"
++	[ $TEST -ne 1 ] || rm -f "$CONF_TAR"
+ 	export SAVE_CONFIG=1
+ else
+ 	[ $TEST -eq 1 ] || rm -f "$CONF_TAR"
+@@ -457,6 +530,7 @@ if [ $TEST -eq 1 ]; then
  fi
  
  install_bin /sbin/upgraded
@@ -1264,7 +1303,7 @@ index d435ad28917e1f216152c2e2e16f467bbafa7d62..a6c7dbbd6a97f29799eefa22aa078af5
  v "Commencing upgrade. Closing all shell sessions."
  
  if [ -n "$FAILSAFE" ]; then
-@@ -475,11 +528,20 @@ else
+@@ -475,11 +549,20 @@ else
  	[ $USE_CURR_PART -eq 1 ] && json_add_boolean use_curr_part 1
  	json_close_object
  

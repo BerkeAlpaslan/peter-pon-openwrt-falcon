@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 #include "omcid.h"
 #include "omcid_config.h"
+#include "omcid_modmib.h"           /* the automatic choice: the module's own MIB */
 #include "../common/omng_draft.h"   /* the profile draft */
 #include "omcid_persona.h"          /* the persona the configured identity names */
 #include "omcid_library.h"          /* the persona library in force */
@@ -124,7 +125,7 @@ void omcid_ident_lay(const u8 *b, u32 n, u32 size, bool space, u8 *out)
 	if (n > size)
 		n = size;
 	memcpy(out, b, n);
-	memset(out + n, space ? ' ' : 0, size - n);
+	memset(out + n, space && n ? ' ' : 0, size - n);
 }
 
 bool omcid_cfg_pad_space(const struct omcid_profile *pr)
@@ -729,11 +730,11 @@ static void shape_row(struct omcid_profile *pr, u32 i, const char *raw, const ch
 	r->same = r->own.taken ? (u8)gk_compare(form, &o, &u) : (u8)GK_CMP_NONE;
 }
 
-static void shape_template(struct omcid_profile *pr, const char *raw, bool named, const char *under, u8 under_from)
+static void shape_template(struct omcid_profile *pr, const char *raw, bool named, const char *under)
 {
 	struct omcid_prof_shape *r = &pr->shape[OMCID_SH_TEMPLATE];
 	r->under = under;
-	r->under_from = under_from;
+	r->under_from = OMCID_BY_MODULE;
 	r->own = (struct omcid_prof_own){ .store = raw[0] ? OMCID_BY_UNIT : OMCID_BY_MODULE,
 					  .taken = raw[0] && gk_check("gpon.onu.mib_file", raw, NULL, NULL, NULL, 0) == GK_OK,
 					  .src = OMCID_SH_TEMPLATE };
@@ -746,7 +747,7 @@ static void cfg_resolve(struct omcid_cfg *c, u32 given, const struct omcid_cfg_i
 {
 	u32 at = 0;
 	char lvl[24], con[8], omcc[72];
-	bool prx = false, vauto = false, named, keep;
+	bool prx = false, vauto = false, named;
 	char uw[16], lw[16];   /* the port type's and the VEIP layout's word as THE validator reads it (shape_word) */
 	const struct omcid_persona *d;
 	struct omcid_profile *pr = &c->prof;
@@ -914,41 +915,30 @@ static void cfg_resolve(struct omcid_cfg *c, u32 given, const struct omcid_cfg_i
 		c->mib_gone = !io->is_file(io->user, c->tmpl);
 		named = !c->mib_gone;
 	}
-	/* THE SHAPE STEP KEEPS BOTH HALVES OF EVERY ROW (struct omcid_prof_shape). The port type first: `keep` — his
-	 * port type is the one of the base's own shape — is that row's comparison, made once, here */
+	/* THE SHAPE STEP KEEPS BOTH HALVES OF EVERY ROW (struct omcid_prof_shape). The port type first */
 	{
 		u8 mfrom;   /* (the model's port type: ONE reader, omcid_prof_model_uni — the picker's service point is the same) */
 		const char *muni = omcid_prof_model_uni(d, &mfrom);
 		shape_row(pr, OMCID_SH_UNI_TYPE, c->uni_type, shape_word("gpon.onu.uni_type", c->uni_type, uw),
 			  mfrom == OMCID_BY_MODEL ? muni : "pptp", mfrom);
 	}
-	keep = pr->shape[OMCID_SH_UNI_TYPE].same != GK_CMP_DIFFERS;
 	{
-		/* what the base gives under the owner's template (his port type counted): the module template it names, else the module's automatic one for the port type — his word, else the base's (R3) */
+		/* what stands under the owner's template: the module's own MIB for the port type — his word, else the base's (R3) */
 		const char *ut = shape_word("gpon.onu.uni_type", c->uni_type, uw) ? uw : d && d->uni_type ? d->uni_type : "";
 		bool veip = str_eq(ut, "veip");   /* (the row's own word: the loader keeps a model's so too, omcid_library.c opt_value) */
-		u8 tfrom;   /* (who gives the template in force: the row shape.template's in_force.from) */
-		bool own = d && d->module_mib && keep;
-		shape_template(pr, c->mib_uci, named, own ? d->module_mib : veip ? OMCID_CFG_AUTO_VEIP : OMCID_CFG_AUTO_PPTP,
-			       own ? OMCID_BY_MODEL : OMCID_BY_MODULE);
+		shape_template(pr, c->mib_uci, named, veip ? OMCID_MODMIB_VEIP_INI : OMCID_MODMIB_PPTP_INI);
 		if (named) {
 			snprintf(c->tmpl, sizeof c->tmpl, "%s%s", OMCID_CFG_MIBS, c->mib_uci);
 			c->tmpl_src = OMCID_SRC_UCI;
-			tfrom = OMCID_BY_UNIT;
-		} else if (own) {   /* (the module template the base names) */
-			snprintf(c->tmpl, sizeof c->tmpl, "%s%s", OMCID_CFG_MIBS, d->module_mib);
-			c->tmpl_src = OMCID_SRC_PERSONA;
-			tfrom = OMCID_BY_MODEL;
 		} else {
 			const char *vl = shape_word("gpon.onu.veip_layout", c->veip_layout, lw) ? lw :
 					 d && d->veip_layout ? d->veip_layout : "";
-			snprintf(c->tmpl, sizeof c->tmpl, "%s%s", OMCID_CFG_MIBS, veip ? OMCID_CFG_AUTO_VEIP : OMCID_CFG_AUTO_PPTP);
+			snprintf(c->tmpl, sizeof c->tmpl, "%s%s", OMCID_MODMIB_DIR, veip ? OMCID_MODMIB_VEIP_INI : OMCID_MODMIB_PPTP_INI);
 			c->tmpl_src = OMCID_SRC_AUTO;
-			tfrom = OMCID_BY_MODULE;
 			prx = veip && str_eq(vl, "prx126");
 			vauto = veip;                            /* (the one template the VEIP layout shapes) */
 		}
-		pr->shape[OMCID_SH_TEMPLATE].from = tfrom;
+		pr->shape[OMCID_SH_TEMPLATE].from = named ? OMCID_BY_UNIT : OMCID_BY_MODULE;
 	}
 	opt(c, &at, "-p", c->tmpl);
 	if (!(given & OMCID_OPT_O)) {
@@ -1013,9 +1003,7 @@ static void cfg_resolve(struct omcid_cfg *c, u32 given, const struct omcid_cfg_i
 		const char *mh = !named && d && d->ip_hosts && ip_hosts_of(d->ip_hosts, &hv) ? d->ip_hosts : NULL;
 		const char *rw = NULL;
 		if (!named && !ms && d && d->inst) {
-			const char *su = omcid_prof_shape_uni(d);   /* (the module template the base names: the port type it states) */
-			bool rv = c->tmpl_src == OMCID_SRC_AUTO ? vauto : su && str_eq(su, "veip");
-			int rs = omcid_persona_row_slot(pr, rv ? 329u : 11u);
+			int rs = omcid_persona_row_slot(pr, vauto ? 329u : 11u);
 			rw = rs >= 0 ? slot_word((u8)rs) : NULL;
 			sv = rs >= 0 ? (unsigned)rs : 0u;
 		}
@@ -1051,8 +1039,6 @@ static void cfg_resolve(struct omcid_cfg *c, u32 given, const struct omcid_cfg_i
 		if (named) {
 			pr->shape[OMCID_SH_UNI_TYPE].from = OMCID_BY_UNIT;
 			pr->shape[OMCID_SH_VEIP_LAYOUT].from = OMCID_BY_UNIT;
-		} else if (c->tmpl_src == OMCID_SRC_PERSONA) {
-			pr->shape[OMCID_SH_VEIP_LAYOUT].from = OMCID_BY_MODEL;
 		} else if (!vauto) {
 			pr->shape[OMCID_SH_VEIP_LAYOUT].from = OMCID_BY_MODULE;
 		}
@@ -1239,12 +1225,14 @@ void omcid_cfg_log(const struct omcid_cfg *c, omcid_cfg_say_fn say, void *user)
 			say(user, l);
 		}
 		if (d) {
-			snprintf(l, sizeof l, "[omcid] The OLT gets the answers %s's firmware gives%s%s", d->label,
-				 pr->unsupported == OMCID_UNSUP_REFUSE ? " (a request this module cannot carry out is refused)" : "",
-				 !d->module_mib || c->tmpl_src == OMCID_SRC_PERSONA ? "" : c->tmpl_src == OMCID_SRC_UCI ?
-				 "; the MIB layout is the template named in the settings, not the device's own" :
-				 "; the MIB layout is the module's own for the port type set in the settings, not the device's own");
+			snprintf(l, sizeof l, "[omcid] The OLT gets the answers %s's firmware gives%s", d->label,
+				 pr->unsupported == OMCID_UNSUP_REFUSE ? " (a request this module cannot carry out is refused)" : "");
 			say(user, l);
+			if (d->gone) {
+				snprintf(l, sizeof l, "[omcid] The profile of %s names a MIB template (module_mib): this is no longer read, "
+					 "everything else in it applies. A template is chosen in the settings (gpon.onu.mib_file)", d->label);
+				say(user, l);
+			}
 		}
 		if (st && pr->family_by == OMCID_FAM_MODEL) {
 			snprintf(l, sizeof l, "[omcid] The OMCI software family is %s (the device's own)", st->label ? st->label : st->name);

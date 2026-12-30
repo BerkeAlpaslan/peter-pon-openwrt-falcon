@@ -908,7 +908,7 @@ msgstr "تتحكم الخيارات أدناه في سياسات إعادة ال
 
 #: applications/luci-app-firewall/htdocs/luci-static/resources/view/firewall/zones.js:124
 msgid "This section defines common properties of %q. The <em>input</em> and <em>output</em> options set the default policies for traffic entering and leaving this zone while the <em>forward</em> option describes the policy for forwarded traffic between different networks within the zone. <em>Covered networks</em> specifies which available networks are members of this zone."
-msgstr "يحدد هذا القسم الخصائص العامة ل q%. يعين خياري <em> الإدخال </em> و <em> الإخراج </em> السياسات الافتراضية لحركة المرور التي تدخل وتغادر هذه المنطقة بينما يصف خيار <em> إعادة التوجيه </em> سياسة حركة المرور المعاد توجيهها بين الشبكات المختلفة داخل المنطقة. تحدد <em> الشبكات المغطاة </em> الشبكات المتاحة الأعضاء في هذه المنطقة."
+msgstr "يحدد هذا القسم الخصائص العامة ل %q. يعين خياري <em> الإدخال </em> و <em> الإخراج </em> السياسات الافتراضية لحركة المرور التي تدخل وتغادر هذه المنطقة بينما يصف خيار <em> إعادة التوجيه </em> سياسة حركة المرور المعاد توجيهها بين الشبكات المختلفة داخل المنطقة. تحدد <em> الشبكات المغطاة </em> الشبكات المتاحة الأعضاء في هذه المنطقة."
 
 #: applications/luci-app-firewall/htdocs/luci-static/resources/view/firewall/rules.js:493
 #: applications/luci-app-firewall/htdocs/luci-static/resources/view/firewall/snats.js:362

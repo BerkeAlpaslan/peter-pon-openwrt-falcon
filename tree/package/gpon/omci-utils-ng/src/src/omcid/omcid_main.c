@@ -12,14 +12,16 @@
 #include "sysglue/omcid_glue.h" /* the UCI batch; gpon.onu.olt_fw_download at a -p start */
 #include "omcid_misc.h"
 #include "omcid_uni.h"
-#include "omcid_laser.h"       /* the line waits for the laser's calibration */
-#include "omcid_mcc.h"         /* the multicast control core: its "exc" socket, rx, timers */
+#include "omcid_mcc.h"         /* the multicast control core: rx, timers */
+#include "omcid_plat.h"
+#include "plat/plan/plan_feed.h"     /* the plan for a platform that takes one */
 #include "omcid_cli.h"         /* the command line (the ubus `cli` method's core) + the ubus interface listener */
 #include "../common/omng_estop.h"     /* the O7 latch is our file */
 #include "../common/omng_env.h"
 #include "../common/omng_status.h"   /* /var/run/omci-ng/omcid.json */
 #include "../common/omng_paths.h"
 #include "../common/omng_build.h"    /* -v: which build of omci-utils-ng this is */
+#include "omcid_modmib.h"            /* the module's own MIB: the template where the owner names none */
 #include "omcid_config.h"
 #include "omcid_reload.h"            /* the in-process reload and re-registration */
 #include "sysglue/omcid_glue.h"      /* omcid_glue_uci_get (libuci) */
@@ -47,7 +49,6 @@
 #include "proc/proc.h"
 #include "evloop/evloop.h"
 #include "slog/slog.h"
-#include "gpon/gpon.h"
 #include "json/json.h"                /* --check-profile: the template a profile document names */
 #include "../common/omng_draft.h"      /* profile_resolve's draft */
 #include <string.h>
@@ -62,12 +63,11 @@
 #include <syslog.h>
 #include <sys/file.h>
 #include <sys/stat.h>
-#include <sys/ioctl.h>
 #include <dirent.h>
 #include "omcid_logcap.h"   /* the -l file's size bound */
-#include "../common/omng_line.h"   /* the leaves' Dying_Gasp words */
+#include "../common/omng_line.h"   /* the note of an upgrade or a restart under way */
 
-#if defined(__mips__)
+#if defined(NG_SYS)
 
 static struct mib g_mib;          /* the live MIB (static: the daemon has no heap — the tools' convention) */
 static struct omci_ctx g_ctx;
@@ -117,16 +117,11 @@ static void say(const char *fmt, ...)
 
 static u64 now_ms(void) { return mono_ms(); }
 
-/* the line waits for the end of the laser's start-up calibration (omcid_laser.h) */
-static u64 g_laser_from, g_laser_to;   /* the wait, for the start's one line about it */
-static void laser_first(struct omci_ctx *ctx)
+/* plat_start's: the line went on without a transmitter that is ready */
+static void say_light_late(const struct plat_started *st)
 {
-	g_laser_from = mono_ms();
-	if (omcid_sys_laser_wait(ctx) == OMCID_LASER_LATE)
-		say("[omcid] the laser's start-up calibration did not end within %u s: the PON line is enabled without it",
-		    OMCID_LASER_BOUND_MS / 1000u);
-	g_laser_to = mono_ms();
-	(void)omci_api_ani_g_tx_limits_tick(ctx, g_laser_to);   /* the laser's slope may be known by now; else the loop asks again */
+	if (st->late_s)
+		say("[omcid] the laser's start-up calibration did not end within %u s: the PON line is enabled without it", st->late_s);
 }
 
 /* the basename of the template omcid builds its MIB from (omcid.json mib.template, the fallback record's `template`) */
@@ -201,7 +196,7 @@ static void doc_write(void)
 	g_fid_set = omcid_profile_fid_reads(&g_cfg, &g_fid_sum);
 	g_doc_due = false;
 	(void)omcid_docs_publish(&pub, &g_cfg, &g_opts, &g_doc, &e);
-	omng_line_goodbye(omcid_profile_get()->dying_gasp);        /* the driver says it before a restart */
+	plat_last_gasp_set(omcid_profile_get()->dying_gasp);
 	g_doc_said = g_doc_due;
 	g_doc_ms = g_doc_wrote_ms = now;
 	facts_text(g_facts_doc, sizeof g_facts_doc);
@@ -248,8 +243,22 @@ static int tmpl_load(struct omci_ctx *ctx, struct mib *mib)
 	bool first = g_doc.loaded < 0;
 	long n;
 	int rc;
+	const enum omcid_modmib own = omcid_modmib_of(path);
 	say("[omcid] Reading MIB configuration from '%s'...", path);
-	n = io_read_file(path, g_tmpl, sizeof g_tmpl);
+	if (own != OMCID_MODMIB_FILE) {
+		n = omcid_modmib_text(plat_caps(ctx->plat), own, g_tmpl, sizeof g_tmpl);
+		if (!n) {
+			strlcpy(g_doc.error, "no MIB can be made of the platform's numbers", sizeof g_doc.error);
+			say("[omcid] %s (plat_caps: 1 to 64 T-CONTs, 1 to 4 router ports, 67 of both; and all of it is a text of 64 KiB at most)", g_doc.error);
+			g_doc.loaded = 0;
+			doc_write();
+			return -1;
+		}
+		if (omng_status_write(path, g_tmpl, (u32)n) != 0)
+			say("[omcid] cannot write %s: GPON > MIB has nothing to compare with", path);
+	} else {
+		n = io_read_file(path, g_tmpl, sizeof g_tmpl);
+	}
 	if (n == -EFBIG) {
 		/* (3.4x the largest shipped template, 18.6 KB) */
 		say("[omcid] MIB configuration '%s' is larger than %u bytes", path, (unsigned)sizeof g_tmpl - 1u);
@@ -295,26 +304,10 @@ static int tmpl_load(struct omci_ctx *ctx, struct mib *mib)
 }
 
 /* ======================================================================= the equipment group's daemon hooks */
-static int g_sfp_fd[2] = { -1, -1 };
-static int hook_sfp_ioctl(void *user, u32 dev, u32 cmd, void *payload, u32 size)
+static int hook_eeprom_get(void *user, u32 page, u16 at, u8 *buf, u16 len)
 {
-	struct gpon_exchange x;
-	char path[24];
 	(void)user;
-	if (dev >= 2u)
-		return -1;
-	if (g_sfp_fd[dev] < 0) {
-		snprintf(path, sizeof path, "/dev/sfp_eeprom%u", dev);
-		g_sfp_fd[dev] = open(path, O_RDWR | O_CLOEXEC);   /* CLOEXEC (a daemon's device fd leaked into its children) */
-		if (g_sfp_fd[dev] < 0)
-			return -1;
-	}
-	x.error = 0;
-	x.length = size;
-	x.p_data = payload;
-	if (ioctl(g_sfp_fd[dev], cmd, &x) != 0)
-		return -1;
-	return x.error;
+	return plat_eeprom_get(g_ctx.plat, page, at, buf, len);
 }
 
 
@@ -515,52 +508,14 @@ static u32 hook_soe_wall(void *user) { (void)user; return (u32)time(NULL); }
 
 static const struct omcid_soe_hooks g_soe_hooks = { NULL, hook_soe_read, hook_soe_write, hook_soe_wall };
 
-/* the 1490 nm reading at each change of the ANI-G low-Rx alarm — read through the optic driver's CLI on omcid's
- * own optic handle, with the three gets that only copy driver state (mm_1490_optical_power_get, mm_1490_optical_voltage_get,
- * bosa_rx_cfg_get). The CLI, not the typed ioctls: the typed voltage get hands userland 2 of its 4 bytes (stock's table,
- * kept), the CLI prints the whole value. Diagnostic values only. */
-static char g_rxlow_reply[GPON_CLI_BUF];
-
-/* one CLI command into g_rxlow_reply ("" when it failed) */
-static void rxlow_cli(const char *cmd)
-{
-	if (gpon_cli(g_ctx.optic_fd, GPON_OPTIC, cmd, g_rxlow_reply, sizeof g_rxlow_reply) <= 0)
-		g_rxlow_reply[0] = 0;
-}
-
-/* the decimal after " key=" in g_rxlow_reply, "?" when absent */
-static void rxlow_pick(const char *key, char out[12])
-{
-	const char *p = strstr(g_rxlow_reply, key);
-	u32 i = 0;
-	if (p)
-		for (p += strlen(key); i < 11u && *p >= '0' && *p <= '9'; p++)
-			out[i++] = *p;
-	if (i == 0)
-		out[i++] = '?';
-	out[i] = 0;
-}
-
-static void rxlow_say(const char *what)
-{
-	char pw[12], v[12], lo[12], hi[12];
-	u64 t = mono_ms();
-	rxlow_cli("mm1490opg");
-	rxlow_pick(" power_val=", pw);
-	rxlow_cli("mm1490ovg");
-	rxlow_pick(" voltage_fine_val=", v);
-	rxlow_cli("bosarcg");
-	rxlow_pick(" power_threshold_low=", lo);
-	rxlow_pick(" power_threshold_high=", hi);
-	say("[omcid] Low received optical power alarm %s at uptime %llu.%03llu s: power_val=%s voltage_fine_val=%s "
-	    "power_threshold_low=%s power_threshold_high=%s", what, (unsigned long long)(t / 1000u),
-	    (unsigned long long)(t % 1000u), pw, v, lo, hi);
-}
-
+/* the received light in the chip's own words, at each change of the ANI-G low-Rx alarm */
 static void hook_rxlow(struct omci_ctx *ctx, bool active)
 {
-	(void)ctx;
-	rxlow_say(active ? "raised" : "cleared");
+	char light[160];
+	u64 t = mono_ms();
+	plat_light_words(ctx->plat, light, sizeof light);
+	say("[omcid] Low received optical power alarm %s at uptime %llu.%03llu s: %s", active ? "raised" : "cleared",
+	    (unsigned long long)(t / 1000u), (unsigned long long)(t % 1000u), light);
 }
 
 static u64 hook_clock_us(void *user) { (void)user; return mono_us(); }
@@ -640,9 +595,9 @@ static int rst_restart(void *user, u32 delay_ms, const char *why)
 
 static bool rst_line_up(void *user)
 {
-	u32 st[3] = { 0, 0, 0 };
+	struct plat_signin s;
 	(void)user;
-	return omci_api_issue_fd(&g_ctx, OMCID_FD_ONU, OMCID_IOC_PLOAM_STATE_GET, st, sizeof st) == 0 && st[0] == 5;
+	return plat_signin_get(g_ctx.plat, &s) == 0 && s.state == 5;
 }
 
 /* the previous start of the module ended in a restart of omcid's own (its line in the kernel log that outlives a restart) */
@@ -670,7 +625,7 @@ static const struct omcid_rst_ops g_rst_ops = { NULL, rst_restart, rst_line_up, 
 
 static const struct omcid_equip_hooks g_equip_hooks = {
 	.user = NULL,
-	.sfp_ioctl = hook_sfp_ioctl,
+	.eeprom_get = hook_eeprom_get,
 	.env_get = hook_env_get,
 	.estop_set = hook_estop_set,
 	.olt_type_get = hook_olt_type_get,
@@ -678,7 +633,7 @@ static const struct omcid_equip_hooks g_equip_hooks = {
 	.clock_us = hook_clock_us,
 	.test_defer = hook_test_defer,
 	.reboot = hook_reboot,
-	.uni_lock = omci_api_pptp_ethernet_uni_disabled,
+	.uni_lock = omcid_uni_lock,
 };
 
 static int misc_env_get(const char *name, char *out, u32 len)
@@ -691,7 +646,7 @@ static int notify_tx(struct omci_ctx *ctx, const u8 *frame, u32 len)
 {
 	int t = omci_tx(ctx, frame, len);
 	if (t)
-		say("[omcid] notification send failed: %d", t);
+		say("[omcid] notification send failed");
 	else
 		omcid_api_ev_notify(frame, len);
 	return t;
@@ -716,13 +671,19 @@ static long swimage_proc_mtd(void *user, char *buf, u32 cap)
 	return io_read_file("/proc/mtd", buf, cap);
 }
 
+static int swimage_images(void *user, struct plat_image img[2]) { (void)user; return plat_images(g_ctx.plat, img); }
+
 static int swimage_test_mode(void *user, bool on)
 {
-	char tm[32];
 	(void)user;
-	memset(tm, 0, sizeof tm);
-	strlcpy(tm, on ? "omci_download_enable=1" : "omci_download_enable=0", sizeof tm);
-	return omci_api_issue_fd(&g_ctx, OMCID_FD_ONU_EV, OMCID_IOC_ONU_TEST_MODE_SET, tm, sizeof tm);
+	return plat_sections_keep(g_ctx.plat, on);
+}
+
+/* ME 7: the last window of sections the chip kept */
+static long swimage_window(void *user, u8 *buf, u32 cap)
+{
+	(void)user;
+	return plat_sections_read(g_ctx.plat, buf, cap);
 }
 
 static u64 g_rereg_due;
@@ -941,23 +902,48 @@ static void tests_drop(void)
 	memset(g_tests, 0, sizeof g_tests);
 }
 
-/* the ONU FIFO's OMCI frames of the session being ended are dropped (step 4); the other events go where the loop sends them */
+/* one event of the chip but an OMCI message, to its subsystem */
+static void frame_taken(const struct plat_frame *f)
+{
+	struct omcid_ut_frame u;
+	if (f->why == PLAT_FR_OWN)
+		omci_mcc_own_frame();
+	else if (f->why != PLAT_FR_DHCP && f->why != PLAT_FR_PPPOE)
+		(void)omci_mcc_rx(&g_ctx, f);
+	else if (omcid_ut_parse(f, &u) == 0)
+		omcid_ut_observe(&u, (u32)mono_ms());
+}
+
+static u64 mcc_now(void *user) { (void)user; return mono_ms(); }
+
+static void event_in(const struct plat_event *e)
+{
+	if (e->ev == PLAT_EV_QUARTER)
+		omcid_pm_interval_end_event(&g_ctx, &g_mib);
+	else if (e->ev == PLAT_EV_FRAME)
+		frame_taken(&e->u.frame);
+	else
+		omcid_alarm_event(&g_ctx, e);
+}
+
+/* the queued OMCI frames of the session being ended are dropped (step 4); the other events go where the loop sends them */
 static void rr_drain(void *user)
 {
-	static u8 frame[OMCI_FRAME_MAX];
+	int fds[PLAT_FDS_MAX];
 	u32 dropped = 0;
 	(void)user;
+	(void)plat_fds(g_ctx.plat, fds);
 	for (u32 guard = 0; guard < 512u; guard++) {
-		u32 rlen = 0, id = 0;
-		int got = omci_rx_event(&g_ctx, &id, frame, sizeof frame, &rlen);
-		if (got <= 0)
+		struct plat_event e;
+		if (plat_event(g_ctx.plat, fds[0], &e) <= 0)
 			break;
-		if (id == OMCID_EV_INTERVAL_END)
-			omcid_pm_interval_end_event(&g_ctx, &g_mib);
-		else if (id != OMCID_EV_OMCI)
-			(void)omcid_alarm_onu_event(&g_ctx, id, frame, rlen);
-		else
-			dropped++;
+		if (e.ev != PLAT_EV_OMCI) {
+			event_in(&e);
+			continue;
+		}
+		if (!omci_rx(e.u.omci.msg, e.u.omci.len))
+			break;
+		dropped++;
 	}
 	if (dropped)
 		say("[omcid] re-registration: %u OMCI message(s) of the ended session dropped", dropped);
@@ -1033,7 +1019,7 @@ static void fb_record(const char *when, int rc)
 	g_doc.fb_omcc = g_opts.omcc;
 }
 
-/* what the failed build was, in plain words: "OMCC version 128, MIB file data_1v_8q.ini, line 15: Managed Entity …" */
+/* what the failed build was, in plain words: "OMCC version 128, MIB file module_veip.ini, line 15: Managed Entity …" */
 static void fb_what(char *out, u32 cap)
 {
 	strbuf sb;
@@ -1357,6 +1343,7 @@ static void rq_run(const struct rq *r)
 			doc_write();                     /* the begin: omcid.json shows the re-registration running */
 			omcid_api_ev_rereg("begin", r->by, NULL);
 			omcid_rereg_run(&g_ctx, &cred, &ops, &rr);
+			say_light_late(&rr.started);
 			built = rr.build_rc == 0;
 			result = !built || (rr.line == 1 && !rr.up) || cred.outcome == OMCID_CRED_FAILED ? "failed"
 				 : (rr.line != 1 || !rr.down || p.nref || (cred.asked && cred.outcome != OMCID_CRED_SET &&
@@ -1525,19 +1512,14 @@ static void shutdown_daemon(void)
 	mib_lock(&g_mib);
 	(void)mib_destroy_ex(&g_ctx, &g_mib);
 	mib_unlock(&g_mib);
-	if (omci_api_uni_host_link_keep(&g_ctx) != 0)
+	if (plat_took(plat_host_port_on(g_ctx.plat)) != 0)
 		say("[omcid] exit: switching the host link's LAN port back on FAILED");
 close:
 	/* the router's DHCP / PPPoE discovery frames stop going to omcid's socket (no one would hand them on) */
 	if (omcid_ut_stop(&g_ctx) != 0)
 		say("[omcid] exit: clearing the DHCP / PPPoE watch on the packet engine FAILED");
 	omcid_ubus_sys_flush(1000u);
-	omci_ctx_close(&g_ctx);
-	for (u32 i = 0; i < ARRAY_LEN(g_sfp_fd); i++)
-		if (g_sfp_fd[i] >= 0) {
-			(void)close(g_sfp_fd[i]);
-			g_sfp_fd[i] = -1;
-		}
+	plat_close(g_ctx.plat);
 	omcid_stats_flush();
 	omcid_asked_flush();       /* the ledger's last state (olt_asked.json) */
 	say(upgrade ? "[omcid] finished for an upgrade or a restart: the PON line and its services stay as they are until the module restarts" :
@@ -2010,7 +1992,7 @@ static enum settings settings_wait(void)
 		int bad = omcid_glue_uci_pkg_err("gpon", why, sizeof why);
 		if (bad == 0)
 			break;
-		int off = omcid_sys_line_off();
+		int off = plat_line_held();
 		if (off == 1) {
 			slog(LOG_WARNING, "[omcid] /etc/config/gpon cannot be read (%s): omcid starts on default settings, and the PON line "
 			     "stays down", why);
@@ -2036,12 +2018,24 @@ static enum settings settings_wait(void)
 	return SETTINGS_OK;
 }
 
+/* the serial number and the password of the settings, before the MIB is built: nothing else hands them to the chip */
+static void identity_hand(void)
+{
+	struct omcid_cred c = { .asked = true };
+	omcid_cred_plan(&g_ctx, &g_cfg_io, &c);
+	if (c.sn || c.pw)
+		omcid_cred_set(&g_ctx, &c, OMCID_CRED_SET);
+	if (c.outcome == OMCID_CRED_FAILED || c.outcome == OMCID_CRED_NO_DRIVER)
+		say("[omcid] the chip does not take the serial number and the password of the settings (plat_id_set, plat_id_get)");
+	omcid_cred_wipe(&c);
+}
+
 int main(int argc, char **argv)
 {
-	static u8 req[OMCI_FRAME_MAX];
 	char msg[2048];
 	strbuf sb;
-	int rc, mcc_fd = -1;
+	int rc;
+	struct plat_started started = { 0 };
 	enum settings st = SETTINGS_OK;
 
 	if (argc >= 2 && !strcmp(argv[1], "--check-profile"))
@@ -2100,16 +2094,16 @@ int main(int argc, char **argv)
 		bool crashed = false;
 		int sc = omio_start_cycle(&crashed);
 		g_doc.start_kind = crashed ? "respawn" : sc == OMIO_START_FIRST ? "boot" : "restart";
-		g_doc.start_cycled = sc == OMIO_START_CYCLED;
+		g_doc.start_cycled = sc == PLAT_CYCLE_DONE;
 		g_doc.start_mono_ms = g_t0_ms;
-		g_doc.start_dg = sc == OMIO_START_CYCLED || sc == OMIO_START_NOT_OFF || sc == OMIO_START_NOT_ON ?
+		g_doc.start_dg = sc == PLAT_CYCLE_DONE || sc == PLAT_CYCLE_STAYED_ON || sc == PLAT_CYCLE_LEFT_OFF ?
 				 "off" : NULL;
 		if (!crashed && sc != OMIO_START_FIRST)
-			say("[omcid] Started again in this boot (not its first omcid): %s", sc == OMIO_START_CYCLED ?
+			say("[omcid] Started again in this boot (not its first omcid): %s", sc == PLAT_CYCLE_DONE ?
 			    "the PON line was switched off and on before the MIB build, so the ONU re-registers with the OLT, which sets "
-			    "it up again" : sc == OMIO_START_NOT_ENABLED ? "the PON line is not enabled: left alone" :
-			    sc == OMIO_START_NOT_OFF ? "the PON line could not be switched off: the ONU does not re-register" :
-			    sc == OMIO_START_NOT_ON ? "switching the PON line back on FAILED: the ONU is off the PON" :
+			    "it up again" : sc == PLAT_CYCLE_WAS_OFF ? "the PON line is not enabled: left alone" :
+			    sc == PLAT_CYCLE_STAYED_ON ? "the PON line could not be switched off: the ONU does not re-register" :
+			    sc == PLAT_CYCLE_LEFT_OFF ? "switching the PON line back on FAILED: the ONU is off the PON" :
 			    "the PON line's state cannot be read: left alone");
 	}
 	(void)unlink(OMNG_UPGRADE_NOTE);      /* an omcid that starts: whatever upgrade it was about did not come */
@@ -2121,8 +2115,9 @@ int main(int argc, char **argv)
 		(void)omcid_dbg_level_set((u32)g_opts.dbg_level);
 	log_target_open(g_opts.log_path);
 
-	rc = omci_ctx_open(&g_ctx, &g_mib);
-	if (rc < 0) {
+	omcid_ctx_init(&g_ctx, &g_mib);
+	rc = plat_open(&g_ctx.plat, &g_ctx);
+	if (rc != PLAT_OK) {
 		say("[omcid] ERROR(%d) OMCI daemon initialize failed", rc);
 		return 1;
 	}
@@ -2134,7 +2129,6 @@ int main(int argc, char **argv)
 	g_ctx.run.tmpl_path = g_opts.mib_path;
 	g_ctx.run.hook = hook;
 	g_ctx.run.now_ms = now_ms;
-	g_ctx.run.before_line = laser_first;
 	omcid_rst_ops_set(&g_rst_ops);
 	omcid_equip_hooks_set(&g_equip_hooks);   /* before the MIB: the ONU-G / ONU2-G inits read the EEPROM / env */
 	omcid_olt_hooks_set(&g_olt_hooks);       /* the kept OLT (read at the first build of a persona stating modes) */
@@ -2155,7 +2149,9 @@ int main(int argc, char **argv)
 		 * seams: the daemon's own (proc_mtd, test_mode, reregister) and omcid_sys_swdl.c's file seams + the record's hooks */
 		static struct omcid_swimage_hooks swh;
 		swh.proc_mtd = swimage_proc_mtd;
+		swh.images = swimage_images;
 		swh.test_mode = swimage_test_mode;
+		swh.dl_window = swimage_window;
 		swh.reregister = swimage_reregister;
 		omcid_sys_swdl_hooks(&swh, (s32)getpid());
 		/* the growable tables (the 309 / 65531 ACLs, big table copies) read MemAvailable through the
@@ -2168,14 +2164,16 @@ int main(int argc, char **argv)
 		(void)omcid_sys_swstream_open();
 		if (omcid_swimage_boot_read() < 0) {
 			say("[omcid] ERROR software image state unreadable — OMCI daemon initialize failed");
-			(void)omci_api_uni_host_link_keep(&g_ctx);
-			omci_ctx_close(&g_ctx);
+			(void)plat_host_port_on(g_ctx.plat);
+			plat_close(g_ctx.plat);
 			return 1;
 		}
 	}
 
 	omcid_notify_enable(false);
-	rc = omci_api_init_seq(&g_ctx);
+	rc = omcid_begin(&g_ctx);
+	if (rc == 0 && !plat_caps(g_ctx.plat)->id_at_boot)
+		identity_hand();
 	if (rc == 0) {
 		rc = mib_init_ex(&g_ctx, &g_mib);
 		if (rc && g_cfg.from_uci)
@@ -2183,23 +2181,30 @@ int main(int argc, char **argv)
 		if (rc)
 			say("[omcid] ERROR(%d) OMCI MIB create failed", rc);
 	}
-	if (rc == 0)
-		rc = omci_api_start(&g_ctx);
 	if (rc == 0) {
-		mcc_fd = omci_mcc_sys_open(&g_ctx);
-		if (mcc_fd < 0) {
-			rc = mcc_fd;
+		rc = plat_start(g_ctx.plat, &started);
+		say_light_late(&started);
+	}
+	if (rc == 0) {
+		const struct omci_mcc_io io = { NULL, mcc_now };
+		rc = plat_frame_want(g_ctx.plat, 1u << PLAT_FR_JOIN, true);
+		plan_joins(rc);
+		rc = plat_took(rc);
+		if (rc == 0)
+			rc = omci_mcc_init(&g_ctx, &io);
+		if (rc) {
 			say("[omcid] ERROR(%d) OMCI MCC init failed", rc);
-		} else if (g_ctx.run.line_ms) {
+		} else if (started.line_on) {
 			say("[omcid] waited %u ms for the laser's start-up calibration, enabled the PON line %u ms later, was ready after another %u ms",
-			    (u32)(g_laser_to - g_laser_from), (u32)(g_ctx.run.line_ms - g_laser_to), (u32)(mono_ms() - g_ctx.run.line_ms));
+			    (u32)(started.light_ms - started.from_ms), (u32)(started.line_ms - started.light_ms),
+			    (u32)(mono_ms() - started.line_ms));
 		}
 	}
 	if (rc) {
 		say("[omcid] ERROR(%d) OMCI daemon initialize failed", rc);
-		if (omci_api_uni_host_link_keep(&g_ctx) != 0)
+		if (plat_took(plat_host_port_on(g_ctx.plat)) != 0)
 			say("[omcid] exit: switching the host link's LAN port back on FAILED");
-		omci_ctx_close(&g_ctx);
+		plat_close(g_ctx.plat);
 		return 1;
 	}
 	omcid_ubus_sys_start(mono_ms());
@@ -2216,6 +2221,7 @@ int main(int argc, char **argv)
 	omcid_oltreq_publish();               /* /var/run/omci-ng/olt_requests.json exists from here on */
 	omcid_asked_init((s32)getpid(), OMCID_ASKED_DOC);   /* the ledger starts; its file at the loop's tick */
 	omcid_cli_set_rx(frame_in);
+	omcid_cli_set_tx(omci_tx_wire);
 	omcid_cli_set_stdout(cli_stdout);
 	omcid_cli_set_file_ops(&swiu_files);
 	/* the Service Map, once the MIB is built, then the start's local intent (the configuration in
@@ -2232,11 +2238,15 @@ int main(int argc, char **argv)
 
 	{
 		u64 pm_last = mono_ms();
-		struct pollfd pf[5 + 1 + OMCID_SWSTREAM_READERS];
-		u32 npf = 5;
+		/* the chip's descriptors, then ubusd's, the signals', the image stream's */
+		struct pollfd pf[PLAT_FDS_MAX + 2 + 1 + OMCID_SWSTREAM_READERS];
+		int fds[PLAT_FDS_MAX];
+		const u32 nplat = plat_fds(g_ctx.plat, fds), pf_ubus = nplat, pf_sig = nplat + 1u, pf_img = nplat + 2u;
+		u32 npf = pf_img;
 		bool quit = false, api_more = false;
 		u64 lib_due = 0;                     /* the library's unread devices */
-		u64 lim_due;                         /* the transmit current's alarm limits wait for the laser's slope */
+		u64 plat_due;                        /* the platform's own */
+		u64 plan_due = 0;                    /* the MIB moved: the plan for the platform is made then */
 		u64 doc_due = 0;                     /* the facts changed and the document is due again at this time */
 		u64 det_due = 0, stats_due = 0;
 		u64 drain_ms = 0;                    /* the time of the frames this iteration drains (P0's and the detectors') */
@@ -2245,9 +2255,11 @@ int main(int argc, char **argv)
 			u64 now = mono_ms(), deadline = pm_last + 1000u, d;
 			int ev;
 			omcid_alarm_tick(&g_ctx, now);
-			lim_due = omci_api_ani_g_tx_limits_tick(&g_ctx, now);
-			if (lim_due && lim_due < deadline)
-				deadline = lim_due;
+			plat_due = plat_tick(g_ctx.plat, now);
+			for (struct plat_event e; plat_event(g_ctx.plat, -1, &e) > 0; )
+				event_in(&e);
+			if (plat_due && plat_due < deadline)
+				deadline = plat_due;
 			(void)omcid_core_drain(&g_ctx, &g_mib, core_tx, core_log);   /* frames queued while `pe 0` held them */
 			if (now - pm_last >= 1000u) {
 				omcid_pm_tick(&g_ctx, &g_mib, (u32)(now - pm_last));
@@ -2293,12 +2305,13 @@ int main(int argc, char **argv)
 				deadline = det_due;
 			if (stats_due && stats_due < deadline)
 				deadline = stats_due;                       /* omci_stats.json's rate-limited rewrite */
-			pf[0].fd = g_ctx.onu_fd_nfc;  pf[0].events = POLLIN; pf[0].revents = 0;
-			pf[1].fd = g_ctx.optic_fd_nfc; pf[1].events = POLLIN; pf[1].revents = 0;
-			pf[2].fd = mcc_fd;             pf[2].events = POLLIN; pf[2].revents = 0;
-			omcid_ubus_sys_pollfd(&pf[3]);               /* ubusd */
-			pf[4].fd = selfpipe_fd();    pf[4].events = POLLIN; pf[4].revents = 0;
-			npf = 5u + omcid_sys_swstream_pollfds(&pf[5], ARRAY_LEN(pf) - 5u);
+			if (plan_due && plan_due < deadline)
+				deadline = plan_due;
+			for (u32 i = 0; i < nplat; i++)
+				pf[i] = (struct pollfd){ fds[i], POLLIN, 0 };
+			omcid_ubus_sys_pollfd(&pf[pf_ubus]);         /* ubusd */
+			pf[pf_sig] = (struct pollfd){ selfpipe_fd(), POLLIN, 0 };
+			npf = pf_img + omcid_sys_swstream_pollfds(&pf[pf_img], ARRAY_LEN(pf) - pf_img);
 			now = mono_ms();
 			ev = poll(pf, npf, deadline > now ? (int)MIN(deadline - now, 0x7fffffffu) : 0);
 			if (ev < 0) ev = -errno;
@@ -2306,7 +2319,7 @@ int main(int argc, char **argv)
 				say("poll failed: %d", ev);
 				break;
 			}
-			if (ev > 0 && (pf[4].revents & POLLIN)) {
+			if (ev > 0 && (pf[pf_sig].revents & POLLIN)) {
 				int sig;
 				while ((sig = selfpipe_next()) != 0)
 					if (sig == SIGINT || sig == SIGTERM)
@@ -2319,9 +2332,9 @@ int main(int argc, char **argv)
 			now = mono_ms();
 			omio_counters_clock(now);
 			omcid_api_cli_tick(now);                     /* free the kept rest of a long `cli` reply once due */
-			omcid_ubus_sys_service(&g_ctx, &g_mib, ev > 0 ? pf[3].revents : 0, now);
-			if (npf > 5u)
-				omcid_sys_swstream_service(&pf[5], npf - 5u);
+			omcid_ubus_sys_service(&g_ctx, &g_mib, ev > 0 ? pf[pf_ubus].revents : 0, now);
+			if (npf > pf_img)
+				omcid_sys_swstream_service(&pf[pf_img], npf - pf_img);
 			api_more = omcid_ubus_api_step(&g_ctx, &g_mib);
 			if (omcid_cli_quit_requested())
 				break;
@@ -2350,41 +2363,30 @@ int main(int argc, char **argv)
 			}
 			doc_due = doc_tick(mono_ms());             /* omcid.json's facts (session, mib_state, olt) */
 			omci_mcc_tick(&g_ctx);                       /* the MCC's due timers (aging, 1-s refresh) */
-			if (ev > 0 && (pf[2].revents & POLLIN))
-				(void)omci_mcc_sys_rx(&g_ctx);           /* one exception frame (IGMP / MLD) */
-			if (ev > 0 && (pf[0].revents & POLLIN)) {
-				drain_ms = mono_ms();
-				for (;;) {
-					u32 rlen = 0, id = 0;
-					int got = omci_rx_event(&g_ctx, &id, req, sizeof req, &rlen);
-					if (got <= 0) {
-						if (got < 0 && got != -EAGAIN)
-							say("onu fifo event get failed: %d", got);
+			/* every event the chip has, a descriptor after the other; the first one brings the OMCI messages */
+			for (u32 i = 0; ev > 0 && i < nplat; i++) {
+				struct plat_event e;
+				int got = 0;
+				if (!(pf[i].revents & POLLIN))
+					continue;
+				if (i == 0)
+					drain_ms = mono_ms();
+				while ((got = plat_event(g_ctx.plat, fds[i], &e)) > 0) {
+					if (e.ev != PLAT_EV_OMCI) {
+						event_in(&e);
+						continue;
+					}
+					if (!omci_rx(e.u.omci.msg, e.u.omci.len))
 						break;
-					}
-					if (id == OMCID_EV_INTERVAL_END) {
-						omcid_pm_interval_end_event(&g_ctx, &g_mib);
-						continue;
-					}
-					if (id != OMCID_EV_OMCI) {                  /* link / SD-SF / LAN-port events (alarm group) */
-						(void)omcid_alarm_onu_event(&g_ctx, id, req, rlen);
-						continue;
-					}
-					omcid_det_rx(req, rlen, drain_ms);
+					omcid_det_rx(e.u.omci.msg, e.u.omci.len, drain_ms);
 					{
 						u8 org = omcid_mib_origin(&g_mib, OMCID_ORIGIN_OLT);
-						(void)frame_in(&g_ctx, &g_mib, req, rlen);
+						(void)frame_in(&g_ctx, &g_mib, e.u.omci.msg, e.u.omci.len);
 						(void)omcid_mib_origin(&g_mib, org);
 					}
 				}
-			}
-			if (ev > 0 && (pf[1].revents & POLLIN)) {
-				u32 id = 0, olen = 0;
-				u8 od[8];
-				if (omci_rx_optic_event(&g_ctx, &id, od, &olen) < 0)
-					say("optic fifo event get failed");
-				else if (id)
-					(void)omcid_alarm_optic_event(&g_ctx, id, od, olen);
+				if (got < 0)
+					say(i == 0 ? "onu fifo event get failed" : "optic fifo event get failed");
 			}
 			lib_due = lib_rest_tick(mono_ms());
 			det_due = omcid_det_tick(mono_ms());
@@ -2392,6 +2394,7 @@ int main(int argc, char **argv)
 			/* every pass, after this iteration's OLT frames; Part 1 debounces (1 s with
 			 * no OMCI — the loop wakes at least once a second for the PM tick) */
 			omcid_svc_tick(&g_ctx, (u32)mono_ms());
+			plan_due = plan_loop(&g_ctx, mono_ms());
 			omcid_soe_tick((u32)mono_ms());           /* the upstream timing keeper (each second) */
 			omcid_tv_tick(&g_ctx, (u32)mono_ms());    /* tv.json (after the map this pass compiled) */
 			omcid_asked_tick(mono_ms());              /* olt_asked.json when the ledger moved (at most every 5 s) */
@@ -2403,5 +2406,5 @@ int main(int argc, char **argv)
 }
 
 #else
-int main(void) { return 0; }   /* the daemon is MIPS-only; a host build of this TU is a no-op (never linked in tests) */
+int main(void) { return 0; }   /* the daemon is the system tier; a host build of this TU is a no-op (never linked in tests) */
 #endif

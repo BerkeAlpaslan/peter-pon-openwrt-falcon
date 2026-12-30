@@ -9,18 +9,10 @@
 #include <sys/socket.h>
 #include <sys/ioctl.h>
 
-#if defined(__mips__)
+#if defined(NG_SYS)
 #include "sysglue/omcid_glue.h"
-
-#define AF_INET_ 2
-#define SIOCGIFADDR_    0x8915u
-#define SIOCGIFNETMASK_ 0x891bu
-#define SIOCGIFHWADDR_  0x8927u
-
-struct ifreq_ {           /* Linux struct ifreq on a 32-bit ABI: 16-byte name + a 16-byte union */
-	char name[16];
-	u8   u[16];
-};
+#include <net/if.h>               /* struct ifreq */
+#include <netinet/in.h>
 
 static long sys_uci_get(void *user, const char *path, char *out, u32 cap)
 {
@@ -46,12 +38,12 @@ static int sys_net_remove(void *user, const char *name)
 	return -1;
 }
 
-static int ifreq_ioctl(const char *ifname, u32 req, struct ifreq_ *r)
+static int ifreq_ioctl(const char *ifname, u32 req, struct ifreq *r)
 {
 	int fd, rc;
 	memset(r, 0, sizeof *r);
-	memcpy(r->name, ifname, strnlen(ifname, sizeof r->name - 1));
-	fd = socket(AF_INET_, SOCK_DGRAM | SOCK_CLOEXEC, 0);
+	memcpy(r->ifr_name, ifname, strnlen(ifname, sizeof r->ifr_name - 1));
+	fd = socket(AF_INET, SOCK_DGRAM | SOCK_CLOEXEC, 0);
 	if (fd < 0)
 		return -1;
 	rc = ioctl(fd, req, r);
@@ -61,25 +53,23 @@ static int ifreq_ioctl(const char *ifname, u32 req, struct ifreq_ *r)
 
 static int sys_if_hwaddr(void *user, const char *ifname, u8 mac[6])
 {
-	struct ifreq_ r;
+	struct ifreq r;
 	(void)user;
-	if (ifreq_ioctl(ifname, SIOCGIFHWADDR_, &r) != 0)
+	if (ifreq_ioctl(ifname, SIOCGIFHWADDR, &r) != 0)
 		return -1;
-	memcpy(mac, r.u + 2, 6);   /* sockaddr.sa_data */
+	memcpy(mac, r.ifr_hwaddr.sa_data, 6);
 	return 0;
 }
 
 static int sys_if_addr4(void *user, const char *ifname, int netmask, u8 out[4])
 {
-	struct ifreq_ r;
-	u16 fam;
+	struct ifreq r;
 	(void)user;
-	if (ifreq_ioctl(ifname, netmask ? SIOCGIFNETMASK_ : SIOCGIFADDR_, &r) != 0)
+	if (ifreq_ioctl(ifname, netmask ? SIOCGIFNETMASK : SIOCGIFADDR, &r) != 0)
 		return -1;
-	memcpy(&fam, r.u, 2);
-	if (fam == 10)
+	if (r.ifr_addr.sa_family == AF_INET6)
 		return -1;
-	memcpy(out, r.u + 4, 4);   /* sockaddr_in.sin_addr */
+	memcpy(out, &((const struct sockaddr_in *)(const void *)&r.ifr_addr)->sin_addr, 4);
 	return 0;
 }
 

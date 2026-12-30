@@ -24,13 +24,13 @@ A GPON SFP module is a complete fibre terminal and a small Linux computer. The v
 - **Hardware:** Linux uses both of the chip's virtual processors (the vendor's firmware gives one of them to its EEPROM
   program), all six packet processors are used (the vendor's uses four), and the EEPROM your router reads is served by our own
   engine.
-- **OMCI:** our own daemon. To the OLT the module is the operator's own ONT: a library of 35 ONT models (the ONT Profile page says how
+- **OMCI:** our own daemon. To the OLT the module is the operator's own ONT: a library of 36 ONT models (the ONT Profile page says how
   far each is known), 81 more known by their identity, and custom profiles you can share. Each service is delivered the way you choose: as the OLT set it up, untagged,
   on another VLAN, or QinQ. Firmware an OLT pushes is never installed.
 - **It finds and repairs:** the connection assistant knows 166 conditions, says what stops a line and applies the fix it knows,
   with undo.
 - **Web interface:** GPON pages for the status with a live drawing of the fibre, Connection, ONT Profile, ONU Configuration,
-  PON Logger, Flash, Under the hood and About. English, and seven more languages that ponfigurator builds into the firmware.
+  PON Logger, Flash, Under the hood and About. English, and eight more languages that ponfigurator builds into the firmware.
 - **Tools:** one program for everything (`omng`), the PON Logger (reports with personal data masked by default), a report
   form that opens an issue here, and an API for scripts and AI agents (`omng agent`).
 - **From a PC:** [ponfigurator](ponfigurator/README.md) (Linux, Windows, macOS; pages in the browser, or a console) reads the
@@ -56,7 +56,7 @@ It carries real GPON traffic, and people running it on their own lines have sent
 | FS GPON-ONU-34-20BI | supported (the same board) |
 | Nokia G-010S-P | supported (the same board) |
 | Nokia G-010S-A | experimental: a serial adapter for the first install; it has carried a line |
-| Zyxel PMG3000-D20B | experimental: a serial adapter for the first install; it has run off fibre only |
+| Zyxel PMG3000-D20B | experimental: a serial adapter for the first install; it has carried a line |
 
 Also experimental: writing the router-facing speed into a module's own EEPROM chip (untested on hardware).
 
@@ -119,14 +119,21 @@ to hold it. The fetched files are the vendor's: the script lists them in the Ope
 stay out of a commit there. Changes to this project are made in this repository, not in the OpenWrt checkout.
 
 The build writes the firmware to `bin/targets/lantiq/falcon/openwrt-lantiq-falcon-huawei_ma5671a-erofs-sysupgrade.bin` (one
-image for every supported module). The seven translations are separate packages, not part of the image:
-`bin/packages/mips_34kc_16k/base/luci-i18n-peterpon-<language>-*.apk` (ar, it, ms, pt, ru, tr, zh-cn). To add one, open
+image for every supported module). The eight translations are separate packages, not part of the image:
+`bin/packages/mips_34kc_16k/base/luci-i18n-peterpon-<language>-*.apk` (ar, it, ms, pt, ru, tr, uk, zh-cn). To add one, open
 System › Software › Upload Package... on the module and choose its file; install it again after each upgrade. If the pages
 stay in English, choose the language on System › System › Language and Style. From a release archive, ponfigurator builds
 languages into the firmware file itself.
 
 The PC program has its own source and build steps, outside the firmware build: [ponfigurator/](ponfigurator/) (its
 `SOURCES.txt`). It is built with one pinned Zig toolchain.
+
+### On another chip
+
+The daemon that talks to the OLT does not depend on the FALC ON chip: it decides what the module's bridges, VLANs and queues
+should be, and one directory per chip puts that into the hardware. It also runs on a PC, against recorded lines.
+[PORTING.md](tree/package/gpon/omci-utils-ng/src/PORTING.md) says what a new chip needs, with an empty platform to start from
+and a test kit. The drivers for that chip are yours to bring.
 
 ## Install or upgrade
 

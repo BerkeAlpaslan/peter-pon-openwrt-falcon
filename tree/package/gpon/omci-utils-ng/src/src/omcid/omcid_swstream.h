@@ -49,7 +49,7 @@ void omcid_swstream_status(struct omcid_swstream_status *st);
 /* tests: every reader dropped, the ring freed, the record cleared */
 void omcid_swstream_reset(void);
 
-/* the SYS side (omcid_sys_swdl.c, MIPS only): the listening socket at OMNG_OLTIMG_SOCK (its fd, < 0 none); omcid's loop polls the
+/* the SYS side (omcid_sys_swdl.c, NG_SYS only): the listening socket at OMNG_OLTIMG_SOCK (its fd, < 0 none); omcid's loop polls the
  * 1 + OMCID_SWSTREAM_READERS descriptors pollfds fills and hands the results to service (accept, reports, hang-ups, sends) */
 struct pollfd;
 int  omcid_sys_swstream_open(void);

@@ -523,7 +523,6 @@ void omcid_present_over_taken(const struct omci_msg *m, const struct omci_rsp *r
 }
 
 #include "omcid_alarm.h"   /* OMCID_MT_ALARM / _AVC, OMCID_ALARM_REC_SIZE: the notifications and Get all alarms next's records */
-#include "omcid_equip.h"
 
 enum { PA_WHOLE = 0, PA_HIGH_US, PA_TM };
 static const struct { u16 cls; u8 attr, size; u16 target; u8 how; } g_ptr[] = {
@@ -1448,13 +1447,13 @@ static void bind_plan(struct mib *mib)
 
 void omcid_present_upload_begin(struct omci_ctx *ctx)
 {
-	u32 v = 0;
+	struct plat_ranging r = { 0, 0 };   /* the default allocation's Alloc-ID is the ONU-ID */
 	bool any = false, ok;
 	for (u32 t = 0; g_engaged && t < g_nsh[0] && !any; t++)
 		any = g_sh[0][t].dal && !g_sh[0][t].bound;
 	if (!any || !ctx)
 		return;
-	ok = omci_api_onu_id_get(ctx, &v) == 0 && v <= 253u;
+	ok = plat_ranging_get(ctx->plat, &r) == 0 && r.onu_id <= 253u;
 	for (u32 t = 0; t < g_nsh[0]; t++) {
 		struct sh *s = &g_sh[0][t];
 		struct omcid_present_ent *e = s->dal && !s->bound ? omcid_present_find(262, s->id) : NULL;
@@ -1463,7 +1462,7 @@ void omcid_present_upload_begin(struct omci_ctx *ctx)
 		if (!a1 || a1->size != 2 || a1->offset + 2u > OMCID_ME_DATA_MAX || (!ok && un < 0))
 			continue;
 		s->dal_keep = (u16)get_be16(e->me.data + a1->offset);   /* (the image as a Get reads it, given back at _upload_end) */
-		s->dal_v = ok ? (u16)v : (u16)un;
+		s->dal_v = ok ? (u16)r.onu_id : (u16)un;
 		s->dal_snap = true;
 		set_be16(e->me.data + a1->offset, s->dal_v);
 	}

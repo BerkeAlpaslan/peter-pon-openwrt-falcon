@@ -7,24 +7,6 @@
 #include "omcid_rows.h"
 #include "base/base.h"
 
-/* ============================================================================================ ioctl ids (DATA) */
-#define OMCID_IOC_GPE_IPV4_MC_PORT_ADD       0x8014052cu
-#define OMCID_IOC_GPE_IPV4_MC_PORT_DELETE    0x8014052du
-#define OMCID_IOC_GPE_IPV4_MC_PORT_ACTIVITY  0xc014052fu
-#define OMCID_IOC_GPE_IPV4_MC_FILTER_ADD     0x80c00530u
-#define OMCID_IOC_GPE_IPV6_MC_PORT_ADD       0x80200536u
-#define OMCID_IOC_GPE_IPV6_MC_PORT_DELETE    0x80200537u
-#define OMCID_IOC_GPE_IPV6_MC_FILTER_ADD     0x80cc0539u
-#define OMCID_IOC_GPE_IPV6_MC_PORT_ACTIVITY  0xc020053au
-#define OMCID_IOC_GPE_VLAN_FID_ADD           0xc0040529u
-#define OMCID_IOC_GPE_EXCEPTION_QUEUE_CFG_SET 0x80140543u
-#define OMCID_IOC_GPE_EXCEPTION_QUEUE_CFG_GET 0xc0140544u
-#define OMCID_IOC_GPE_METER_CFG_GET          0xc01c0413u
-/* the meter and SCE-constant ids come from omcid_qos.h / omcid_vlan.h (the same GE() ids) */
-
-#define OMCID_MCC_EXC_INDEX  23u
-#define OMCID_MCC_EXC_QUEUE  176u
-
 /* ============================================================================================ ME data layouts (DATA) */
 /* 281 Multicast GEM interworking TP: 48 B */
 #define MGI_D_CTP        0   /* attr 1, 2 B */
@@ -175,11 +157,27 @@ int omci_api_mcast_zte_ext_vlan_set(struct omci_ctx *ctx, u16 me_id, u16 lan, u8
 int omci_api_lan_port_ext_vlan_mc_set(struct omci_ctx *ctx, u32 lan, u8 egress_en, u8 egress_idx, u8 ingress_en,
 				      u8 ingress_idx);
 int omci_api_lan_port_ext_vlan_mc_egress_set(struct omci_ctx *ctx, u32 lan, u8 en, u8 idx);
+void omci_mcast_map22_reset(void);
 void omci_api_mcast_reset(void);   /* map 22 + the ANI exception meter state back to empty (process start / tests) */
 
-int omci_api_ext_vlan_idx_release(struct omci_ctx *ctx, u32 key, u8 ds, u32 *idx);
-/*... its read-only look-up: the index mapped for (key, dir), nothing created; OMCI_API_NOT_FOUND = none */
-int omci_api_ext_vlan_idx_lookup(u32 key, u8 ds, u32 *idx);
+/* ---- the multicast core's requests (omcid_mcc.c). A group address: IPv6 16 bytes, IPv4 the first 4 */
+#define MC_DIR_REMOVE 0u
+#define MC_DIR_DS     1u   /* a general query's destination */
+#define MC_DIR_US     2u   /* a report's destination */
+/* one LAN port in (add) or out of a group's forwarding, in the domain fid: 0, also for an entry that is there / gone already */
+int omci_api_mc_port_set(struct omci_ctx *ctx, u32 dir, bool add, u8 port, u8 fid, bool v6, const u8 *da);
+/* a forwarding domain (FID) for VLAN *v (1-4095): 0 and the domain in *v */
+int omci_api_vlan_fid_add(struct omci_ctx *ctx, u32 *v);
+int omci_api_mc_vlan_unaware_set(struct omci_ctx *ctx, u32 en);
+/* a group's filter row: the ports it goes to, and up to OMCI_MC_SRC_MAX sources, each with its ports */
+#define OMCI_MC_SRC_MAX 8u
+struct omci_mc_src { u32 port_mask; u8 ip[16]; };
+int omci_api_mc_filter_set(struct omci_ctx *ctx, u8 fid, bool include, u32 bridge, u8 port_map, bool v6, const u8 *da,
+			   const struct omci_mc_src *src, u32 n);
+/* the joins go to the queue the "exc" socket reads */
+int omci_api_mc_exception_queue_set(struct omci_ctx *ctx);
+/* the name of one of these requests, by the number omci_api_issue_failed gave (NULL: another) */
+const char *omci_api_mc_request_name(u32 cmd);
 
 void omci_mcast_timers_run(struct omci_ctx *ctx, u64 now_ms);
 /* run ME 310 inst's update again with an empty mask (as the profile's refresh timer does: the SACL

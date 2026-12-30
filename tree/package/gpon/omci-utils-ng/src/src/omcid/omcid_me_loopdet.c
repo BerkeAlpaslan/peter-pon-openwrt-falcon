@@ -61,62 +61,6 @@ static u32 send_period(u16 freq)
 	return p < 50u ? 50u : p;
 }
 
-/* ================================================================================================ omci_api == */
-static int ld_api_create(struct omci_ctx *ctx, u16 me_id)
-{
-	struct gpe_table_entry e;
-	(void)me_id;
-	memset(&e, 0, sizeof e);
-	e.id = OMCID_GPE_TBL_EXC_ETHERTYPE;
-	e.index = 1;
-	((u8 *)e.data)[0] = (u8)(OMCID_LOOPDET_ETHERTYPE >> 8);   /* entry byte 16, big-endian */
-	((u8 *)e.data)[1] = (u8)OMCID_LOOPDET_ETHERTYPE;
-	return omci_api_table_write(ctx, 2, &e);
-}
-
-static int ld_api_update(struct omci_ctx *ctx, u16 me_id, u16 uni_me_id, u32 enable, u32 autosd)
-{
-	u32 lan = 0, c[3];
-	int rc;
-	(void)me_id;
-	rc = omci_map_index_get(ctx, OMCI_MAP_PPTPETHUNI, uni_me_id, &lan);
-	if (rc != OMCI_API_SUCCESS)
-		return rc;
-	rc = omci_api_lan_exception_setup(ctx, (u8)lan, 0, 0x200000u, 0, 0, 0);
-	if (rc != 0)
-		return rc;
-	c[0] = lan;
-	c[1] = enable != 0;
-	c[2] = autosd != 0;
-	return omci_api_issue(ctx, OMCID_IOC_LAN_LOOP_DETECTION_CFG_SET, c, (u32)sizeof c);
-}
-
-static int ld_api_packet_send(struct omci_ctx *ctx, u16 me_id, u16 svlan, u16 cvlan, u16 uni_me_id)
-{
-	struct { u32 lan; u16 svlan, cvlan; } p;
-	u32 lan = 0;
-	int rc;
-	(void)me_id;
-	rc = omci_map_index_get(ctx, OMCI_MAP_PPTPETHUNI, uni_me_id, &lan);
-	if (rc != OMCI_API_SUCCESS)
-		return rc;
-	p.lan = lan;
-	p.svlan = svlan;
-	p.cvlan = cvlan;
-	return omci_api_issue(ctx, OMCID_IOC_LAN_LOOP_DETECTION_PKT_SEND, &p, 8u);
-}
-
-static int ld_api_uni_port_enable(struct omci_ctx *ctx, u16 uni_me_id, u8 enable)
-{
-	u8 lport = 0;
-	u32 w;
-	int rc = omci_api_uni2lan(ctx, uni_me_id, &lport);
-	if (rc != 0)
-		return rc;
-	w = lport;
-	return omci_api_issue(ctx, enable ? OMCID_IOC_LAN_PORT_ENABLE : OMCID_IOC_LAN_PORT_DISABLE, &w, 4u);
-}
-
 /* ===================================================================================== the class hooks == */
 static enum omci_result ld_validate(struct mib *mib, const struct me *me, const u8 *d, u16 *exec)
 {
@@ -158,7 +102,9 @@ static enum omci_result ld_update(struct omci_ctx *ctx, struct mib *mib, struct 
 	autosd = get_be16(d + 6) == 1;
 	for (u32 i = 0; i < g_ld.n; i++) {
 		struct ld_row *r = &g_ld.row[i];
-		if (ld_api_update(ctx, me->instance, get_be16(r->e + 1), enable, autosd) != 0)
+		u32 uni = 0;
+		if (omci_map_index_get(ctx, OMCI_MAP_PPTPETHUNI, get_be16(r->e + 1), &uni) != OMCI_API_SUCCESS ||
+		    plat_took(plat_loop_watch(omcid_plat(ctx), uni, enable, autosd)) != 0)
 			return OMCI_MR_PROC_ERR;
 		if (enable && r->freq) {
 			if (!r->send.id)
@@ -214,7 +160,7 @@ static enum omci_result ld_init(struct omci_ctx *ctx, struct mib *mib, struct me
 	if (r != OMCI_MR_OK)
 		return r;
 	memcpy(me->data, img, 19);
-	if (!ld_portless() && ld_api_create(ctx, me->instance) != 0)
+	if (!ld_portless() && plat_took(plat_loop_init(omcid_plat(ctx))) != 0)
 		return OMCI_MR_PROC_ERR;
 	return OMCI_MR_OK;
 }
@@ -283,7 +229,9 @@ static enum omci_result ld_delete(struct omci_ctx *ctx, struct mib *mib, struct 
 /* ======================================================================== timers and the loop event == */
 static void ld_send_due(struct omci_ctx *ctx, struct ld_row *r)
 {
-	if (ld_api_packet_send(ctx, 0, get_be16(r->e + 3), get_be16(r->e + 5), get_be16(r->e + 1)) != 0)
+	u32 uni_no = 0;
+	if (omci_map_index_get(ctx, OMCI_MAP_PPTPETHUNI, get_be16(r->e + 1), &uni_no) != OMCI_API_SUCCESS ||
+	    plat_loop_send(omcid_plat(ctx), uni_no, get_be16(r->e + 3), get_be16(r->e + 5)) != 0)
 		return;
 	if (r->send.id)
 		tmr_arm(ctx, &r->send, send_period(r->freq));
@@ -344,6 +292,7 @@ u64 omcid_loopdet_next_deadline(void)
 
 int omcid_loopdet_event(struct omci_ctx *ctx, u16 instance, u16 uni_me_id)
 {
+	u8 uni_no = 0;
 	struct mib *mib;
 	struct me *me;
 	struct ld_row *r = NULL;
@@ -377,7 +326,7 @@ int omcid_loopdet_event(struct omci_ctx *ctx, u16 instance, u16 uni_me_id)
 	}
 	if (r->send.id)
 		tmr_remove(&r->send);
-	if (ld_api_uni_port_enable(ctx, uni_me_id, 0) != 0) {
+	if (omci_api_uni2lan(ctx, uni_me_id, &uni_no) != 0 || plat_loop_cut(omcid_plat(ctx), uni_no) != 0) {
 		rc = -13;
 		goto out;
 	}

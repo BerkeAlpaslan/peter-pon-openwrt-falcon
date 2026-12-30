@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 #include "omcid_mcc.h"
+#include "omcid_plat.h"
 #include "omcid_mcast.h"
 #include "omcid_qos.h"     /* omci_api_uni2lan, omcid_iop_isset, the SCE constants ids */
 #include "omcid_equip.h"   /* omcid_omcc_supports */
@@ -544,36 +545,6 @@ static void flw_delete(struct mlist *l, struct flw *f)
 }
 
 /* =========================================================================================== dev layer ===== */
-struct mc_port4 { u32 dir, fid, lport, igmp; u8 ip[4]; };
-struct mc_port6 { u32 dir, fid, lport, igmp; u8 ip[16]; };
-_Static_assert(sizeof(struct mc_port4) == 20, "gpe_ipv4_mc_port is 20 B");
-_Static_assert(sizeof(struct mc_port6) == 32, "gpe_ipv6_mc_port is 32 B");
-struct mc_fsrc { u32 port_mask; u8 ip[16]; };
-struct mc_filter4 { u32 one, fid, bridge, port_map, igmp; u8 ip[4]; u32 include, count; struct mc_fsrc src[8]; };
-struct mc_filter6 { u32 one, fid, bridge, port_map, igmp; u8 ip[16]; u32 include, count; struct mc_fsrc src[8]; };
-_Static_assert(sizeof(struct mc_filter4) == 192, "the IPv4 MC filter is 192 B");
-_Static_assert(sizeof(struct mc_filter6) == 204, "the IPv6 MC filter is 204 B");
-#define MC_DIR_REMOVE 0u
-#define MC_DIR_DS     1u   /* a general query's destination */
-#define MC_DIR_US     2u   /* a report's destination */
-
-static bool dev_ok(int rc) { return rc == 0 || rc == -3011 || rc == -4128 || rc == -4004; }
-
-static int dev_port_ctrl(struct omci_ctx *ctx, u32 dir, bool add, u8 port, u8 fid, const u8 *da)
-{
-	int rc;
-	if (ip_is_v6(da)) {
-		struct mc_port6 m = { dir, fid, port, 1, { 0 } };
-		memcpy(m.ip, da, 16);
-		rc = omci_api_issue(ctx, add ? OMCID_IOC_GPE_IPV6_MC_PORT_ADD : OMCID_IOC_GPE_IPV6_MC_PORT_DELETE, &m, sizeof m);
-	} else {
-		struct mc_port4 m = { dir, fid, port, 1, { 0 } };
-		memcpy(m.ip, da, 4);
-		rc = omci_api_issue(ctx, add ? OMCID_IOC_GPE_IPV4_MC_PORT_ADD : OMCID_IOC_GPE_IPV4_MC_PORT_DELETE, &m, sizeof m);
-	}
-	return dev_ok(rc) ? 0 : rc;
-}
-
 static int dev_fid_get(struct omci_ctx *ctx, u16 vid, u8 *fid)
 {
 	u32 v;
@@ -583,46 +554,19 @@ static int dev_fid_get(struct omci_ctx *ctx, u16 vid, u8 *fid)
 		return 0;
 	}
 	v = vid & 0xfffu;
-	rc = omci_api_issue(ctx, OMCID_IOC_GPE_VLAN_FID_ADD, &v, sizeof v);
+	rc = omci_api_vlan_fid_add(ctx, &v);
 	if (rc != 0)
 		return rc;
 	*fid = (u8)v;
 	return 0;
 }
 
-static int dev_vlan_unaware(struct omci_ctx *ctx, u32 en)
-{
-	u32 sce[OMCID_SCE_CONSTANTS_WORDS];
-	int rc;
-	memset(sce, 0, sizeof sce);
-	rc = omci_api_issue(ctx, OMCID_IOC_GPE_SCE_CONSTANTS_GET, sce, sizeof sce);
-	if (rc != 0)
-		return rc;
-	sce[4] = en;
-	return omci_api_issue(ctx, OMCID_IOC_GPE_SCE_CONSTANTS_SET, sce, sizeof sce);
-}
-
 static int dev_fwd_update(struct omci_ctx *ctx, u8 fid, bool include, u32 bridge, u8 port_map, const u8 *da,
 			  const struct mlist *fsl)
 {
-	union { struct mc_filter4 v4; struct mc_filter6 v6; } f;
+	struct omci_mc_src srcs[OMCI_MC_SRC_MAX];
 	bool v6 = ip_is_v6(da);
-	struct mc_fsrc *srcs = v6 ? f.v6.src : f.v4.src;
 	u32 n = 0;
-	int rc;
-	memset(&f, 0, sizeof f);
-	f.v4.one = 1;
-	f.v4.fid = fid;
-	f.v4.bridge = bridge;
-	f.v4.port_map = port_map;
-	f.v4.igmp = 1;
-	if (v6) {
-		memcpy(f.v6.ip, da, 16);
-		f.v6.include = include;
-	} else {
-		memcpy(f.v4.ip, da, 4);
-		f.v4.include = include;
-	}
 	for (const struct ml *le = fsl->head.next; le != &fsl->head; le = le->next) {
 		const struct src *e = ML_ENTRY(le, struct src, fwd_le);
 		u32 mask;
@@ -638,17 +582,10 @@ static int dev_fwd_update(struct omci_ctx *ctx, u8 fid, bool include, u32 bridge
 				mask |= 1u << o->clt->grp->flw->port;
 		}
 		srcs[n].port_mask = mask;
-		if (++n >= 8)
+		if (++n >= OMCI_MC_SRC_MAX)
 			break;   /* "Source filter limit reached, skipping source entries" */
 	}
-	if (v6) {
-		f.v6.count = n;
-		rc = omci_api_issue(ctx, OMCID_IOC_GPE_IPV6_MC_FILTER_ADD, &f.v6, sizeof f.v6);
-	} else {
-		f.v4.count = n;
-		rc = omci_api_issue(ctx, OMCID_IOC_GPE_IPV4_MC_FILTER_ADD, &f.v4, sizeof f.v4);
-	}
-	return (rc == 0 || rc == -3011 || rc == -4004) ? 0 : rc;
+	return omci_api_mc_filter_set(ctx, fid, include, bridge, port_map, v6, da, srcs, n);
 }
 
 /* ========================================================================================= omci layer ===== */
@@ -1168,7 +1105,7 @@ static int fwd_refresh(struct omci_ctx *ctx, u8 lan_port, u8 fid, const u8 *da)
 			if (g[p])
 				fwd_unite(&fsl, &g[p]->src_link);
 	} else {
-		return dev_port_ctrl(ctx, MC_DIR_REMOVE, false, lan_port, fid, da);
+		return omci_api_mc_port_set(ctx, MC_DIR_REMOVE, false, lan_port, fid, ip_is_v6(da), da);
 	}
 	if (omci_map_index_get(ctx, OMCI_MAP_MACBRIDGE, br_ref, &bidx) != OMCI_API_SUCCESS) {
 		fwd_clear(&fsl);
@@ -1428,10 +1365,10 @@ static int rec_process(struct omci_ctx *ctx, struct rec *r)
 
 /* =============================================================================== the packet layer ===== */
 static struct {
-	u8 d[OMCID_MCC_PKT_MAX + 64];   /* zero-padded: every fixed-offset read stays inside */
-	u32 len;
-	bool drop;
-	const u8 *eth;
+	u8 eth[OMCID_MCC_PKT_MAX + 64];   /* zero-padded: every fixed-offset read stays inside */
+	bool drop, up;                    /* up: from the router */
+	u8 port;
+	u16 vid;                          /* struct plat_frame's */
 	u32 tags;
 	u8 ip4[20], ip6[40];
 	bool is4, is6;
@@ -1474,7 +1411,7 @@ static u32 p_version(void)
 
 static bool p_accept(void)
 {
-	bool up = !(pk.d[3] & 0xc0u);
+	bool up = pk.up;
 	u8 t = msg()[0];
 	if (pk.igmp) {
 		if (t == 17)
@@ -1611,7 +1548,7 @@ static void p_ca(u8 *out)
 }
 
 static u16 p_svid(void) { return pk.tags ? (u16)(get_be16(pk.eth + 14) & 0xfffu) : 0u; }
-static u8 p_port(void) { return (u8)(pk.d[1] >> 6); }
+static u8 p_port(void) { return pk.port; }
 static struct { bool on; u8 port; u16 from, to; } tv_cvid;   /* omci_mcc_tv_cvid_set */
 static struct { bool on; u8 port; } tv_block;                /* omci_mcc_tv_block_set */
 void omci_mcc_tv_cvid_set(bool on, u8 port, u16 from, u16 to)
@@ -1623,7 +1560,7 @@ void omci_mcc_tv_cvid_set(bool on, u8 port, u16 from, u16 to)
 }
 static u16 p_cvid(void)
 {
-	u16 v = (pk.d[4] & 0x80u) ? (u16)((pk.d[4] & 15u) << 8 | pk.d[5]) : 4096u;
+	u16 v = pk.vid;
 	return tv_cvid.on && v == tv_cvid.from && p_port() == tv_cvid.port ? tv_cvid.to : v;
 }
 
@@ -1669,24 +1606,22 @@ static u32 p_gmi(void)
 }
 
 #define PK_BAD(why) ((int)(why) + 1)
-static int pkt_parse(const u8 *frame, u32 len)
+static int pkt_parse(const struct plat_frame *f)
 {
 	const u8 *l3, *end;
-	u32 hl, et_off, et;
+	u32 et_off, et, len = MIN(f->len, OMCID_MCC_PKT_MAX);
 	memset(&pk, 0, sizeof pk);
-	if (len > OMCID_MCC_PKT_MAX)
-		len = OMCID_MCC_PKT_MAX;
-	memcpy(pk.d, frame, len);
-	pk.len = len;
-	end = pk.d + len;
-	if ((pk.d[3] & 31u) != OMCID_MCC_EXC_INDEX)
+	memcpy(pk.eth, f->eth, len);
+	pk.up = f->from_router;
+	pk.port = f->port;
+	pk.vid = f->vid;
+	pk.tags = f->tags;
+	end = pk.eth + len;
+	if (f->why != PLAT_FR_JOIN)
 		return PK_BAD(OMCI_MCC_BAD_EXCEPTION);   /* "MCC got unexpected exception with idx=%u" */
-	hl = (pk.d[3] & 0x20u) ? 8u : 4u;
-	pk.eth = pk.d + hl;
-	et_off = pk.d[7];
-	if (et_off != 12 && et_off != 16 && et_off != 20 && et_off != 24)
+	if (pk.tags > 3)
 		return PK_BAD(OMCI_MCC_BAD_TAGGING);     /* "got unsupported tagging with ethtype offset %hhu" */
-	pk.tags = (et_off - 12u) / 4u;
+	et_off = 12u + 4u * pk.tags;
 	et = get_be16(pk.eth + et_off);
 	l3 = pk.eth + et_off + 2;
 	if (et == 0x8864) {                          /* PPPoE session: IPv4 (0x21) / IPv6 (0x57) only */
@@ -1717,29 +1652,29 @@ static int pkt_parse(const u8 *frame, u32 len)
 		if (pk.plen > (u32)(end - pk.igmp))
 			pk.plen = (u32)(end - pk.igmp);
 	} else if ((l3[0] & 0xf0u) == 0x60) {
-		u32 off = (u32)(l3 - pk.d) + 40u, plen, nh, mo = 0;   /* offsets into pk.d (it is OMCID_MCC_PKT_MAX + 64 long) */
+		u32 off = (u32)(l3 - pk.eth) + 40u, plen, nh, mo = 0;   /* offsets into pk.eth (it is OMCID_MCC_PKT_MAX + 64 long) */
 		memcpy(pk.ip6, l3, 40);
 		pk.is6 = true;
 		plen = get_be16(pk.ip6 + 4);
 		nh = pk.ip6[6];
 		if (nh == 0) {                           /* hop-by-hop: a router alert 0 (MLD) points at the next header */
-			u32 xl = ((u32)pk.d[off + 1] + 1u) * 8u;
+			u32 xl = ((u32)pk.eth[off + 1] + 1u) * 8u;
 			if (off + xl > len || xl > plen)
 				return PK_BAD(OMCI_MCC_BAD_SHORT);   /* the header runs past the frame or the IPv6 payload */
 			plen -= xl;
-			if (get_be32(pk.d + off + 2) == 0x05020000u && pk.d[off] == 58) {
+			if (get_be32(pk.eth + off + 2) == 0x05020000u && pk.eth[off] == 58) {
 				mo = off + xl;
 			} else {
-				nh = pk.d[off];
+				nh = pk.eth[off];
 				off += xl;
 			}
 		}
-		while (!mo && off < 40u + 114u) {        /* stock's bound: the header walk ends 154 B into the frame */
+		while (!mo && off < 146u) {              /* stock's bound: the header walk ends 154 B into the frame and its 8 of header */
 			if (nh == 43 || nh == 60) {
-				u32 xl = ((u32)pk.d[off + 1] + 1u) * 8u;
+				u32 xl = ((u32)pk.eth[off + 1] + 1u) * 8u;
 				if (off + xl > len || xl > plen)
 					return PK_BAD(OMCI_MCC_BAD_SHORT);   /* the header runs past the frame or the IPv6 payload */
-				nh = pk.d[off];
+				nh = pk.eth[off];
 				plen -= xl;
 				off += xl;
 			} else if (nh == 58) {
@@ -1751,7 +1686,7 @@ static int pkt_parse(const u8 *frame, u32 len)
 		if (mo) {
 			if (mo >= len)
 				return PK_BAD(OMCI_MCC_BAD_SHORT);
-			pk.mld = pk.d + mo;
+			pk.mld = pk.eth + mo;
 			pk.plen = plen > len - mo ? len - mo : plen;
 		}
 	} else {
@@ -1783,7 +1718,7 @@ static int fwd_dest_update(struct omci_ctx *ctx)
 		rc = dev_fid_get(ctx, p_svid(), &fid);
 		if (rc != 0)
 			return rc;
-		return dev_port_ctrl(ctx, MC_DIR_US, true, p_port(), fid, da);
+		return omci_api_mc_port_set(ctx, MC_DIR_US, true, p_port(), fid, ip_is_v6(da), da);
 	}
 	if ((1u << pk.type) & 33u) {                 /* types 0,5: qry_update, the general query only */
 		u8 ga[IP_LEN];
@@ -1795,7 +1730,7 @@ static int fwd_dest_update(struct omci_ctx *ctx)
 			rc = dev_fid_get(ctx, p_svid(), &fid);
 			if (rc != 0)
 				return rc;
-			rc = dev_port_ctrl(ctx, MC_DIR_DS, true, p, fid, da);
+			rc = omci_api_mc_port_set(ctx, MC_DIR_DS, true, p, fid, ip_is_v6(da), da);
 			if (rc != 0)
 				return rc;
 		}
@@ -1985,13 +1920,13 @@ static void qvid_count(u16 vid)
 	}
 }
 
-int omci_mcc_rx(struct omci_ctx *ctx, const u8 *frame, u32 len)
+int omci_mcc_rx(struct omci_ctx *ctx, const struct plat_frame *f)
 {
 	u32 fseq = omci_api_issue_failed(NULL);   /* did a driver request fail in this frame? */
 	int rc;
-	if (!mcc.inited || !frame)
+	if (!mcc.inited || !f)
 		return 0;
-	if ((rc = pkt_parse(frame, len)) != 0) {
+	if ((rc = pkt_parse(f)) != 0) {
 		g_mcc_st.malformed++;
 		if (rc > 0 && rc <= (int)OMCI_MCC_BAD_N)
 			g_mcc_st.why[rc - 1]++;           /* by its reason */
@@ -2032,9 +1967,7 @@ int omci_mcc_rx(struct omci_ctx *ctx, const u8 *frame, u32 len)
 			g_mcc_st.refused++;
 		return 0;
 	}
-	if (!mcc.io.send)
-		return 1;
-	rc = mcc.io.send(mcc.io.user, pk.d, pk.len);
+	rc = plat_frame_pass(ctx->plat);
 	return rc < 0 ? rc : 1;
 }
 
@@ -2078,7 +2011,7 @@ void omci_mcc_tick(struct omci_ctx *ctx)
 				if (!g->age_armed || now < g->age_due)
 					continue;
 				g->age_armed = false;
-				(void)dev_port_ctrl(ctx, MC_DIR_REMOVE, false, f->port, f->id, g->da);
+				(void)omci_api_mc_port_set(ctx, MC_DIR_REMOVE, false, f->port, f->id, ip_is_v6(g->da), g->da);
 				grp_delete(&f->grp_list, g);
 			}
 		}
@@ -2246,7 +2179,7 @@ int omci_mcc_vlan_mode_set(struct omci_ctx *ctx, u8 mode)
 	int rc;
 	if (mode >= 2)
 		return OMCI_API_NOT_FOUND;
-	rc = dev_vlan_unaware(ctx, 1u ^ mode);
+	rc = omci_api_mc_vlan_unaware_set(ctx, 1u ^ mode);
 	if (rc != 0)
 		return rc;
 	mcc.vlan_mode = mode;
@@ -2255,14 +2188,13 @@ int omci_mcc_vlan_mode_set(struct omci_ctx *ctx, u8 mode)
 
 u8 omci_mcc_vlan_mode_get(void) { return mcc.vlan_mode; }
 
-/* the io the socket set up, kept OUTSIDE `mcc` — a MIB build (mcast_reset, ctx NULL) runs omci_mcc_reset, which
- * forgets mcc.io, and an in-process re-registration rebuilds the MIB with the socket still open */
+/* the io, kept OUTSIDE `mcc` — a MIB build (mcast_reset, ctx NULL) runs omci_mcc_reset, which
+ * forgets mcc.io, and an in-process re-registration rebuilds the MIB with the frames still coming */
 static struct omci_mcc_io kept_io;
 static bool kept_io_ok;
 
 int omci_mcc_init(struct omci_ctx *ctx, const struct omci_mcc_io *io)
 {
-	u32 q[5] = { OMCID_MCC_EXC_INDEX, OMCID_MCC_EXC_QUEUE, 0, 0, 0 };
 	int rc;
 	omci_mcc_reset();
 	if (io) {
@@ -2270,7 +2202,7 @@ int omci_mcc_init(struct omci_ctx *ctx, const struct omci_mcc_io *io)
 		kept_io = *io;
 		kept_io_ok = true;
 	}
-	rc = omci_api_issue(ctx, OMCID_IOC_GPE_EXCEPTION_QUEUE_CFG_SET, q, sizeof q);
+	rc = omci_api_mc_exception_queue_set(ctx);
 	if (rc != 0)
 		return rc;
 	mcc.inited = true;
@@ -2290,8 +2222,10 @@ static void flw_cleanup(struct omci_ctx *ctx, struct port *pt)
 {
 	while (pt->flw_list.head.next != &pt->flw_list.head) {
 		struct flw *f = ML_ENTRY(pt->flw_list.head.next, struct flw, le);
-		for (struct ml *gl = f->grp_list.head.next; gl != &f->grp_list.head; gl = gl->next)
-			(void)dev_port_ctrl(ctx, MC_DIR_REMOVE, false, f->port, f->id, ML_ENTRY(gl, struct grp, le)->da);
+		for (struct ml *gl = f->grp_list.head.next; gl != &f->grp_list.head; gl = gl->next) {
+			const u8 *da = ML_ENTRY(gl, struct grp, le)->da;
+			(void)omci_api_mc_port_set(ctx, MC_DIR_REMOVE, false, f->port, f->id, ip_is_v6(da), da);
+		}
 		flw_delete(&pt->flw_list, f);
 	}
 }

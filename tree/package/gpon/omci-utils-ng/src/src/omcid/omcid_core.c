@@ -5,7 +5,9 @@
 #include "omci_wire.h"
 #include "omcid_asked.h"   /* an OLT retransmission counted in the ledger */
 #include "omcid_olt.h"     /* the OLT's request read by the identification */
+#include "omcid_equip.h"   /* the option the module runs (omcid_onu_g_traff_mgmt_latched) */
 #include "omcid_qos.h"
+#include "omcid_swimage.h" /* who keeps a firmware download's sections */
 #include "base/base.h"
 #include <string.h>
 
@@ -222,4 +224,47 @@ u32 omcid_core_drain(struct omci_ctx *ctx, struct mib *mib, omcid_core_tx_fn tx,
 		n++;
 	}
 	return n;
+}
+
+/* ================================================================================ the context, and the chip under it */
+void omcid_ctx_init(struct omci_ctx *ctx, struct mib *mib)
+{
+	memset(ctx, 0, sizeof *ctx);
+	ctx->mib = mib;
+	ctx->run.lct_port = 0xFF;
+}
+
+int omcid_begin(struct omci_ctx *ctx)
+{
+	bool stopped = false, keep = omcid_swimage_mode() == OMCID_SWDL_PRETEND;
+	if (plat_begin(ctx->plat, &stopped) != 0)
+		return -1;
+	ctx->run.emerg_stop = stopped;
+	omcid_swimage_test_mode_note(keep, plat_sections_keep(ctx->plat, keep));
+	return 0;
+}
+
+/* one reading that cannot be had: the platform's module refuses the whole Get (no context: a test's, the first platform's way) */
+bool omcid_reading_fails_get(const struct omci_ctx *ctx) { return !ctx || plat_caps(ctx->plat)->reading_fails_get; }
+
+/* ============================================================================ daemon options / MIB reads ==== */
+u32 omcid_omcc_mask(const struct omci_ctx *ctx)
+{
+	return ctx && ctx->omcc_mask ? ctx->omcc_mask : 128u;
+}
+
+bool omcid_omcc_isset(const struct omci_ctx *ctx, u32 attr_omcc_mask)
+{
+	return (omcid_omcc_mask(ctx) & attr_omcc_mask) != 0;
+}
+
+bool omcid_iop_isset(const struct omci_ctx *ctx, u32 mask)
+{
+	return ctx && (ctx->iop_mask & mask) != 0;
+}
+
+u8 omcid_traffic_management_opt(struct omci_ctx *ctx)
+{
+	struct me *g = ctx && ctx->mib ? mib_me_find(ctx->mib, 256, 0) : NULL;
+	return g ? omcid_onu_g_traff_mgmt_latched() : 0u;
 }

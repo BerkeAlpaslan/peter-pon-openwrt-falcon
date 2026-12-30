@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 #include "omcid_uni.h"
+#include "omcid_qos.h"     /* omci_api_uni2lan */
 #include "omcid_alarm.h"
 #include "omcid_equip.h"   /* the ONE OMCC store (omcid_omcc_supports) */
 #include "omcid_place.h"   /* whose services the router's port carries (lane_away) */
@@ -9,6 +10,26 @@
 #include <string.h>
 #include <stdio.h>
 #include <sys/socket.h>
+
+/* ============================================================================================ the host seam == */
+static struct omcid_uni_host g_host;
+static bool g_host_set;
+
+void omcid_uni_host_set(const struct omcid_uni_host *h)
+{
+	if (h) {
+		g_host = *h;
+		g_host_set = true;
+	} else {
+		memset(&g_host, 0, sizeof g_host);
+		g_host_set = false;
+	}
+}
+
+const struct omcid_uni_host *omcid_uni_host_get(void)
+{
+	return g_host_set ? &g_host : NULL;
+}
 
 /* ================================================================================= attribute tables (DATA) */
 static const struct me_attr pptp_attrs[] = {
@@ -282,6 +303,51 @@ static bool circuit_pack_admin(struct omci_ctx *ctx, struct mib *mib, u8 type, u
 
 static struct { u32 gen; bool off; } g_lane;   /* the router's port as a lock left it, in this MIB */
 
+/* the UNI an ME 11 was created for */
+static int uni_of(struct omci_ctx *ctx, u16 me_id, u32 *uni) { return omci_map_index_get(ctx, OMCI_MAP_PPTPETHUNI, me_id, uni); }
+
+static bool port_there(struct omci_ctx *ctx, u16 me_id)
+{
+	u8 uni;
+	return omci_api_uni2lan(ctx, me_id, &uni) == 0 && plat_port_present(omcid_plat(ctx), uni) != 0;
+}
+
+static int uni_open(struct omci_ctx *ctx, u16 me_id)
+{
+	struct plat_link l;
+	u32 uni = 0;
+	u8 port = 0;
+	int rc;
+	if (!port_there(ctx, me_id))
+		return 0;
+	rc = uni_of(ctx, me_id, &uni);
+	if (rc != OMCI_API_SUCCESS)
+		return rc;
+	rc = plat_took(plat_port_on(omcid_plat(ctx), uni, true, &l));
+	if (rc < 0)
+		return rc;
+	if (rc && plat_port_of(omcid_plat(ctx), uni, &port) == 0)
+		omcid_alarm_link_read(ctx, port, &l);
+	return plat_took(plat_port_pass(omcid_plat(ctx), uni, PLAT_PASS_ALL));
+}
+
+int omcid_uni_lock(struct omci_ctx *ctx, u16 me_id)
+{
+	struct plat_link l;
+	u32 uni = 0, lct = 0;
+	int rc_lct, rc;
+	if (!port_there(ctx, me_id))
+		return 0;
+	rc_lct = omcid_uni_map_index_get(OMCID_UNI_MAP_LCT, me_id, &lct);
+	rc = uni_of(ctx, me_id, &uni);
+	if (rc != OMCI_API_SUCCESS)
+		return rc;
+	if (rc_lct == OMCI_API_SUCCESS)
+		return plat_took(plat_port_pass(omcid_plat(ctx), uni, PLAT_PASS_MODULE));
+	rc = plat_took(plat_port_on(omcid_plat(ctx), uni, false, &l));
+	return rc < 0 ? rc : plat_took(plat_port_pass(omcid_plat(ctx), uni, PLAT_PASS_NONE));
+}
+
 /* the ME of the module's own UNI-side point */
 static struct me *lane_own(struct mib *mib)
 {
@@ -304,7 +370,7 @@ static int lane_lock(struct omci_ctx *ctx, struct mib *mib, u16 inst, bool lock)
 	int rc;
 	if (lane_away(mib, inst))
 		return 0;
-	rc = lock ? omci_api_pptp_ethernet_uni_disabled(ctx, inst) : omci_api_pptp_ethernet_uni_enabled(ctx, inst);
+	rc = lock ? omcid_uni_lock(ctx, inst) : uni_open(ctx, inst);
 	if (rc == 0 && own && own->instance == inst) {
 		g_lane.gen = mib->gen;
 		g_lane.off = lock;
@@ -348,7 +414,7 @@ void omcid_uni_lane_follow(struct omci_ctx *ctx, struct mib *mib)
 	off = omcid_place_routed_from(mib, &cls, &inst) ? shown_locked(cls, inst) : lane_own_locked(mib, own->instance);
 	if (off == g_lane.off)
 		return;
-	rc = off ? omci_api_pptp_ethernet_uni_disabled(ctx, own->instance) : omci_api_pptp_ethernet_uni_enabled(ctx, own->instance);
+	rc = off ? omcid_uni_lock(ctx, own->instance) : uni_open(ctx, own->instance);
 	if (rc == 0)
 		g_lane.off = off;
 }
@@ -358,14 +424,16 @@ void omcid_uni_lane_follow(struct omci_ctx *ctx, struct mib *mib)
 static int pptp_update(struct omci_ctx *ctx, struct mib *mib, struct me *me, const u8 *nd, u16 mask, bool initializing)
 {
 	u16 frame = get_be16(nd + 7), held;
+	struct plat_port want;
+	u32 uni = 0;
 	(void)initializing;
 	if ((mask & 0xb9ffu) == 0)
 		return 0;
 	held = omcid_me_hold(mib, me, (u16)((nd[3] ? 0x1000u : 0) | (nd[4] == 1 ? 0x0800u : 0) | (frame < PPTP_FRAME_FULL ? 0x0100u : 0) |
 					    (nd[15] ? 0x0004u : 0)));
-	if (omci_api_pptp_ethernet_uni_update(ctx, me->instance, nd[0], nd[2], held & 0x1000u ? 0 : nd[3],
-					      held & 0x0100u ? PPTP_FRAME_FULL : frame, nd[9], get_be16(nd + 10), nd[12],
-					      held & 0x0004u ? 0 : nd[15], nd[16]) != 0)
+	want = (struct plat_port){ nd[0], nd[2], held & 0x1000u ? 0 : nd[3], held & 0x0100u ? PPTP_FRAME_FULL : frame,
+				   !(held & 0x0004u) && (nd[15] & 1u) };
+	if (uni_of(ctx, me->instance, &uni) != OMCI_API_SUCCESS || plat_took(plat_port_set(omcid_plat(ctx), uni, &want)) != 0)
 		return -13;
 	if (mask & 0x0800u) {
 		if (nd[4] == 1 && !(held & 0x0800u)) {
@@ -394,39 +462,46 @@ static int pptp_update(struct omci_ctx *ctx, struct mib *mib, struct me *me, con
 static int pptp_init(struct omci_ctx *ctx, struct mib *mib, struct me *me, const u8 *init)
 {
 	u16 exec;
+	u32 uni = 0;
+	u8 n;
 	int rc;
 	if (!init)
 		return -3;
-	if (!omci_api_pptp_ethernet_uni_lan_is_available(ctx, me->instance))
+	if (!port_there(ctx, me->instance))
 		me->flags |= OMCID_ME_F_HIDDEN;
-	if (omci_api_pptp_ethernet_uni_create(ctx, me->instance) != 0)
+	if (omci_api_uni2lan(ctx, me->instance, &n) != 0 || omci_map_explicit(ctx, OMCI_MAP_PPTPETHUNI, me->instance, n) != OMCI_API_SUCCESS)
 		return -13;
 	rc = uni_data_write(ctx, mib, me, init, all_attrs_mask(me->cls), true, &exec);
 	if (rc != 0)
 		return rc;
-	if (omci_api_dotx_port_ext_pkg_pptp_eth_uni_update(ctx, me->instance, 0, 3, 0, 0, 0) != 0)
+	if (uni_of(ctx, me->instance, &uni) != OMCI_API_SUCCESS || plat_took(plat_port_auth_off(omcid_plat(ctx), uni)) != 0)
 		return -13;
 	return 0;
 }
 
 static void pptp_shutdown(struct omci_ctx *ctx, struct mib *mib, struct me *me)
 {
+	u32 uni = 0;
 	(void)mib;
-	(void)omci_api_pptp_ethernet_uni_destroy(ctx, me->instance);
+	if (uni_of(ctx, me->instance, &uni) == OMCI_API_SUCCESS && plat_took(plat_port_drop(omcid_plat(ctx), uni)) == 0)
+		(void)omci_map_id_remove(ctx, OMCI_MAP_PPTPETHUNI, me->instance);
 }
 
 static void pptp_refresh(struct omci_ctx *ctx, struct mib *mib, struct me *me, u16 mask)
 {
+	u32 uni = 0;
+	const bool there = uni_of(ctx, me->instance, &uni) == OMCI_API_SUCCESS;
+	bool works;
 	u8 v;
 	(void)mib;
 	if (mask & 0x4000u) {
 		if (me->data[0] != 0)
 			me->data[1] = me->data[0];
-		else if (omci_api_pptp_ethernet_uni_sensed_type_get(ctx, me->instance, &v) == 0)
+		else if (there && plat_port_type(omcid_plat(ctx), uni, &v) == 0)
 			me->data[1] = v;
 	}
-	if ((mask & 0x0400u) && omci_api_pptp_ethernet_uni_oper_state_get(ctx, me->instance, &v) == 0)
-		me->data[5] = v;
+	if ((mask & 0x0400u) && there && plat_port_works(omcid_plat(ctx), uni, &works) == 0)
+		me->data[5] = !works;
 }
 
 /* ===================================================================================== 264 UNI-G ============ */

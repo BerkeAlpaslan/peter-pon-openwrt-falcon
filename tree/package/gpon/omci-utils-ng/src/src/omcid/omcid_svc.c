@@ -15,9 +15,10 @@
 #include "omcid_alu.h"
 #include "../common/omng_status.h"
 #include "sysglue/omcid_rb.h"
+#include "plat/plan/plan_feed.h"
 #include <stdio.h>
 #include <string.h>
-#if defined(__mips__)
+#if defined(NG_SYS)
 #include "slog/slog.h"
 #include <syslog.h>
 #include <unistd.h>
@@ -597,6 +598,12 @@ static void map_json(const struct omcid_rb_ops *rb)
 	rb->array_open(rb->u, "services");
 	for (u32 i = 0; m->compiled && i < m->nsvc; i++) {
 		const struct omcid_pl_svc *s = &m->svc[i];
+		struct omcid_pl_svc chip = *s;       /* placed, and the chip did not take it */
+		int took = s->unbridged || s->video ? 0 : plan_service(s->me47, &chip.reason, chip.why, sizeof chip.why);
+		if (took > 1)
+			chip.delivered = "no";
+		if (took > 0)
+			s = &chip;
 		rb->table_open(rb->u, NULL);
 		/* a multicast GEM IW TP on no bridge is its own service, named by its ME 281 */
 		/* an RF video UNI the OLT set up is one too, named by its ME 82 (no bridge, no ANI side) */
@@ -894,10 +901,11 @@ static bool g_doc_due;
 static u32 g_doc_try_s;                 /* the second of the last write (omcid_oltreq_mono) */
 
 void omcid_svc_doc_at(const char *path) { g_doc = path; }
+void omcid_svc_doc_again(void) { g_doc_due = true; }
 
 static void doc_write(void)
 {
-#if defined(__mips__)
+#if defined(NG_SYS)
 	_Static_assert(OMCID_SVC_DOC_CAP <= OMCID_DOC_SCRATCH_MAX, "the Service Map's bound fits the documents' array");
 	char *const buf = omcid_doc_scratch;   /* (omcid_rbjson.h: shared with the other status files' writers) */
 	u32 n;
@@ -1092,10 +1100,10 @@ static bool un_poll(struct omci_ctx *ctx, u32 now_ms)
 			continue;   /* (more services than the map holds: cannot happen, SVC_MC_MAX = OMCID_PL_SVC_MAX) */
 		for (u8 g = 0; ok && g < s->ngem; g++) {
 			u32 gpix = 0;
-			u64 r = 0, t = 0;
-			ok = omci_pm_gemctp_gpix(ctx, s->gem[g].ctp, &gpix) == 0 && omci_api_gem_frames_total_get(ctx, gpix, &r, &t) == 0;
-			rx += r;
-			tx += t;
+			u64 v[PLAT_GEM_N] = { 0 };
+			ok = omci_pm_gemctp_gpix(ctx, s->gem[g].ctp, &gpix) == 0 && plat_count_get(omcid_plat(ctx), PLAT_CT_GEM, gpix, PLAT_SPAN_TOTAL, v) == 0;
+			rx += v[PLAT_GEM_RX_FRAMES];
+			tx += v[PLAT_GEM_TX_FRAMES];
 		}
 		was_ok = e->ok;
 		was_seen = e->seen;

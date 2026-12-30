@@ -11,15 +11,13 @@
 struct omcid_library;            /* omcid_library.h */
 
 #define OMCID_CFG_MIBS        "/etc/mibs/"
-#define OMCID_CFG_AUTO_PPTP   "data_1g_8q_us1280_ds512.ini"   /* omcid.sh Phase 1: the auto template, uni_type not veip */
-#define OMCID_CFG_AUTO_VEIP   "data_1v_8q.ini"                /* omcid.sh Phase 1: uni_type veip */
 #define OMCID_CFG_STOCK_VER   "CC4.A"                         /* omcid.sh STOCK_ONT_VER: 7b.3 runs only for another version */
 #define OMCID_CFG_LOG_FILE    "/tmp/log/omcid_debug"          /* omcid.sh Phase 7: -l without omci_log_to_console */
 #define OMCID_CFG_LOG_CONSOLE "/dev/console"
 
 /* where a value came from (the status document's "source") */
 enum omcid_src { OMCID_SRC_DEFAULT = 0, OMCID_SRC_AUTO, OMCID_SRC_UCI, OMCID_SRC_ARGV,
-                 OMCID_SRC_PERSONA,     /* the base's (the device in force: the template it names, its IOP mask) */
+                 OMCID_SRC_PERSONA,     /* the base's (the device in force: its IOP mask) */
                  OMCID_SRC_LINE };
 enum { OMCID_LEARN_NONE = 0, OMCID_LEARN_IN_FORCE, OMCID_LEARN_OTHER_MODEL, OMCID_LEARN_OWNER, OMCID_LEARN_REFUSED };
 const char *omcid_learn_state_name(u8 st);

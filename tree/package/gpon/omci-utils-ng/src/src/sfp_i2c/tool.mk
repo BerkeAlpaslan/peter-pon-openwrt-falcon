@@ -11,7 +11,9 @@ SFP_DAEMON      := $(SFP_DIR)/sfp_daemon.c
 # the EEPROM default images (sfp_defaults.h, not kept in git): written at build time by sfp_defaults.py from the vendor's images
 # (its --help); sfp_img.c includes it, so it is made before any program that compiles sfp_img.c
 SFP_DEFAULTS    := $(SFP_DIR)/sfp_defaults.h
+ifndef PLAT_ONLY
 $(SFP_DEFAULTS): $(SFP_DIR)/sfp_defaults.py tools/vendor_mibs.py $(shell python3 -B $(SFP_DIR)/sfp_defaults.py --make-sources)
 	python3 -B $(SFP_DIR)/sfp_defaults.py --out $@
 	@touch $@
 $(SFP_DIR)/sfp_img.c: $(SFP_DEFAULTS)
+endif
