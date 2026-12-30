@@ -27,6 +27,9 @@ A GPON SFP module is a complete fibre terminal and a small Linux computer. The v
 - **OMCI:** our own daemon. To the OLT the module is the operator's own ONT: a library of 36 ONT models (the ONT Profile page says how
   far each is known), 81 more known by their identity, and custom profiles you can share. Each service is delivered the way you choose: as the OLT set it up, untagged,
   on another VLAN, or QinQ. Firmware an OLT pushes is never installed.
+- **Ready for other chips:** since r711 the heart of the userland, the daemon that talks to the OLT, is separate from the
+  hardware. A port to another GPON SoC brings that chip's drivers and fills in one directory; the ONT models and the service
+  rules come along unchanged ([how](#on-another-chip)).
 - **It finds and repairs:** the connection assistant knows 166 conditions, says what stops a line and applies the fix it knows,
   with undo.
 - **Web interface:** GPON pages for the status with a live drawing of the fibre, Connection, ONT Profile, ONU Configuration,
@@ -130,10 +133,11 @@ The PC program has its own source and build steps, outside the firmware build: [
 
 ### On another chip
 
-The daemon that talks to the OLT does not depend on the FALC ON chip: it decides what the module's bridges, VLANs and queues
+Since r711 the daemon that talks to the OLT does not depend on the FALC ON chip: it decides what the module's bridges, VLANs and queues
 should be, and one directory per chip puts that into the hardware. It also runs on a PC, against recorded lines.
 [PORTING.md](tree/package/gpon/omci-utils-ng/src/PORTING.md) says what a new chip needs, with an empty platform to start from
-and a test kit. The drivers for that chip are yours to bring.
+and a test kit. The drivers for that chip are yours to bring. No other chip runs it yet: if you start a port, open an issue, we
+are glad to help.
 
 ## Install or upgrade
 
