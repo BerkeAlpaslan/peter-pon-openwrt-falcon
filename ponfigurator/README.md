@@ -165,7 +165,7 @@ been run on the real thing, it says so where it matters.
 |---|---|
 | Huawei MA5671A | a real module: upgrade in place, the other image, both images, the image switch, set-up, and a cross-flash from the vendor's firmware line |
 | Nokia G-010S-A | an installation on a real module, by a user, in ten minutes |
-| Zyxel PMG3000-D20B | not yet |
+| Zyxel PMG3000-D20B | a conversion of a real module from the vendor's V2.50, by a user, from Windows; its calibration came over |
 
 | program for | run on |
 |---|---|
