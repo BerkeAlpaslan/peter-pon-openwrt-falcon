@@ -69,7 +69,7 @@ written. The password is asked for, or read from the environment variable `PONFI
 
 ## The languages of the module's web pages
 
-The firmware's pages are in English. A release carries seven more languages, and the program builds the ones you choose into
+The firmware's pages are in English. A release carries eight more languages, and the program builds the ones you choose into
 the firmware file, as if the firmware had been made with them: the pages have them from the first start, a reset to defaults
 keeps them, and they take no room from the module's settings. The pages open in the language you choose for that; the others
 are on *System > System > Language and Style*.
